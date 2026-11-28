@@ -64,9 +64,21 @@ check('szkło ma każda powierzchnia (iOS 26/27), ale nie wszystko', () => {
        Ten test pilnuje drugiej strony: żeby materiał NIE wyciekł na tekst,
        obrazy ani elementy układu (.wrap, .nav, .cards, .stats).
        `.lg3-on` / `.lg3-refract` to klasy stanu tych samych elementów. */
+    /* Runda 46: materiał wiąże się z ATRYBUTEM `data-lg3`, nie z klasami.
+       Dzięki temu nowy element szklany to jedno słowo w HTML, a nie nowa
+       reguła CSS. Ten test sprawdza więc, że selektory z backdrop-filter
+       są oparte na atrybucie — i nie wyciekły na tekst/układ. */
     const OK = ['bar-inner', 'island', 'hero-plate', 'lg3-on', 'lg3-refract',
       'card', 'card-icon', 'btn', 'btn-ghost', 'btn-primary', 'btn-bar',
       'eyebrow', 'proto-flag', 'island-close'];
+    /* `[data-lg3]`, `[data-lg3][data-lg3]` itp. są w porządku —
+       po ludzku: selektor składa się WYŁĄCZNIE z atrybutów data-lg3. */
+    const flatSel = sel.trim().replace(/\s+/g, ' ');
+    /* Dozwolone wzory: „[data-lg3]…" (materiał) oraz „html.rj-potato [data-lg3]…"
+       (wyłączenie w trybie ziemniaka). Reszta musi wskazywać znaną taflę. */
+    const attrOnly = /^(?:html\.rj-potato )?(?:\[data-lg3(?:-refract|-blur|-band|-scale|-chroma)?\])+$/
+      .test(flatSel);
+    if (attrOnly) continue;
     const extra = owners.filter((o) => OK.indexOf(o) === -1);
     if (extra.length) bad.push(sel.trim().replace(/\s+/g, ' ').slice(0, 50));
   }
@@ -179,12 +191,14 @@ check('karta nie jest już płaska', () => {
      raz w definicji karty. Bierzemy OSTATNI, czyli faktyczną definicję. */
   /* Bierzemy blok, który definiuje kartę, a nie ten z listy „tło z tokenu"
      ani zapasy stanów. Rozpoznajemy go po `display: flex`. */
-  const all = [...css.matchAll(/\.card \{[\s\S]*?\}/g)]
-    .filter((m) => /display:\s*flex/.test(m[0]));
-  const block = all.length ? all[0][0] : '';
-  assert.ok(block.length > 50, 'brak reguły .card');
-  assert.match(block, /backdrop-filter: blur\(/,
-    'karta straciła materiał — wróciła płaska powierzchnia z rundy 39');
+  /* Runda 46: materiał karty NIE jest już w bloku `.card` — daje go
+     `[data-lg3]`, a `.card` ma tylko układ i kolor. Test sprawdza więc,
+     że karta jest w HTML oznaczona jako tafla ORAZ że istnieje reguła
+     materiału dla tego atrybutu. */
+  const PAGE = read('rejhub2/v3/index.html');
+  assert.match(PAGE, /<a class="card" data-lg3/, 'karta nie jest oznaczona jako tafla');
+  assert.match(css, /\[data-lg3\] \{[\s\S]*?backdrop-filter: blur\(/,
+    'brak materiału dla [data-lg3] — karty wróciłyby do płaskich');
 });
 
 check('pismo ma najwyżej 8 stopni', () => {
@@ -298,13 +312,87 @@ check('blur materiału jest PRZED ugięciem (w filtrze SVG)', () => {
     'feDisplacementMap nie czyta wyniku feGaussianBlur (in: material)');
 });
 
-check('limit tafli jest powyżej liczby elementów na stronie', () => {
+check('limit refrakcji pokrywa tafle z ugięciem', () => {
+  /* Runda 46: MAX_LENSES nie jest już liczbą WSZYSTKICH tafli (materiał
+     dostają wszystkie przez CSS), a liczbą tafli z REFRAKCJĄ. Musi więc
+     pokrywać `data-lg3-refract` z HTML — inaczej ostatnia tafla nie
+     dostanie filtra, tak jak w rundzie 44 (limit 24 vs 35 tafli). */
   const ENG = read('rejhub2/v3/lg3.js');
   const PAGE = read('rejhub2/v3/index.html');
+  const htmlOnly = PAGE.replace(/<style>[\s\S]*?<\/style>/g, '');
   const limit = Number((/MAX_LENSES = (\d+)/.exec(ENG) || [, 0])[1]);
-  const count = (PAGE.match(/data-lg3[ >]/g) || []).length;
-  assert.ok(limit > count,
-    'MAX_LENSES ' + limit + ' <= ' + count + ' tafli — ostatnie elementy nie dostaną ugięcia');
+  const count = (htmlOnly.match(/data-lg3-refract\b/g) || []).length;
+  assert.ok(limit >= count,
+    'MAX_LENSES ' + limit + ' < ' + count + ' tafli z ugięciem — ostatnia zostanie bez filtra');
+  /* I budżet pikseli musi pomieścić realne tafle (hero ~508 tys. px). */
+  const budget = Number((/REFRACT_PIXELS = (\d+)/.exec(ENG) || [, 0])[1]);
+  assert.ok(budget >= 600000, 'budżet pikseli refrakcji ' + budget + ' — hero się nie zmieści');
+});
+
+check('refrakcja nie może być nadpisana przez regułę komponentu', () => {
+  /* BŁĄD RUNDY 44/45, KTÓRY KOSZTOWAŁ „NIE WIDZĘ ZMIAN".
+     `.lg3-refract` (0,1,0) stało PRZED `.card`, `.btn-ghost`, `.eyebrow`
+     (też 0,1,0). Przy równej specyficzności wygrywa późniejsza, więc
+     reguła komponentu kasowała `backdrop-filter: url(#filtr)`.
+     Ugięcie działało tylko na pasku, hero i wyspie.
+
+     Warunek: selektor refrakcji musi mieć specyficzność > każdej reguły
+     komponentu, która ustawia backdrop-filter. Mierzymy klasy+atrybuty. */
+  const PAGE = read('rejhub2/v3/index.html');
+  const clean = ((/<style>([\s\S]*?)<\/style>/.exec(PAGE) || [, ''])[1])
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+  const spec = (sel) => ({
+    b: (sel.match(/\.[\w-]+/g) || []).length + (sel.match(/\[[^\]]+\]/g) || []).length,
+    c: (sel.match(/(?:^|[\s>+~])[a-z][\w-]*/g) || []).length,
+  });
+  let refractSpec = null;
+  const rivals = [];
+  for (const m of clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const sel = m[1].trim();
+    const body = m[2];
+    if (!/backdrop-filter:\s*(?!none)/.test(body)) continue;
+    for (const one of sel.split(',')) {
+      const sp = spec(one.trim());
+      if (/\.lg3-refract/.test(one) && !/rj-potato|reduce/.test(one)) {
+        if (!refractSpec || sp.b > refractSpec.b) refractSpec = sp;
+      } else if (!/data-lg3\]$/.test(one.trim()) && !/^\[data-lg3\]$/.test(one.trim())) {
+        rivals.push([one.trim(), sp]);
+      }
+    }
+  }
+  assert.ok(refractSpec, 'brak reguły refrakcji');
+  assert.ok(refractSpec.b >= 3,
+    'selektor refrakcji ma specyficzność (0,' + refractSpec.b + ',…) — ' +
+    'za mało, żeby przebić regułę komponentu (0,2,0)');
+  const wygrywa = rivals.filter(([, sp]) => sp.b >= refractSpec.b && sp.c <= refractSpec.c);
+  assert.deepEqual(wygrywa.map(([s]) => s), [],
+    'te reguły mogą nadpisać ugięcie: ' + wygrywa.map(([s]) => s).join(', '));
+});
+
+check('materiał ma blur zróżnicowany rozmiarem (wydajność)', () => {
+  /* 35 tafli × blur 12 px to zabójca klatek (Chromium: 3 tafle z filtrem
+     SVG = 13 fps). Małe tafle mają mieć mniejszy blur. */
+  const PAGE = read('rejhub2/v3/index.html');
+  const css = ((/<style>([\s\S]*?)<\/style>/.exec(PAGE) || [, ''])[1]);
+  assert.match(css, /\[data-lg3\]\.card-icon[\s\S]{0,200}?blur\(8px\)/,
+    'ikony nie mają lżejszego materiału — 13 ikon z blurem 12 px to zbędny koszt');
+});
+
+check('ugięcie ma tylko kilka tafli, nie wszystkie', () => {
+  /* Refrakcja (feDisplacementMap) jest najdroższa: Chromium przelicza ją
+     co klatkę nad całym obszarem elementu. 35 tafli = przeglądarka nie
+     wyrabia się i potrafi NIE narysować efektu (zostaje tint + rant). */
+  const PAGE = read('rejhub2/v3/index.html');
+  /* Liczymy TYLKO w HTML — `data-lg3-refract` występuje też w selektorach
+     CSS, a one nie są taflami. */
+  const htmlOnly = PAGE.replace(/<style>[\s\S]*?<\/style>/g, '');
+  const withRefract = (htmlOnly.match(/data-lg3-refract\b/g) || []).length;
+  const total = (htmlOnly.match(/data-lg3[ >]/g) || []).length;
+  assert.ok(withRefract >= 2, 'ugięcie ma tylko ' + withRefract + ' tafli');
+  assert.ok(withRefract <= 5,
+    withRefract + ' tafli z ugięciem — to zabójca klatek (limit realny: 3–4)');
+  assert.ok(total > withRefract,
+    'wszystkie tafle mają ugięcie — materiał ma być na wszystkich, ugięcie na kilku');
 });
 
 check('detekcja Chromium przez userAgentData, nie przez @supports', () => {
