@@ -300,8 +300,6 @@ body::after {
   background: var(--glass-pill);
   border-color: var(--edge-soft);
   color: var(--ink);
-  -webkit-backdrop-filter: blur(16px) saturate(180%) brightness(0.78);
-  backdrop-filter: blur(16px) saturate(180%) brightness(0.78);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.55),
     inset 0 0 0 1px rgba(255, 255, 255, 0.10),
@@ -318,8 +316,6 @@ body::after {
   background: rgba(255, 255, 255, 0.16);
   border-color: var(--edge-soft);
   color: var(--ink);
-  -webkit-backdrop-filter: blur(12px) saturate(170%) brightness(0.78);
-  backdrop-filter: blur(12px) saturate(170%) brightness(0.78);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
@@ -347,8 +343,6 @@ body::after {
   border-radius: var(--r-full);
   border: 1px solid var(--edge-soft);
   background: rgba(255, 255, 255, 0.12);
-  -webkit-backdrop-filter: blur(12px) saturate(170%) brightness(0.78);
-  backdrop-filter: blur(12px) saturate(170%) brightness(0.78);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.40);
   font-size: var(--t-micro);
   font-weight: 600;
@@ -451,7 +445,16 @@ body::after {
    iOS robi dokładnie to: duży blur + mocna saturacja. Obraz pod szkłem
    jest nadal CZYTELNY (kształty, kolory, ruch), ale nie ma już
    pojedynczych białych pikseli, które przebijają tekst. */
-.lg3-on {
+/* ===== RUNDA 46: SELEKTOR ZMIENIONY Z `.lg3-on` NA `[data-lg3]` =====
+   `data-lg3` jest w HTML od pierwszego bajtu, więc materiał nie czeka
+   na JS. To gasi też „pusty błysk" przed startem silnika. */
+/* RUNDA 46: materiał z rozróżnieniem ROZMIARU.
+   Blur jest najdroższą częścią backdrop-filter i rośnie z powierzchnią.
+   Dlatego wielka tafla (hero) ma 12 px, a małe (ikony, przyciski,
+   pigułki) dostają 8 px — na 40×40 px różnicy nie widać, a na 13 ikonach
+   robi różnicę w koszcie. Domyślna wartość w tym bloku obsługuje duże
+   tafle; małe nadpisują ją niżej, w sekcji 9b. */
+[data-lg3] {
   /* 12 px, nie 20. Pomiar (runda 45): blur 12 px daje p99 jasności pod
      taflą 132/255, a blur 20 px — 108/255. Różnica w kontraście jest
      niewielka (hero 4,7 vs 4,9:1), a różnica w WIDOCZNOŚCI faktury
@@ -467,21 +470,23 @@ body::after {
      kolorowy i czytelny, tylko o stopień ciemniejszy — tak jak w iOS,
      gdzie materiał na kolorowym tle przygasza je, żeby treść była
      czytelna. */
-  -webkit-backdrop-filter: blur(12px) saturate(180%) brightness(0.72);
-  backdrop-filter: blur(12px) saturate(180%) brightness(0.72);
   /* POJAŚNIENIE MATERIAŁU (iOS "material light").
      Saturacja podbija kolor, jasność ustawia poziom materiału: 0.82
      przyciemnia obraz pod taflą tak, że biały tekst ma 4,9:1 w najgorszym
      miejscu (hero, na jasnym fałdzie) i 8,9:1 na kartach. */
   background-color: rgba(255, 255, 255, var(--lens-tint));
+  /* Sam material: rozmycie + kolor. BEZ ugięcia — to dokłada
+     `[data-lg3].lg3-refract`, gdy silnik włączy filtr. */
+  -webkit-backdrop-filter: blur(12px) saturate(180%) brightness(0.72);
+  backdrop-filter: blur(12px) saturate(180%) brightness(0.72);
 }
 
 /* 3. Ugięcie krawędzi — tylko tam, gdzie silnik je włączył (Chromium).
    Zmienna `--lg3-filter` wskazuje filtr wygenerowany dla TEGO panelu.
 
-   Blur zostaje w łańcuchu (20 px), bo filtr ugięcia dostaje SourceGraphic
-   PO rozmyciu — dokładnie tak, jak iOS: najpierw materiał, potem soczewka. */
-.lg3-refract {
+   UWAGA (runda 46): ten selektor jest `[data-lg3].lg3-refract`, nie
+   `.lg3-refract`. Powód jest w komentarzu wyżej — specyficzność. */
+[data-lg3][data-lg3-refract].lg3-refract {
   /* RUNDA 45: blur(1px), NIE blur(20px).
      Blur materiału (12 px) jest teraz WEWNĄTRZ filtra SVG, przed
      feDisplacementMap — patrz buildFilter() w lg3.js. Tutaj zostaje
@@ -761,6 +766,32 @@ main > .section { position: relative; }
   text-shadow: 0 1px 2px rgba(4, 2, 16, 0.9);
 }
 
+/* ============ 9a. WYDANOŚĆ MATERIAŁU (runda 46) ============
+
+   CO BYŁO ŹLE: 35 tafli z blurem 12 px + filtr SVG. Chromium przelicza
+   każdą z nich na każdej klatce. Pomiar z repo glisse (Chromium 158):
+   trzy tafle z filtrem SVG = 13 fps. Strona z 35 taflami nie ma szans —
+   a przeglądarka w takim stanie potrafi po prostu NIE narysować efektu,
+   zostawiając sam tint i rant.
+
+   CO JEST: trzy poziomy materiału, według powierzchni:
+     duże (hero, pasek, wyspa) ... blur 12 px + filtr SVG (ugięcie)
+     średnie (karty) ............. blur 12 px, bez SVG
+     małe (ikony, przyciski) ..... blur 8 px, bez SVG
+
+   Ugięcie jest tylko tam, gdzie oko je widzi: na wielkich taflach nad
+   treścią. Na karcie 293×128 px krawędź ugięta o 26 px i tak ginie pod
+   tekstem. */
+
+/* Materiał lekki: mniejsze tafle nie potrzebują 12 px blura. */
+[data-lg3].card-icon,
+[data-lg3].btn,
+[data-lg3].eyebrow,
+[data-lg3].proto-flag {
+  -webkit-backdrop-filter: blur(8px) saturate(180%) brightness(0.72);
+  backdrop-filter: blur(8px) saturate(180%) brightness(0.72);
+}
+
 /* ------------------------------------------------ 9. KARTY (szkło iOS) */
 /* Runda 44: karty PRZESTAŁY być płaskie.
    Wcześniej była tu świadoma decyzja „karty bez filtra", bo 310 elementów
@@ -794,8 +825,6 @@ main > .section { position: relative; }
               border-color var(--dur) var(--ease),
               transform var(--dur) var(--ease);
   /* iOS: karta jest SZKŁEM. Ten sam materiał co pasek, tylko cieńsza faza. */
-  -webkit-backdrop-filter: blur(12px) saturate(180%) brightness(0.72);
-  backdrop-filter: blur(12px) saturate(180%) brightness(0.72);
 }
 /* iOS podnosi taflę na hover ZAMIAST ją rozjaśniać do bieli —
    rozjaśnienie zabija kontrast tekstu, podniesienie go nie rusza. */
@@ -907,8 +936,6 @@ main > .section { position: relative; }
   border-radius: var(--r-full);
   border: 1px solid var(--hairline);
   background: rgba(255, 255, 255, 0.12);
-  -webkit-backdrop-filter: blur(10px) saturate(160%) brightness(0.78);
-  backdrop-filter: blur(10px) saturate(160%) brightness(0.78);
   color: var(--ink-soft);
   font-size: var(--t-micro);
   font-weight: 700;
@@ -951,8 +978,22 @@ main > .section { position: relative; }
      Zostaje ciemny, spokojny materiał bez ugięcia — ten sam, co zapas
      dla starych przeglądarek. Biała płyta na głębokiej tapecie wygląda
      jak błąd renderowania. */
-  .bar-inner, .island, .hero-plate, .card {
+  /* RUNDA 46: `[data-lg3]` zamiast listy klas — dlaczego:
+     lista `.bar-inner, .island, .hero-plate, .card` ma specyficzność (0,1,0),
+     a reguła materiału `[data-lg3]` też (0,1,0) i stoi WCZEŚNIEJ.
+     Kolejność rozstrzyga, ale na przeglądarkę, która nie wspiera
+     `prefers-reduced-transparency`, ten blok i tak nie działa. Problem
+     jest inny: gdyby ktoś dopisał nowy element szklany (.btn-ghost),
+     nie byłby tu ujęty — i zostałby jedyną taflą z blurem.
+     `[data-lg3]` obejmuje WSZYSTKIE tafle z definicji, więc nie da się
+     o żadnej zapomnieć. */
+  [data-lg3][data-lg3] {
     background-color: rgba(16, 10, 34, 0.78);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  /* Refrakcja to osobna klasa i osobna deklaracja — też do wyłączenia. */
+  [data-lg3][data-lg3-refract].lg3-refract {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
@@ -960,11 +1001,20 @@ main > .section { position: relative; }
 
 /* Tryb "ziemniak" — ten sam przełącznik co w RejHubie 2.0. */
 html.rj-potato body::before { animation: none; filter: saturate(1.02); }
-html.rj-potato .bar-inner, html.rj-potato .island,
-html.rj-potato .hero-plate, html.rj-potato .card {
+/* Tryb „ziemniak": wyłączamy wszystkie filtry tła na każdej tafli.
+   `html.rj-potato [data-lg3]` = (1,1,0) — bije zarówno `[data-lg3]`
+   jak i `[data-lg3].lg3-refract`, więc żadna tafla nie zostaje z blurrem
+   ani z ugięciem. Wcześniejsza lista klas miała (1,1,0) tylko na cztery
+   nazwy i nie obejmowała nowych elementów. */
+html.rj-potato [data-lg3][data-lg3] {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   background-color: rgba(16, 10, 34, 0.78);
+}
+/* Refrakcja ma (0,3,0). Ziemniak musi ją przebić, więc (1,3,0). */
+html.rj-potato [data-lg3][data-lg3-refract].lg3-refract {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 :focus-visible { outline: 2px solid #c9a5ff; outline-offset: 3px; border-radius: 4px; }
@@ -974,7 +1024,7 @@ html.rj-potato .hero-plate, html.rj-potato .card {
 
 <!-- ============================================ PASEK (szkło warstwa 1) -->
 <header class="bar wrap">
-  <div class="bar-inner" data-lg3 data-lg3-band="18" data-lg3-scale="56" data-lg3-chroma="0.14" data-lg3-blur="10">
+  <div class="bar-inner" data-lg3 data-lg3-refract data-lg3-band="18" data-lg3-scale="56" data-lg3-chroma="0.14" data-lg3-blur="10">
     <a class="brand" href="/" aria-label="RejHub — strona główna">
       <img src="/hub/brand-mark.svg?v=1" alt="" width="26" height="26">
       RejHub
@@ -996,7 +1046,7 @@ html.rj-potato .hero-plate, html.rj-potato .card {
 <main>
   <!-- ============================================================= HERO -->
   <section class="hero wrap">
-   <div class="hero-plate" data-lg3 data-lg3-band="34" data-lg3-scale="96" data-lg3-chroma="0.16" data-lg3-blur="12">
+   <div class="hero-plate" data-lg3 data-lg3-refract data-lg3-band="34" data-lg3-scale="96" data-lg3-chroma="0.16" data-lg3-blur="12">
     <p class="eyebrow" data-lg3 data-lg3-band="8" data-lg3-scale="8" data-lg3-chroma="0.04" data-lg3-blur="6">Wersja 3.0 — prototyp</p>
     <h1>Cześć, jestem <em>Rejson</em>.</h1>
     <p class="hero-lead">
@@ -1127,7 +1177,7 @@ html.rj-potato .hero-plate, html.rj-potato .card {
 </main>
 
 <!-- ================================================= WYSPA (szkło warstwa 2) -->
-<aside class="island" id="island" data-lg3 data-lg3-band="20" data-lg3-scale="54" data-lg3-chroma="0.12" data-lg3-blur="10" aria-label="Wyspa RejHuba">
+<aside class="island" id="island" data-lg3 data-lg3-refract data-lg3-band="20" data-lg3-scale="54" data-lg3-chroma="0.12" data-lg3-blur="10" aria-label="Wyspa RejHuba">
   <p><strong>RejAsystent</strong> — zapytaj o cokolwiek<span> w RejHubie</span>.</p>
   <a class="btn btn-primary" data-lg3 data-lg3-band="10" data-lg3-scale="14" data-lg3-chroma="0.05" data-lg3-blur="8" href="/aplikacje">Zapytaj</a>
   <button class="island-close" type="button" aria-label="Schowaj wyspę" onclick="document.getElementById('island').remove()">×</button>

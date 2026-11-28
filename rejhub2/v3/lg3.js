@@ -43,19 +43,41 @@
   "use strict";
 
   var NS = "http://www.w3.org/2000/svg";
-  /* Runda 45 — LIMIT BYŁ ZA NISKI I TO BYŁ BŁĄD.
-     W rundzie 44 ustawiłem 24, a strona ma 35 elementów z `data-lg3`.
-     Jedenaste od końca (karty, przyciski, pigułki) NIE dostawało filtra
-     refrakcji — tylko CSS-owy blur i tint. Właśnie dlatego użytkownik
-     zobaczył „zwykły przezroczysty blok z oprawką": część tafli po prostu
-     nie miała ugięcia.
+  /* ===== RUNDA 46: UGIĘCIE TYLKO NA TRZECH TAFŁACH, NIE NA 35 =====
 
-     Limit ma sens tylko jako bezpiecznik wydajnościowy, więc musi być
-     wyraźnie POWYŻEJ realnej liczby tafli. 40 daje zapas na kilka nowych
-     elementów, a nadal chroni przed pętlą, która doklei setki.
-     Dodatkowo mount() ma drugi bezpiecznik: elementy mniejsze niż 40×30
-     są pomijane, bo na takim obszarze faza i tak nie ma czego uginać. */
-  var MAX_LENSES = 40;
+     Runda 44 dała filtr SVG każdemu z 35 elementów z `data-lg3`. To był
+     błąd wydajnościowy z objawem, który wygląda jak błąd wizualny:
+
+     Chromium przelicza filtr SVG w `backdrop-filter` na KAŻDEJ klatce,
+     nad całym obszarem elementu, nawet gdy nic pod nim się nie zmienia.
+     Zmierzone (issue #7 repo glisse, Chromium 158):
+       strona bez szkła ................ 60 fps
+       trzy tafle z filtrem SVG ........ 13 fps
+       filtr SVG usunięty, blur został .. 58 fps
+
+     Trzy tafle = 13 fps. Trzydzieści pięć tafli = przeglądarka nie
+     wyrabia się z klatkami, a Chromium w takim stanie potrafi NIE
+     DORYSOWAĆ efektu — użytkownik widzi sam blur i rant, czyli
+     „przezroczysty blok z oprawką". Dokładnie ten objaw.
+
+     Wniosek: ugięcie wraca tam, gdzie jest widoczne i gdzie iOS też je ma
+     — na pasek, hero i wyspę. To są tafla, które leżą NAD treścią i które
+     oko widzi jako szkło. Karty dostają materiał (blur + tint + rant),
+     ale bez filtra SVG; 13 kart naraz z refrakcją to zabójca klatek,
+     a i tak nikt nie ogląda ich krawędzi z bliska.
+
+     LIMIT nie jest już bezpiecznikiem wydajności, a liczbą ZAMIERZONĄ.
+     Do tego jest osobny limit pikseli refrakcji (REFRACT_PIXELS): jedna
+     wielka tafla kosztuje tyle, co kilka małych. */
+  var MAX_LENSES = 6;
+
+  /* Refrakcja na wielkiej tafli jest kosztowna liniowo od powierzchni.
+     Hero 1240×410 = ~508 000 px. Dwie takie tafle to już 1 mln px
+     przeliczanych na klatkę. Limit 900 000 px pozwala na hero + pasek
+     + wyspę z zapasem, a odcina sytuację, w której ktoś doda czwartą
+     wielką taflę i strona zacznie się ciąć. */
+  var REFRACT_PIXELS = 900000;
+  var refractPixels = 0;
   var READY = "lg3-ready";
 
   /* ---------- bezpieczniki ---------- */
@@ -346,13 +368,21 @@
 
     var id = "lg3-" + (++uid);
 
-    var mapUrl = buildMap(w, h, radiusOf(node), scale, band);
-    if (mapUrl) {
-      ensureDefs().appendChild(buildFilter(id, mapUrl, scale, chroma, blurPx));
-      /* Kolejność ma znaczenie: klasa z `url()` jest w CSS PO blura, więc
-         nadpisuje łańcuch tylko tam, gdzie ugięcie naprawdę działa. */
-      node.style.setProperty("--lg3-filter", "url(#" + id + ")");
-      node.classList.add("lg3-refract");
+    /* REFRAKCJA TYLKO NA WYBRANYCH TAFŁACH.
+     `data-lg3-refract` to świadoma decyzja autora HTML, nie domysł
+     skryptu. Reszta (karty, przyciski, ikony) dostaje sam materiał:
+     blur, tint, rant, refleks — bez filtra SVG.
+     Powód: koszt na klatkę. Patrz komentarz przy MAX_LENSES. */
+    var wantsRefract = node.hasAttribute("data-lg3-refract");
+    var px = w * h;
+    if (wantsRefract && refractPixels + px <= REFRACT_PIXELS) {
+      var mapUrl = buildMap(w, h, radiusOf(node), scale, band);
+      if (mapUrl) {
+        ensureDefs().appendChild(buildFilter(id, mapUrl, scale, chroma, blurPx));
+        node.style.setProperty("--lg3-filter", "url(#" + id + ")");
+        node.classList.add("lg3-refract");
+        refractPixels += px;
+      }
     }
 
     dress(node);
@@ -372,6 +402,10 @@
     /* NIE zdejmujemy `lg3-on` ani warstw: przy resize element ma dalej
        wyglądać jak szkło. Zdejmujemy tylko klasę refrakcji, bo jej filtr
        właśnie skasowaliśmy. */
+    if (node.classList.contains("lg3-refract")) {
+      var ow = node.offsetWidth || 0, oh = node.offsetHeight || 0;
+      refractPixels = Math.max(0, refractPixels - ow * oh);
+    }
     node.classList.remove("lg3-refract");
     try { node.style.removeProperty("--lg3-filter"); } catch (e) { /* ignorujemy */ }
     if (lensCount > 0) lensCount--;
