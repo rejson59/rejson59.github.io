@@ -43,7 +43,13 @@
   "use strict";
 
   var NS = "http://www.w3.org/2000/svg";
-  var MAX_LENSES = 8;
+  /* Runda 44 (iOS 26/27): materiał dostaje KAŻDY element z `data-lg3`,
+     nie tylko pasek, hero i wyspa. Limit jest więc wyższy — ale nie
+     nieskończony: filtr SVG to osobny przebieg GPU na taflę, a Chromium
+     przelicza go przy każdej zmianie tła pod nim. 24 tafla pokrywa całą
+     stronę (4 karty × 2 rzędy + pasek + hero + wyspa + przyciski + ikony).
+     Powyżej tego progu strona na średnim telefonie zaczyna klatkować. */
+  var MAX_LENSES = 24;
   var READY = "lg3-ready";
 
   /* ---------- bezpieczniki ---------- */
@@ -268,6 +274,23 @@
   /* Panel dostaje klasę `lg3-refract` — to ONA włącza ugięcie w CSS.
      Warstwy (sheen/edge/glow) rysuje CSS, nie JS: nie ma tu już żadnego
      malowania tapety, więc nie ma czego synchronizować. */
+  /* DRESS: warstwy materiału (rant, refleks, poświata) dokłada SILNIK,
+     a nie inline'owy skrypt strony. Powód: iOS 26/27 ma te warstwy na
+     KAŻDYM elemencie szklanym, a strona ma ich teraz kilkanaście. Trzymanie
+     tego w jednym miejscu oznacza, że nowa tafla w HTML dostaje materiał
+     automatycznie — wystarczy `data-lg3`, bez ruszania skryptu w <body>. */
+  function dress(node) {
+    if (node.__lg3dressed) return;
+    node.__lg3dressed = true;
+    if (node.querySelector(":scope > .lg3-edge")) return;
+    ["lg3-glow", "lg3-sheen", "lg3-edge"].forEach(function (cls) {
+      var s = document.createElement("span");
+      s.className = cls;
+      s.setAttribute("aria-hidden", "true");
+      node.appendChild(s);
+    });
+  }
+
   function mount(node) {
     if (!node || node.__lg3) return;
     var w = Math.round(node.offsetWidth);
@@ -291,6 +314,7 @@
       node.classList.add("lg3-refract");
     }
 
+    dress(node);
     node.classList.add("lg3-on");
     node.__lg3 = { id: id, w: w, h: h };
     lensCount++;
@@ -304,7 +328,9 @@
       if (f) f.parentNode.removeChild(f);
     } catch (e) { /* ignorujemy */ }
     node.__lg3 = null;
-    node.classList.remove("lg3-on");
+    /* NIE zdejmujemy `lg3-on` ani warstw: przy resize element ma dalej
+       wyglądać jak szkło. Zdejmujemy tylko klasę refrakcji, bo jej filtr
+       właśnie skasowaliśmy. */
     node.classList.remove("lg3-refract");
     try { node.style.removeProperty("--lg3-filter"); } catch (e) { /* ignorujemy */ }
     if (lensCount > 0) lensCount--;
@@ -418,6 +444,7 @@
     },
     mount: mount,
     unmount: unmount,
+    dress: dress,
     scan: scan,
     canRefract: canRefract
   });

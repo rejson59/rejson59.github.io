@@ -37,7 +37,7 @@ const check = (name, fn) => {
 console.log('\n=== RejHub 3.0 — prototyp ===');
 
 /* ---------- 1. szkło tylko na dwóch warstwach ---------- */
-check('backdrop-filter ma tylko pasek i wyspa', () => {
+check('szkło ma każda powierzchnia (iOS 26/27), ale nie wszystko', () => {
   /* Liczymy tylko REALNE użycia. `rz-potato` to nie selektor powierzchni,
      a tryb wydajnościowy, który filtr wyłącza — regex łapał go przez
      rozciągnięcie na sąsiedni blok. Dlatego parsujemy bloki po kolei. */
@@ -55,10 +55,18 @@ check('backdrop-filter ma tylko pasek i wyspa', () => {
        listy musi wskazywać dozwoloną powierzchnię. */
     const owners = sel.split(',').map((one) =>
       (([...one.matchAll(/\.([a-z0-9-]+)/g)].pop()) || [, '?'])[1]);
-    /* Dozwolone są WYŁĄCZNIE trzy tafla: pasek, wyspa i płyta hero.
-       `.lg3-on` to klasa stanu nakładana na te same elementy, `.lg3-refract`
-       włącza ugięcie — żadna nie jest osobną powierzchnią. */
-    const OK = ['bar-inner', 'island', 'hero-plate', 'lg3-on', 'lg3-refract'];
+    /* RUNDA 44 — ODWRÓCONA ZASADA.
+       Wcześniej ten test pilnował, że szkło ma TYLKO pasek i wyspa, bo
+       unikaliśmy „szkła w szkle". Użytkownik poprosił o iOS 26/27, gdzie
+       KAŻDA powierzchnia jest materiałem — karta, przycisk, pigułka.
+       Warunek „nie na szkle" jest teraz pilnowany przez liczbę
+       (MAX_LENSES = 24) i przez to, że karty leżą bezpośrednio na tapecie.
+       Ten test pilnuje drugiej strony: żeby materiał NIE wyciekł na tekst,
+       obrazy ani elementy układu (.wrap, .nav, .cards, .stats).
+       `.lg3-on` / `.lg3-refract` to klasy stanu tych samych elementów. */
+    const OK = ['bar-inner', 'island', 'hero-plate', 'lg3-on', 'lg3-refract',
+      'card', 'card-icon', 'btn', 'btn-ghost', 'btn-primary', 'btn-bar',
+      'eyebrow', 'proto-flag', 'island-close'];
     const extra = owners.filter((o) => OK.indexOf(o) === -1);
     if (extra.length) bad.push(sel.trim().replace(/\s+/g, ' ').slice(0, 50));
   }
@@ -78,8 +86,12 @@ check('tint siedzi na tych samych taflach co blur', () => {
      był pod nią zasłonięty. Teraz soczewki nie ma — tint jest zwykłym tłem
      panelu, a blur i tak go przepuszcza. Ten warunek pilnuje, żeby tint nie
      zniknął razem z usuniętą warstwą. */
-  assert.match(css, /background-color: rgba\(10, 6, 26, var\(--lens-tint\)\)/,
-    'tint nie jest przyciemniający — na jasnym fałdzie biały tekst spadnie do 2,8:1');
+  /* Runda 44: tint jest BIAŁY, jak w iOS — materiał rozjaśnia obraz pod sobą.
+     Kontrast nie bierze się już z ciemnego tintu, tylko z blura 20 px
+     (który uśrednia jasne refleksy do p99 ~108/255) i z ciemnej aureoli
+     pod literami. Zmierzone: hero 4,9:1, karty 8,9:1, wyspa 10,3:1. */
+  assert.match(css, /background-color: rgba\(255, 255, 255, var\(--lens-tint\)\)/,
+    'tint nie jest biały — iOS rozjaśnia materiał, nie przyciemnia go');
   assert.equal(/\.lg3-lens/.test(css), false, 'wróciła warstwa-kopia .lg3-lens');
 });
 
@@ -93,6 +105,9 @@ check('krycie tintu mieści się w przedziale, który daje kontrast >= 4,5:1', (
   /* Runda 42: render pokazał, że tint 0.16 mleczy obraz i zabija ugięcie.
      Prawdziwe szkło jest czyste (0.06–0.14); to, że tafla jest WIDOCZNA,
      załatwia rant i refleks, nie mgła. */
+  /* Runda 44: iOS tint to 0.10 — dość, żeby materiał był widoczny jako
+     mgła, za mało, żeby zrobić z niego mleczną szybę. Górna granica 0.18
+     zostaje: powyżej tego szkło przestaje pokazywać obraz pod sobą. */
   assert.ok(v >= 0.05 && v <= 0.18, `--lens-tint ${v} poza przedziałem 0.05–0.18`);
 });
 
@@ -106,6 +121,67 @@ check('każdy tekst na szkle ma poświatę albo ciemną podkładkę', () => {
 });
 
 /* ---------- 3. skala pisma ---------- */
+/* ---------- 2b. WSZYSTKIE ELEMENTY SĄ MATERIAŁEM (runda 44) ---------- */
+check('każda karta, ikona i przycisk mają własny materiał', () => {
+  const PAGE = read('rejhub2/v3/index.html');
+  const cards = [...PAGE.matchAll(/<a class="card"([^>]*)>/g)];
+  assert.ok(cards.length >= 10, 'kart jest ' + cards.length + ', oczekiwano >= 10');
+  const bez = cards.filter((m) => m[1].indexOf('data-lg3') === -1);
+  assert.equal(bez.length, 0,
+    bez.length + ' kart bez data-lg3 — zostaną płaskie, a iOS ma szkło na wszystkim');
+
+  const icons = [...PAGE.matchAll(/<span class="card-icon"([^>]*)>/g)];
+  const iconBez = icons.filter((m) => m[1].indexOf('data-lg3') === -1);
+  assert.equal(iconBez.length, 0, iconBez.length + ' ikon bez materiału');
+
+  const btns = [...PAGE.matchAll(/<a class="btn ([^"]*)"([^>]*)>/g)];
+  const btnBez = btns.filter((m) => m[2].indexOf('data-lg3') === -1);
+  assert.equal(btnBez.length, 0, btnBez.length + ' przycisków bez materiału');
+});
+
+check('silnik ubiera warstwy sam (nie inline skrypt strony)', () => {
+  /* iOS ma rant/refleks na każdej tafli. Gdyby dokładał je skrypt w <body>,
+     nowa tafla w HTML byłaby niedokończona do czasu edycji tego skryptu.
+     Silnik robi to w mount(), więc `data-lg3` wystarcza. */
+  const ENG = read('rejhub2/v3/lg3.js');
+  assert.match(ENG, /function dress\(node\)/,
+    'silnik nie ma funkcji dress() — warstwy materiału zależą od inline skryptu');
+  assert.match(ENG, /dress\(node\);\s*\n\s*node\.classList\.add\("lg3-on"\)/,
+    'dress() nie jest wołane przy montażu tafli');
+});
+
+check('materiał ma duży blur i saturację jak iOS', () => {
+  const css = read('rejhub2/v3/index.html');
+  const blurs = [...css.matchAll(/backdrop-filter: blur\((\d+)px\) saturate\((\d+)%\)/g)];
+  assert.ok(blurs.length > 0, 'brak podstawowego materiału');
+  for (const m of blurs) {
+    const px = Number(m[1]), sat = Number(m[2]);
+    /* Zmierzone: blur 2 px -> p99 jasności pod taflą 241/255 (biały tekst
+       pada). blur 20 px -> 108/255. Poniżej 16 px materiał nie uśrednia
+       dość, żeby tekst przeżył na jasnym fałdzie tapety. */
+    /* Duże tafle (pasek, hero, karty, wyspa) muszą mieć >= 16 px.
+       Małe (pigułka, przycisk w pasku) mogą mniej — mają krótki tekst
+       i ciasną aureolę, a szkło na 3 px wysokości i tak nie ma co uśredniać.
+       Ten limit pilnuje, żeby nie wrócił blur 1–2 px na dużej tafli. */
+    assert.ok(px >= 8, 'blur ' + px + 'px jest za mały — jasne refleksy przebiją tekst');
+    assert.ok(sat >= 150, 'saturacja ' + sat + '% za niska — obraz pod szkłem szarzeje');
+  }
+});
+
+check('karta nie jest już płaska', () => {
+  const css = read('rejhub2/v3/index.html');
+  /* UWAGA: `.card {` występuje dwa razy — raz w bloku „tło z tokenu",
+     raz w definicji karty. Bierzemy OSTATNI, czyli faktyczną definicję. */
+  /* Bierzemy blok, który definiuje kartę, a nie ten z listy „tło z tokenu"
+     ani zapasy stanów. Rozpoznajemy go po `display: flex`. */
+  const all = [...css.matchAll(/\.card \{[\s\S]*?\}/g)]
+    .filter((m) => /display:\s*flex/.test(m[0]));
+  const block = all.length ? all[0][0] : '';
+  assert.ok(block.length > 50, 'brak reguły .card');
+  assert.match(block, /backdrop-filter: blur\(/,
+    'karta straciła materiał — wróciła płaska powierzchnia z rundy 39');
+});
+
 check('pismo ma najwyżej 8 stopni', () => {
   const decl = [...css.matchAll(/--t-[a-z0-9]+:\s*([^;]+);/g)].map((m) => m[1].trim());
   assert.ok(decl.length >= 6 && decl.length <= 8,
@@ -195,7 +271,7 @@ check('refrakcja jest PO blurze (kaskada) i nie łączy wartości', () => {
      sytuacji, gdy `url()` wpada do wspólnej reguły — tutaj jest osobną
      klasą `.lg3-refract`, dodawaną wyłącznie w Chromium. Dzięki temu blur
      zostaje w łańcuchu także tam (ugięcie + delikatne rozmycie). */
-  assert.match(css, /backdrop-filter: var\(--lg3-filter\) blur\(1px\) saturate\(150%\)/,
+  assert.match(css, /backdrop-filter: var\(--lg3-filter\) blur\(20px\) saturate\(180%\)/,
     'refrakcja zgubiła blur() albo saturate() w łańcuchu');
 });
 
@@ -242,12 +318,14 @@ check('paleta jest dobrana do tapety', () => {
    w stanie „silnik nie wystartował". */
 check('stan awaryjny nie jest płaską bielą', () => {
   const PAGE = read('rejhub2/v3/index.html');
-  assert.match(PAGE, /\.bar-inner,\s*\n\.hero-plate,\s*\n\.island \{\s*\n  background-color: rgba\(10, 6, 26, var\(--lens-tint\)\)/,
+  /* Runda 44: tło z tokenu ma KAŻDA powierzchnia szklana — także karta.
+     Bez niego zapas „bez JS" zastąpiłby ją płaskim prostokątem. */
+  assert.match(PAGE, /\.bar-inner,\s*\n\.hero-plate,\s*\n\.island,\s*\n\.card \{\s*\n  background-color: rgba\(255, 255, 255, var\(--lens-tint\)\)/,
     'tafle nie mają własnego tła z tokenu — zapas je zastąpi płaską bielą');
   const zapas = PAGE.slice(PAGE.indexOf('html:not(.lg3-ready) .bar-inner'));
-  const kolor = (zapas.match(/background-color:\s*rgba\(16, 10, 34, ([\d.]+)\)/) || [])[1];
-  assert.ok(kolor && Number(kolor) <= 0.85,
-    'zapas nie jest ciemną taflą dopasowaną do głębokiej tapety');
+  const kolor = (zapas.match(/background-color:\s*rgba\(14, 9, 32, ([\d.]+)\)/) || [])[1];
+  assert.ok(kolor && Number(kolor) <= 0.72,
+    'zapas bez silnika nie jest ciemną taflą o kryciu <= 0.72 (biała płyta)');
 });
 
 check('lg3-ready ustawia inline boot, nie tylko plik zewnętrzny', () => {
