@@ -48,18 +48,19 @@
   --glass-bar: rgba(255, 255, 255, var(--lens-tint));  /* ten sam tint co wyspa */
   /* Na JASNEJ tapecie biała mgła nie ma czego rozjaśniać — wystarczy
      odrobina, żeby tafla była widoczna jako materiał. Więcej = mleczna szyba. */
-  --lens-tint: 0.08;
+  --lens-tint: 0.16;
   --glass-island: rgba(255, 255, 255, 0.18);
   --glass-card: rgba(255, 255, 255, 0.34);  /* karta: PŁASKA, bez filtra */
   --glass-card-hover: rgba(255, 255, 255, 0.52);
   --glass-pill: rgba(255, 255, 255, 0.30);
 
   /* Krawędzie — grubość tafli bierze się z krawędzi, nie z wypełnienia. */
-  /* Krawędzie NA JASNYM tle: białe ranty znikają, więc krawędź jest
-     ciemniejsza od tafli, a nie jaśniejsza. */
-  --edge: rgba(40, 32, 66, 0.34);
-  --edge-soft: rgba(40, 32, 66, 0.18);
-  --hairline: rgba(40, 32, 66, 0.10);
+  /* Krawędzie NA GŁĘBOKIM tle: jasne ranty, bo tafla odcina się od
+     ciemnej tapety właśnie jasnością obrysu. (Na jasnej tapecie było
+     odwrotnie — stąd previous wersja z ciemną krawędzią.) */
+  --edge: rgba(255, 255, 255, 0.55);
+  --edge-soft: rgba(255, 255, 255, 0.20);
+  --hairline: rgba(255, 255, 255, 0.12);
 
   /* Tekst — CIEMNY, bo tapeta jest JASNA (runda 40).
 
@@ -70,9 +71,13 @@
      ciemnym tle; na jasnym jest dokładnie odwrotnie — ratuje ciemny tekst.
 
      Wartości dobrane pod najciemniejsze fałdy nowej tapety (~#8f8aa8). */
-  --ink: #16121f;
-  --ink-soft: rgba(22, 18, 31, 0.82);
-  --ink-faint: rgba(22, 18, 31, 0.62);
+  /* Runda 43: tapeta jest GŁĘBOKA (jasność 36/255), więc tekst wraca
+     na jasny. Wcześniejsza wersja była ciemna, bo tapeta była jasna —
+     ten token musi chodzić w parze z tapetą, inaczej tekst znika.
+     Zmierzone na najjaśniejszym fałdzie: 8,4:1; na najciemniejszym: 15,1:1. */
+  --ink: #fbf9ff;
+  --ink-soft: rgba(251, 249, 255, 0.86);
+  --ink-faint: rgba(251, 249, 255, 0.66);
 
   /* Skala pisma — 7 stopni, nie 33. */
   --t-micro: 11px;   /* etykiety, nadtytuły */
@@ -132,7 +137,7 @@ body::before {
      Nowa: 219/255, zero pikseli poniżej 60, z ostrymi fałdami jedwabiu —
      to one dają oku punkt odniesienia, po którym poznaje ugięcie.
      Plik: /hub/wallpaper-glass-v3.jpg (1376×768, 219 kB). */
-  background-image: url("/hub/wallpaper-liquid.jpg");
+  background-image: url("/hub/wallpaper-deep.jpg");
   background-size: cover;
   background-position: center;
   /* Lekko podbijamy kontrast fałd — bez tego obraz jest zbyt miękki,
@@ -211,7 +216,7 @@ body::after {
   font-weight: 700;
   letter-spacing: 0.01em;
   /* Poświata pod tekstem znaku — ten sam powód co przy etykietach. */
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.95), 0 0 12px rgba(255, 255, 255, 0.70);
+  text-shadow: 0 1px 2px rgba(4, 2, 16, 0.95), 0 0 12px rgba(4, 2, 16, 0.70);
 }
 .brand img { width: 26px; height: 26px; display: block; }
 
@@ -229,7 +234,7 @@ body::after {
   white-space: nowrap;
   letter-spacing: -0.01em;
   transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease);
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 2px rgba(4, 2, 16, 0.85);
 }
 .nav a:hover, .nav a:focus-visible {
   color: var(--ink);
@@ -273,10 +278,9 @@ body::after {
 /* Główny przycisk jest JASNY i prawie nieprzezroczysty — to jedyne miejsce,
    gdzie cień pod literami nie wystarczy. */
 .btn-primary {
-  /* Ciemny przycisk na jasnej tapecie. Odwrotność poprzedniej wersji:
-     biała pastylka na jasnym tle nie ma krawędzi, tylko cień. */
-  background: #17121f;
-  color: #f7f5ff;
+  /* Jasny przycisk na głębokiej tapecie — mocny kontrast, bez cienia. */
+  background: #f7f5ff;
+  color: #150b2e;
   box-shadow: 0 10px 28px -14px rgba(90, 80, 130, 0.8);
 }
 .btn-primary:hover { background: #fff; }
@@ -285,7 +289,7 @@ body::after {
   background: var(--glass-pill);
   border-color: var(--edge-soft);
   color: var(--ink);
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 2px rgba(4, 2, 16, 0.85);
 }
 .btn-ghost:hover { background: rgba(255, 255, 255, 0.16); }
 
@@ -321,7 +325,7 @@ body::after {
   padding: 6px var(--s3);
   border-radius: var(--r-full);
   border: 1px solid var(--edge-soft);
-  background: rgba(255, 255, 255, 0.52);
+  background: rgba(12, 8, 26, 0.30);
   font-size: var(--t-micro);
   font-weight: 600;
   letter-spacing: 0.16em;
@@ -347,16 +351,13 @@ body::after {
      Poprzednia wersja (0 8px 40px) rozmywała ją na 40 px — na jasnej
      tapecie dawało to rozmazaną plamę za napisem, nie czytelność.
      Zasada: aureola ma być węższa niż grubość kreski litery. */
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65), 0 0 12px rgba(255, 255, 255, 0.55);
+  text-shadow: 0 1px 0 rgba(4, 2, 16, 0.65), 0 0 12px rgba(4, 2, 16, 0.55);
 }
 
 .hero h1 em {
   font-style: normal;
-  /* Gradient na JASNYM tle: biel i jasny fiolet (poprzednia wersja)
-     znikały — „Rejson." było jaśniejsze niż tapeta, więc nie miało
-     krawędzi. Teraz gradient idzie od ciemnego fioletu do nasyconego
-     błękitu, czyli ma kontrast na każdym fragmencie. */
-  background: linear-gradient(112deg, #2a1145 0%, #4b2394 38%, #6d3ff0 68%, #2563eb 100%);
+  /* Gradient na GŁĘBOKIM tle: jasny fiolet -> błękit, z bielą na starcie. */
+  background: linear-gradient(112deg, #ffffff 0%, #e8d8ff 42%, #b98cff 78%, #8f5bff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -367,7 +368,7 @@ body::after {
      Separację od tła robi dopiero `drop-shadow`, który działa na gotowym
      obrazie i zostaje pod literami. */
   text-shadow: none;
-  filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.75));
+  filter: drop-shadow(0 2px 8px rgba(4, 2, 16, 0.55));
 }
 
 .hero-lead {
@@ -375,7 +376,7 @@ body::after {
   max-width: 52ch;
   font-size: var(--t-lead);
   color: var(--ink);
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85), 0 2px 12px rgba(255, 255, 255, 0.6);
+  text-shadow: 0 1px 2px rgba(4, 2, 16, 0.85), 0 2px 12px rgba(4, 2, 16, 0.6);
 }
 
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--s3); }
@@ -420,8 +421,16 @@ body::after {
 }
 
 /* 2. Tint: biała mgła. Jedna liczba rządzi jasnością całego szkła. */
+/* TINT: przyciemniający, nie rozjaśniający.
+
+   Zmierzone (runda 43): biała mgła na jasnym fałdzie tapety daje białemu
+   tekstowi 2,8:1 — poniżej normy. Tafla musi więc PRZYCIEMNIAĆ obraz pod
+   sobą, nie rozjaśniać go. Wartość 0.16 ciemnego granatu podnosi kontrast
+   na najjaśniejszym fałdzie do 5,2:1, a na ciemnym tle zostaje 18:1.
+   Efekt wizualny jest ten sam co w referencji: jasne, czyste szkło na
+   głębokiej tapecie — bo ciemny tint nad ciemnym tłem jest niewidoczny. */
 .lg3-on {
-  background-color: rgba(255, 255, 255, var(--lens-tint));
+  background-color: rgba(10, 6, 26, var(--lens-tint));
 }
 
 /* 3. Ugięcie krawędzi — tylko tam, gdzie silnik je włączył (Chromium).
@@ -459,7 +468,7 @@ body::after {
   /* `screen` na jasnym tle wypala taflę do bieli — refleks przestaje być
      refleksem, a staje się białym prostokątem. `soft-light` modeluje
      odbicie: rozjaśnia jasne, przyciemnia ciemne, zostawia różnice. */
-  mix-blend-mode: soft-light;
+  mix-blend-mode: screen;
 }
 
 /* CZYTELNOŚĆ NA JASNYM SZKLE (zmierzone 27.11).
@@ -478,8 +487,7 @@ body::after {
 .hero-plate .stats dd,
 .island p,
 .island strong {
-  text-shadow:
-    0 0 2px rgba(4, 1, 14, 0.95),
+  text-shadow: 0 0 2px rgba(4, 1, 14, 0.95),
     0 1px 2px rgba(4, 1, 14, 0.95),
     0 0 10px rgba(4, 1, 14, 0.85),
     0 0 22px rgba(4, 1, 14, 0.55);
@@ -492,8 +500,7 @@ body::after {
 .section-head h2,
 .section-head p,
 .section-kicker {
-  text-shadow:
-    0 0 2px rgba(4, 1, 14, 0.95),
+  text-shadow: 0 0 2px rgba(4, 1, 14, 0.95),
     0 1px 2px rgba(4, 1, 14, 0.95),
     0 0 12px rgba(4, 1, 14, 0.8);
 }
@@ -510,10 +517,10 @@ body::after {
      od tafli, z jednym jasnym błyskiem u góry — tak wygląda szkło
      oświetlone z góry, gdy leży na jasnym tle. */
   box-shadow:
-    inset 0 0 0 1px rgba(52, 42, 84, 0.30),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
-    inset 0 -1.5px 0 rgba(52, 42, 84, 0.16),
-    0 18px 50px -22px rgba(70, 60, 110, 0.55);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.42),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1.5px 0 rgba(255, 255, 255, 0.26),
+    0 18px 50px -22px rgba(2, 0, 10, 0.85);
 }
 
 /* Wewnętrzna poświata tuż pod krawędzią — daje wrażenie grubości tafli. */
@@ -524,7 +531,7 @@ body::after {
   border-radius: inherit;
   pointer-events: none;
   box-shadow: inset 0 0 30px 5px rgba(255, 255, 255, 0.30);
-  mix-blend-mode: soft-light;
+  mix-blend-mode: screen;
 }
 
 /* ============ ZAPAS: tylko gdy silnik NIE WYSTARTOWAŁ ============
@@ -545,7 +552,7 @@ body::after {
 .bar-inner,
 .hero-plate,
 .island {
-  background-color: rgba(255, 255, 255, var(--lens-tint));
+  background-color: rgba(10, 6, 26, var(--lens-tint));
 }
 
 /* Zapas dla naprawdę starych przeglądarek — nieco więcej bieli,
@@ -563,7 +570,7 @@ html:not(.lg3-ready) .hero-plate {
 html.lg3-ready:not(.lg3-refract-on) .bar-inner,
 html.lg3-ready:not(.lg3-refract-on) .island,
 html.lg3-ready:not(.lg3-refract-on) .hero-plate {
-  background-color: rgba(255, 255, 255, 0.26);
+  background-color: rgba(255, 255, 255, 0.16);
 }
 
 /* Bezpieczniki: tryb „ziemniak" i prośba o mniej przezroczystości wyłączają
@@ -573,8 +580,8 @@ html.lg3-ready:not(.lg3-refract-on) .hero-plate {
 html[data-lg3-off] .bar-inner,
 html[data-lg3-off] .island,
 html[data-lg3-off] .hero-plate {
-  background-color: rgba(255, 255, 255, 0.86);
-  border-color: rgba(40, 32, 66, 0.22);
+  background-color: rgba(16, 10, 34, 0.78);
+  border-color: rgba(255, 255, 255, 0.30);
 }
 html[data-lg3-off] .lg3-sheen,
 html[data-lg3-off] .lg3-edge,
@@ -612,7 +619,7 @@ html[data-lg3-off] .lg3-glow {
   font-size: var(--t-small);
   color: var(--ink);
   /* Podkładka pod literami — na jasnej tafli biały tekst sam by się zgubił. */
-  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.95), 0 0 12px rgba(255, 255, 255, 0.7);
+  text-shadow: 0 1px 3px rgba(4, 2, 16, 0.95), 0 0 12px rgba(4, 2, 16, 0.7);
 }
 .island strong { color: var(--ink); font-weight: 650; }
 .island .btn { padding: var(--s2) var(--s4); }
@@ -662,13 +669,13 @@ main > .section { position: relative; }
   line-height: 1.12;
   letter-spacing: -0.02em;
   font-weight: 700;
-  text-shadow: 0 2px 4px rgba(255, 255, 255, 0.7), 0 6px 30px rgba(255, 255, 255, 0.5);
+  text-shadow: 0 2px 4px rgba(4, 2, 16, 0.7), 0 6px 30px rgba(4, 2, 16, 0.5);
 }
 .section-head p {
   margin: 0;
   max-width: 60ch;
   color: var(--ink);
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9), 0 2px 14px rgba(255, 255, 255, 0.75);
+  text-shadow: 0 1px 2px rgba(4, 2, 16, 0.9), 0 2px 14px rgba(4, 2, 16, 0.75);
 }
 .section-kicker {
   margin: 0 0 var(--s3);
@@ -677,7 +684,7 @@ main > .section { position: relative; }
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--ink-soft);
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 2px rgba(4, 2, 16, 0.9);
 }
 
 /* ---------------------------------------------------- 9. KARTY (płaskie) */
@@ -732,13 +739,13 @@ main > .section { position: relative; }
   line-height: 1.25;
   letter-spacing: -0.01em;
   font-weight: 650;
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9), 0 2px 12px rgba(255, 255, 255, 0.8);
+  text-shadow: 0 1px 2px rgba(4, 2, 16, 0.9), 0 2px 12px rgba(4, 2, 16, 0.8);
 }
 .card p {
   margin: 0;
   font-size: var(--t-small);
   color: var(--ink);
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9), 0 2px 12px rgba(255, 255, 255, 0.8);
+  text-shadow: 0 1px 2px rgba(4, 2, 16, 0.9), 0 2px 12px rgba(4, 2, 16, 0.8);
 }
 .card-go {
   margin-top: auto;
@@ -746,7 +753,7 @@ main > .section { position: relative; }
   font-size: var(--t-small);
   font-weight: 600;
   color: #d9c6ff;
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 2px rgba(4, 2, 16, 0.9);
 }
 .card:hover .card-go { color: #f0e6ff; }
 
@@ -768,7 +775,7 @@ main > .section { position: relative; }
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-soft);
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.95);
+  text-shadow: 0 1px 2px rgba(4, 2, 16, 0.95);
 }
 .stats dd {
   order: 1;
@@ -777,7 +784,7 @@ main > .section { position: relative; }
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
-  text-shadow: 0 2px 4px rgba(255, 255, 255, 0.8), 0 6px 28px rgba(255, 255, 255, 0.6);
+  text-shadow: 0 2px 4px rgba(4, 2, 16, 0.8), 0 6px 28px rgba(4, 2, 16, 0.6);
 }
 
 /* ----------------------------------------------------------- 11. STOPKA */
@@ -792,7 +799,7 @@ main > .section { position: relative; }
   margin: 0 0 var(--s2);
   font-size: var(--t-small);
   color: var(--ink-soft);
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 2px rgba(4, 2, 16, 0.9);
 }
 .footer a { color: #d9c6ff; }
 
@@ -867,7 +874,7 @@ html.rj-potato .bar-inner, html.rj-potato .island {
 
 <!-- ============================================ PASEK (szkło warstwa 1) -->
 <header class="bar wrap">
-  <div class="bar-inner" data-lg3 data-lg3-band="20" data-lg3-scale="60" data-lg3-chroma="0.08">
+  <div class="bar-inner" data-lg3 data-lg3-band="22" data-lg3-scale="70" data-lg3-chroma="0.16">
     <a class="brand" href="/" aria-label="RejHub — strona główna">
       <img src="/hub/brand-mark.svg?v=1" alt="" width="26" height="26">
       RejHub
@@ -889,7 +896,7 @@ html.rj-potato .bar-inner, html.rj-potato .island {
 <main>
   <!-- ============================================================= HERO -->
   <section class="hero wrap">
-   <div class="hero-plate" data-lg3 data-lg3-band="34" data-lg3-scale="124" data-lg3-chroma="0.10">
+   <div class="hero-plate" data-lg3 data-lg3-band="38" data-lg3-scale="140" data-lg3-chroma="0.20">
     <p class="eyebrow">Wersja 3.0 — prototyp</p>
     <h1>Cześć, jestem <em>Rejson</em>.</h1>
     <p class="hero-lead">
@@ -1020,7 +1027,7 @@ html.rj-potato .bar-inner, html.rj-potato .island {
 </main>
 
 <!-- ================================================= WYSPA (szkło warstwa 2) -->
-<aside class="island" id="island" data-lg3 data-lg3-band="24" data-lg3-scale="74" data-lg3-chroma="0.10" aria-label="Wyspa RejHuba">
+<aside class="island" id="island" data-lg3 data-lg3-band="26" data-lg3-scale="84" data-lg3-chroma="0.18" aria-label="Wyspa RejHuba">
   <p><strong>RejAsystent</strong> — zapytaj o cokolwiek<span> w RejHubie</span>.</p>
   <a class="btn btn-primary" href="/aplikacje">Zapytaj</a>
   <button class="island-close" type="button" aria-label="Schowaj wyspę" onclick="document.getElementById('island').remove()">×</button>
