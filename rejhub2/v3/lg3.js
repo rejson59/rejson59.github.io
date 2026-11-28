@@ -43,13 +43,19 @@
   "use strict";
 
   var NS = "http://www.w3.org/2000/svg";
-  /* Runda 44 (iOS 26/27): materiał dostaje KAŻDY element z `data-lg3`,
-     nie tylko pasek, hero i wyspa. Limit jest więc wyższy — ale nie
-     nieskończony: filtr SVG to osobny przebieg GPU na taflę, a Chromium
-     przelicza go przy każdej zmianie tła pod nim. 24 tafla pokrywa całą
-     stronę (4 karty × 2 rzędy + pasek + hero + wyspa + przyciski + ikony).
-     Powyżej tego progu strona na średnim telefonie zaczyna klatkować. */
-  var MAX_LENSES = 24;
+  /* Runda 45 — LIMIT BYŁ ZA NISKI I TO BYŁ BŁĄD.
+     W rundzie 44 ustawiłem 24, a strona ma 35 elementów z `data-lg3`.
+     Jedenaste od końca (karty, przyciski, pigułki) NIE dostawało filtra
+     refrakcji — tylko CSS-owy blur i tint. Właśnie dlatego użytkownik
+     zobaczył „zwykły przezroczysty blok z oprawką": część tafli po prostu
+     nie miała ugięcia.
+
+     Limit ma sens tylko jako bezpiecznik wydajnościowy, więc musi być
+     wyraźnie POWYŻEJ realnej liczby tafli. 40 daje zapas na kilka nowych
+     elementów, a nadal chroni przed pętlą, która doklei setki.
+     Dodatkowo mount() ma drugi bezpiecznik: elementy mniejsze niż 40×30
+     są pomijane, bo na takim obszarze faza i tak nie ma czego uginać. */
+  var MAX_LENSES = 40;
   var READY = "lg3-ready";
 
   /* ---------- bezpieczniki ---------- */
@@ -204,7 +210,7 @@
     return n;
   }
 
-  function buildFilter(id, mapUrl, scale, chroma) {
+  function buildFilter(id, mapUrl, scale, chroma, blurPx) {
     /* Obszar filtra = element (0/0/100%/100%). Przy `backdrop-filter` filtr
        dostaje dokładnie obszar elementu, więc `feImage` bez `preserveAspectRatio`
        rozciąga mapę 1:1 na ten sam obszar. */
@@ -218,6 +224,32 @@
       href: mapUrl,
       preserveAspectRatio: "none",
       result: "map"
+    }));
+
+    /* ============ BLUR MUSI BYĆ PRZED REFRAKCJĄ ============
+       Runda 45. W rundzie 44 łańcuch w CSS wyglądał tak:
+
+           backdrop-filter: var(--lg3-filter) blur(20px)
+
+       Filtr (ugięcie) liczył się na OSTRYM obrazie, a blur 20 px działał
+       POTEM — na już ugiętym obrazie. Ugięcie w tym silniku to wąskie
+       pasmo (band 34–54 px) z profilem sześciennym, czyli „walec" o
+       szerokości kilkudziesięciu pikseli. Blur 20 px rozmywa ten walec
+       do płaskiej plamy — zostaje tint i rant, dokładnie to, co użytkownik
+       nazwał „zwykłym przezroczystym blokiem z oprawką".
+
+       Poprawna kolejność (i tak robi to iOS): najpierw MATERIAŁ
+       (rozmycie tego, co pod szkłem), potem SOCZEWKA (ugięcie).
+       Dlatego blur wchodzi do filtra jako feGaussianBlur na wejściu,
+       a feDisplacementMap dostaje jego wynik, nie surowy SourceGraphic.
+
+       Blur w CSS zostaje (jest potrzebny w Safari/Firefox, gdzie filtra
+       SVG nie ma) — ale w klasie .lg3-refract zmniejszamy go do 1 px,
+       żeby nie rozmywał po raz drugi. */
+    f.appendChild(el("feGaussianBlur", {
+      "in": "SourceGraphic",
+      "stdDeviation": String(Math.max(0, blurPx) / 2),
+      result: "material"
     }));
 
     var d = Math.max(0, Math.min(1, chroma));
@@ -234,7 +266,7 @@
     ];
     passes.forEach(function (p) {
       f.appendChild(el("feDisplacementMap", {
-        "in": "SourceGraphic",
+        "in": "material",
         "in2": "map",
         "scale": String(p[0]),
         "xChannelSelector": "R",
@@ -303,11 +335,20 @@
     var chroma = node.hasAttribute("data-lg3-chroma")
       ? parseFloat(node.getAttribute("data-lg3-chroma")) : 0.10;
 
+    /* Blur materiału. NIE jest to ten sam blur, co w CSS: ten działa
+       PRZED ugięciem i wchodzi do filtra SVG. 12 px to kompromis
+       zmierzony na tapecie: dość, żeby uśrednić jasne refleksy
+       (p1 białego tekstu 4,7:1 w hero), i dość mało, żeby ugięcie
+       zostało widoczne jako realne przesunięcie obrazu.
+       Wcześniej 20 px rozmywało sam walec ugięcia. */
+    var blurPx = node.hasAttribute("data-lg3-blur")
+      ? parseFloat(node.getAttribute("data-lg3-blur")) : 12;
+
     var id = "lg3-" + (++uid);
 
     var mapUrl = buildMap(w, h, radiusOf(node), scale, band);
     if (mapUrl) {
-      ensureDefs().appendChild(buildFilter(id, mapUrl, scale, chroma));
+      ensureDefs().appendChild(buildFilter(id, mapUrl, scale, chroma, blurPx));
       /* Kolejność ma znaczenie: klasa z `url()` jest w CSS PO blura, więc
          nadpisuje łańcuch tylko tam, gdzie ugięcie naprawdę działa. */
       node.style.setProperty("--lg3-filter", "url(#" + id + ")");
