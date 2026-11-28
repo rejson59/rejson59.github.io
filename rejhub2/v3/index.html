@@ -300,8 +300,8 @@ body::after {
   background: var(--glass-pill);
   border-color: var(--edge-soft);
   color: var(--ink);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%) brightness(0.78);
+  backdrop-filter: blur(16px) saturate(180%) brightness(0.78);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.55),
     inset 0 0 0 1px rgba(255, 255, 255, 0.10),
@@ -318,8 +318,8 @@ body::after {
   background: rgba(255, 255, 255, 0.16);
   border-color: var(--edge-soft);
   color: var(--ink);
-  -webkit-backdrop-filter: blur(12px) saturate(170%);
-  backdrop-filter: blur(12px) saturate(170%);
+  -webkit-backdrop-filter: blur(12px) saturate(170%) brightness(0.78);
+  backdrop-filter: blur(12px) saturate(170%) brightness(0.78);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
@@ -347,8 +347,8 @@ body::after {
   border-radius: var(--r-full);
   border: 1px solid var(--edge-soft);
   background: rgba(255, 255, 255, 0.12);
-  -webkit-backdrop-filter: blur(12px) saturate(170%);
-  backdrop-filter: blur(12px) saturate(170%);
+  -webkit-backdrop-filter: blur(12px) saturate(170%) brightness(0.78);
+  backdrop-filter: blur(12px) saturate(170%) brightness(0.78);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.40);
   font-size: var(--t-micro);
   font-weight: 600;
@@ -452,8 +452,23 @@ body::after {
    jest nadal CZYTELNY (kształty, kolory, ruch), ale nie ma już
    pojedynczych białych pikseli, które przebijają tekst. */
 .lg3-on {
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
+  /* 12 px, nie 20. Pomiar (runda 45): blur 12 px daje p99 jasności pod
+     taflą 132/255, a blur 20 px — 108/255. Różnica w kontraście jest
+     niewielka (hero 4,7 vs 4,9:1), a różnica w WIDOCZNOŚCI faktury
+     ogromna: przy 12 px widać jeszcze fałdy tapety, które są jedynym
+     punktem odniesienia, po którym oko poznaje ugięcie krawędzi. */
+  /* `brightness(0.72)` to TRZECIA część materiału, bez której cały efekt
+     nie ma sensu. Saturacja podbija kolor, blur uśrednia, a brightness
+     opuszcza całość — i dopiero wtedy biały tekst ma kontrast na jasnym
+     fałdzie tapety. Zmierzone przy blur 12 + tint 0.10:
+       brightness 1.00 -> hero p1 3,3:1  (za mało)
+       brightness 0.72 -> hero p1 4,8:1  (ok)
+     Wizualnie to NIE jest „ciemna tafla": obraz pod szkłem zostaje
+     kolorowy i czytelny, tylko o stopień ciemniejszy — tak jak w iOS,
+     gdzie materiał na kolorowym tle przygasza je, żeby treść była
+     czytelna. */
+  -webkit-backdrop-filter: blur(12px) saturate(180%) brightness(0.72);
+  backdrop-filter: blur(12px) saturate(180%) brightness(0.72);
   /* POJAŚNIENIE MATERIAŁU (iOS "material light").
      Saturacja podbija kolor, jasność ustawia poziom materiału: 0.82
      przyciemnia obraz pod taflą tak, że biały tekst ma 4,9:1 w najgorszym
@@ -467,8 +482,15 @@ body::after {
    Blur zostaje w łańcuchu (20 px), bo filtr ugięcia dostaje SourceGraphic
    PO rozmyciu — dokładnie tak, jak iOS: najpierw materiał, potem soczewka. */
 .lg3-refract {
-  -webkit-backdrop-filter: var(--lg3-filter) blur(20px) saturate(180%);
-  backdrop-filter: var(--lg3-filter) blur(20px) saturate(180%);
+  /* RUNDA 45: blur(1px), NIE blur(20px).
+     Blur materiału (12 px) jest teraz WEWNĄTRZ filtra SVG, przed
+     feDisplacementMap — patrz buildFilter() w lg3.js. Tutaj zostaje
+     tylko 1 px, żeby wygładzić krawędź maski (antyaliasing), nie żeby
+     rozmywać obraz. Wcześniejsze 20 px działało PO ugięciu i zjadało
+     cały efekt: wąski walec ugięcia stawał się płaską plamą, a tafla
+     wyglądała jak „transparentny blok z oprawką". */
+  -webkit-backdrop-filter: var(--lg3-filter) blur(1px) saturate(180%) brightness(0.72);
+  backdrop-filter: var(--lg3-filter) blur(1px) saturate(180%) brightness(0.72);
 }
 
 /* Treść nad szkłem. NIE ruszamy elementów już pozycjonowanych —
@@ -772,8 +794,8 @@ main > .section { position: relative; }
               border-color var(--dur) var(--ease),
               transform var(--dur) var(--ease);
   /* iOS: karta jest SZKŁEM. Ten sam materiał co pasek, tylko cieńsza faza. */
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%) brightness(0.72);
+  backdrop-filter: blur(12px) saturate(180%) brightness(0.72);
 }
 /* iOS podnosi taflę na hover ZAMIAST ją rozjaśniać do bieli —
    rozjaśnienie zabija kontrast tekstu, podniesienie go nie rusza. */
@@ -885,8 +907,8 @@ main > .section { position: relative; }
   border-radius: var(--r-full);
   border: 1px solid var(--hairline);
   background: rgba(255, 255, 255, 0.12);
-  -webkit-backdrop-filter: blur(10px) saturate(160%);
-  backdrop-filter: blur(10px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px) saturate(160%) brightness(0.78);
+  backdrop-filter: blur(10px) saturate(160%) brightness(0.78);
   color: var(--ink-soft);
   font-size: var(--t-micro);
   font-weight: 700;
@@ -952,7 +974,7 @@ html.rj-potato .hero-plate, html.rj-potato .card {
 
 <!-- ============================================ PASEK (szkło warstwa 1) -->
 <header class="bar wrap">
-  <div class="bar-inner" data-lg3 data-lg3-band="22" data-lg3-scale="70" data-lg3-chroma="0.16">
+  <div class="bar-inner" data-lg3 data-lg3-band="18" data-lg3-scale="56" data-lg3-chroma="0.14" data-lg3-blur="10">
     <a class="brand" href="/" aria-label="RejHub — strona główna">
       <img src="/hub/brand-mark.svg?v=1" alt="" width="26" height="26">
       RejHub
@@ -974,18 +996,18 @@ html.rj-potato .hero-plate, html.rj-potato .card {
 <main>
   <!-- ============================================================= HERO -->
   <section class="hero wrap">
-   <div class="hero-plate" data-lg3 data-lg3-band="38" data-lg3-scale="140" data-lg3-chroma="0.20">
-    <p class="eyebrow" data-lg3 data-lg3-band="10" data-lg3-scale="10" data-lg3-chroma="0.04">Wersja 3.0 — prototyp</p>
+   <div class="hero-plate" data-lg3 data-lg3-band="34" data-lg3-scale="96" data-lg3-chroma="0.16" data-lg3-blur="12">
+    <p class="eyebrow" data-lg3 data-lg3-band="8" data-lg3-scale="8" data-lg3-chroma="0.04" data-lg3-blur="6">Wersja 3.0 — prototyp</p>
     <h1>Cześć, jestem <em>Rejson</em>.</h1>
     <p class="hero-lead">
       Aplikacje, gry i eksperymenty tworzone razem ze sztuczną inteligencją.
       Rozgość się, odkryj projekty i zajrzyj do społeczności — wszystko w jednym miejscu.
     </p>
     <div class="hero-actions">
-      <a class="btn btn-primary" data-lg3 data-lg3-band="14" data-lg3-scale="20" data-lg3-chroma="0.06" href="#aplikacje">Przeglądaj aplikacje
+      <a class="btn btn-primary" data-lg3 data-lg3-band="12" data-lg3-scale="18" data-lg3-chroma="0.06" data-lg3-blur="8" href="#aplikacje">Przeglądaj aplikacje
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg>
       </a>
-      <a class="btn btn-ghost" data-lg3 data-lg3-band="14" data-lg3-scale="20" data-lg3-chroma="0.06" href="https://github.com/rejson59" target="_blank" rel="noopener noreferrer">Profil na GitHubie</a>
+      <a class="btn btn-ghost" data-lg3 data-lg3-band="12" data-lg3-scale="18" data-lg3-chroma="0.06" data-lg3-blur="8" href="https://github.com/rejson59" target="_blank" rel="noopener noreferrer">Profil na GitHubie</a>
     </div>
 
     <dl class="stats">
@@ -1005,66 +1027,66 @@ html.rj-potato .hero-plate, html.rj-potato .card {
         <h2>Aplikacje RejHuba</h2>
         <p>Czat, pliki, sejf, narzędzia, lekcje, planer, gry, muzyka, memy i asystent — jedna rodzina aplikacji, jedna lista.</p>
       </div>
-      <a class="btn btn-ghost" data-lg3 data-lg3-band="14" data-lg3-scale="20" data-lg3-chroma="0.06" href="/aplikacje">Zobacz wszystkie</a>
+      <a class="btn btn-ghost" data-lg3 data-lg3-band="12" data-lg3-scale="18" data-lg3-chroma="0.06" data-lg3-blur="8" href="/aplikacje">Zobacz wszystkie</a>
     </div>
 
     <ul class="cards">
-      <li><a class="card" data-lg3 data-lg3-band="20" data-lg3-scale="30" data-lg3-chroma="0.07" href="/rejchat">
-        <span class="card-icon" data-lg3 data-lg3-band="12" data-lg3-scale="18" data-lg3-chroma="0.05" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.2 9.2 0 0 1-3.3-.6L3 21l1.7-4.6A8.4 8.4 0 0 1 3.6 11.5a8.4 8.4 0 0 1 9-8.4 8.4 8.4 0 0 1 8.4 8.4Z"/></svg></span>
+      <li><a class="card" data-lg3 data-lg3-band="18" data-lg3-scale="26" data-lg3-chroma="0.07" data-lg3-blur="10" href="/rejchat">
+        <span class="card-icon" data-lg3 data-lg3-band="10" data-lg3-scale="14" data-lg3-chroma="0.05" data-lg3-blur="8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.2 9.2 0 0 1-3.3-.6L3 21l1.7-4.6A8.4 8.4 0 0 1 3.6 11.5a8.4 8.4 0 0 1 9-8.4 8.4 8.4 0 0 1 8.4 8.4Z"/></svg></span>
         <h3>RejChat</h3>
         <p>Czat publiczny i prywatne rozmowy.</p>
         <span class="card-go">Otwórz →</span>
       </a></li>
-      <li><a class="card" data-lg3 data-lg3-band="20" data-lg3-scale="30" data-lg3-chroma="0.07" href="/rejfile">
-        <span class="card-icon" data-lg3 data-lg3-band="12" data-lg3-scale="18" data-lg3-chroma="0.05" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9Z"/><path d="M13 3v6h6"/></svg></span>
+      <li><a class="card" data-lg3 data-lg3-band="18" data-lg3-scale="26" data-lg3-chroma="0.07" data-lg3-blur="10" href="/rejfile">
+        <span class="card-icon" data-lg3 data-lg3-band="10" data-lg3-scale="14" data-lg3-chroma="0.05" data-lg3-blur="8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9Z"/><path d="M13 3v6h6"/></svg></span>
         <h3>RejFile</h3>
         <p>Pliki i szybkie linki udostępnienia.</p>
         <span class="card-go">Wyślij plik →</span>
       </a></li>
-      <li><a class="card" data-lg3 data-lg3-band="20" data-lg3-scale="30" data-lg3-chroma="0.07" href="/rejsejf">
-        <span class="card-icon" data-lg3 data-lg3-band="12" data-lg3-scale="18" data-lg3-chroma="0.05" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>
+      <li><a class="card" data-lg3 data-lg3-band="18" data-lg3-scale="26" data-lg3-chroma="0.07" data-lg3-blur="10" href="/rejsejf">
+        <span class="card-icon" data-lg3 data-lg3-band="10" data-lg3-scale="14" data-lg3-chroma="0.05" data-lg3-blur="8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>
         <h3>RejSejf</h3>
         <p>Prywatne notatki i hasła.</p>
         <span class="card-go">Otwórz sejf →</span>
       </a></li>
-      <li><a class="card" data-lg3 data-lg3-band="20" data-lg3-scale="30" data-lg3-chroma="0.07" href="/rejtools">
-        <span class="card-icon" data-lg3 data-lg3-band="12" data-lg3-scale="18" data-lg3-chroma="0.05" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 5.9a4.9 4.9 0 0 1-6.4 6.3l-8 8a2.2 2.2 0 0 1-3.1-3.1l8-8a4.9 4.9 0 0 1 6.3-6.4l-3 3 .8 3.3 3.3.8z"/></svg></span>
+      <li><a class="card" data-lg3 data-lg3-band="18" data-lg3-scale="26" data-lg3-chroma="0.07" data-lg3-blur="10" href="/rejtools">
+        <span class="card-icon" data-lg3 data-lg3-band="10" data-lg3-scale="14" data-lg3-chroma="0.05" data-lg3-blur="8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 5.9a4.9 4.9 0 0 1-6.4 6.3l-8 8a2.2 2.2 0 0 1-3.1-3.1l8-8a4.9 4.9 0 0 1 6.3-6.4l-3 3 .8 3.3 3.3.8z"/></svg></span>
         <h3>RejTools</h3>
         <p>PDF, konwersje, QR i obliczenia.</p>
         <span class="card-go">Otwórz narzędzia →</span>
       </a></li>
-      <li><a class="card" data-lg3 data-lg3-band="20" data-lg3-scale="30" data-lg3-chroma="0.07" href="/rejclass">
-        <span class="card-icon" data-lg3 data-lg3-band="12" data-lg3-scale="18" data-lg3-chroma="0.05" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5.2 8.4 4.5 5.5 4.5h-2v14h2c2.9 0 5 .7 6.5 2 1.5-1.3 3.6-2 6.5-2h2v-14h-2c-2.9 0-5 .7-6.5 2Z"/><path d="M12 6.5v14"/></svg></span>
+      <li><a class="card" data-lg3 data-lg3-band="18" data-lg3-scale="26" data-lg3-chroma="0.07" data-lg3-blur="10" href="/rejclass">
+        <span class="card-icon" data-lg3 data-lg3-band="10" data-lg3-scale="14" data-lg3-chroma="0.05" data-lg3-blur="8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5.2 8.4 4.5 5.5 4.5h-2v14h2c2.9 0 5 .7 6.5 2 1.5-1.3 3.6-2 6.5-2h2v-14h-2c-2.9 0-5 .7-6.5 2Z"/><path d="M12 6.5v14"/></svg></span>
         <h3>RejClass</h3>
         <p>Lekcje, fiszki i materiały do nauki.</p>
         <span class="card-go">Zacznij naukę →</span>
       </a></li>
-      <li><a class="card" data-lg3 data-lg3-band="20" data-lg3-scale="30" data-lg3-chroma="0.07" href="/rejplanner">
-        <span class="card-icon" data-lg3 data-lg3-band="12" data-lg3-scale="18" data-lg3-chroma="0.05" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3.5V7M16 3.5V7M3.5 10h17M8 14h2M14 14h2"/></svg></span>
+      <li><a class="card" data-lg3 data-lg3-band="18" data-lg3-scale="26" data-lg3-chroma="0.07" data-lg3-blur="10" href="/rejplanner">
+        <span class="card-icon" data-lg3 data-lg3-band="10" data-lg3-scale="14" data-lg3-chroma="0.05" data-lg3-blur="8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3.5V7M16 3.5V7M3.5 10h17M8 14h2M14 14h2"/></svg></span>
         <h3>RejPlanner</h3>
         <p>Kalendarz i zadania w jednym miejscu.</p>
         <span class="card-go">Zaplanuj dzień →</span>
       </a></li>
-      <li><a class="card" data-lg3 data-lg3-band="20" data-lg3-scale="30" data-lg3-chroma="0.07" href="/rejgames">
-        <span class="card-icon" data-lg3 data-lg3-band="12" data-lg3-scale="18" data-lg3-chroma="0.05" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.2 2L14 15h-4l-1.8 2A3 3 0 0 1 3 15v-3a4 4 0 0 1 4-4Z"/><path d="M9 11v3M7.5 12.5h3"/><path d="M15.7 12h.01M17.7 14h.01"/></svg></span>
+      <li><a class="card" data-lg3 data-lg3-band="18" data-lg3-scale="26" data-lg3-chroma="0.07" data-lg3-blur="10" href="/rejgames">
+        <span class="card-icon" data-lg3 data-lg3-band="10" data-lg3-scale="14" data-lg3-chroma="0.05" data-lg3-blur="8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.2 2L14 15h-4l-1.8 2A3 3 0 0 1 3 15v-3a4 4 0 0 1 4-4Z"/><path d="M9 11v3M7.5 12.5h3"/><path d="M15.7 12h.01M17.7 14h.01"/></svg></span>
         <h3>RejGames</h3>
         <p>Wszystkie gry w jednym miejscu.</p>
         <span class="card-go">Zagraj →</span>
       </a></li>
-      <li><a class="card" data-lg3 data-lg3-band="20" data-lg3-scale="30" data-lg3-chroma="0.07" href="/rejmusic">
-        <span class="card-icon" data-lg3 data-lg3-band="12" data-lg3-scale="18" data-lg3-chroma="0.05" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="16.5" cy="16" r="2.6"/></svg></span>
+      <li><a class="card" data-lg3 data-lg3-band="18" data-lg3-scale="26" data-lg3-chroma="0.07" data-lg3-blur="10" href="/rejmusic">
+        <span class="card-icon" data-lg3 data-lg3-band="10" data-lg3-scale="14" data-lg3-chroma="0.05" data-lg3-blur="8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="16.5" cy="16" r="2.6"/></svg></span>
         <h3>RejMusic</h3>
         <p>Wyszukiwarka z oficjalnymi osadzeniami.</p>
         <span class="card-go">Posłuchaj →</span>
       </a></li>
-      <li><a class="card" data-lg3 data-lg3-band="20" data-lg3-scale="30" data-lg3-chroma="0.07" href="/rejmeme">
-        <span class="card-icon" data-lg3 data-lg3-band="12" data-lg3-scale="18" data-lg3-chroma="0.05" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="m5.5 16 4-4 3 3 2.5-2.5 3.5 3.5"/><circle cx="9" cy="9" r="1.4"/></svg></span>
+      <li><a class="card" data-lg3 data-lg3-band="18" data-lg3-scale="26" data-lg3-chroma="0.07" data-lg3-blur="10" href="/rejmeme">
+        <span class="card-icon" data-lg3 data-lg3-band="10" data-lg3-scale="14" data-lg3-chroma="0.05" data-lg3-blur="8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="m5.5 16 4-4 3 3 2.5-2.5 3.5 3.5"/><circle cx="9" cy="9" r="1.4"/></svg></span>
         <h3>RejMeme</h3>
         <p>Memy z moderacją, bez bałaganu.</p>
         <span class="card-go">Przeglądaj →</span>
       </a></li>
-      <li><a class="card" data-lg3 data-lg3-band="20" data-lg3-scale="30" data-lg3-chroma="0.07" href="/aplikacje" data-island="assistant">
-        <span class="card-icon" data-lg3 data-lg3-band="12" data-lg3-scale="18" data-lg3-chroma="0.05" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5c.7 4.2 2 5.5 6.2 6.2-4.2.7-5.5 2-6.2 6.2-.7-4.2-2-5.5-6.2-6.2 4.2-.7 5.5-2 6.2-6.2Z"/><path d="M17.8 15.2c.35 2 .95 2.6 2.95 2.95-2 .35-2.6.95-2.95 2.95-.35-2-.95-2.6-2.95-2.95 2-.35 2.6-.95 2.95-2.95Z"/></svg></span>
+      <li><a class="card" data-lg3 data-lg3-band="18" data-lg3-scale="26" data-lg3-chroma="0.07" data-lg3-blur="10" href="/aplikacje" data-island="assistant">
+        <span class="card-icon" data-lg3 data-lg3-band="10" data-lg3-scale="14" data-lg3-chroma="0.05" data-lg3-blur="8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5c.7 4.2 2 5.5 6.2 6.2-4.2.7-5.5 2-6.2 6.2-.7-4.2-2-5.5-6.2-6.2 4.2-.7 5.5-2 6.2-6.2Z"/><path d="M17.8 15.2c.35 2 .95 2.6 2.95 2.95-2 .35-2.6.95-2.95 2.95-.35-2-.95-2.6-2.95-2.95 2-.35 2.6-.95 2.95-2.95Z"/></svg></span>
         <h3>RejAsystent</h3>
         <p>Zapytaj w wyspie, bez szukania.</p>
         <span class="card-go">Zapytaj →</span>
@@ -1082,20 +1104,20 @@ html.rj-potato .hero-plate, html.rj-potato .card {
     </div>
 
     <ul class="cards">
-      <li><a class="card" data-lg3 data-lg3-band="20" data-lg3-scale="30" data-lg3-chroma="0.07" href="#aplikacje">
-        <span class="card-icon" data-lg3 data-lg3-band="12" data-lg3-scale="18" data-lg3-chroma="0.05" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>
+      <li><a class="card" data-lg3 data-lg3-band="18" data-lg3-scale="26" data-lg3-chroma="0.07" data-lg3-blur="10" href="#aplikacje">
+        <span class="card-icon" data-lg3 data-lg3-band="10" data-lg3-scale="14" data-lg3-chroma="0.05" data-lg3-blur="8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>
         <h3>Dwie warstwy szkła, nie 310</h3>
         <p>Pasek i wyspa. Reszta jest płaska. Obraz ugina się tylko tam, gdzie naprawdę jest tafla — dlatego ugięcie wreszcie widać.</p>
         <span class="card-go">Zobacz w hero ↑</span>
       </a></li>
-      <li><a class="card" data-lg3 data-lg3-band="20" data-lg3-scale="30" data-lg3-chroma="0.07" href="#aplikacje">
-        <span class="card-icon" data-lg3 data-lg3-band="12" data-lg3-scale="18" data-lg3-chroma="0.05" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>
+      <li><a class="card" data-lg3 data-lg3-band="18" data-lg3-scale="26" data-lg3-chroma="0.07" data-lg3-blur="10" href="#aplikacje">
+        <span class="card-icon" data-lg3 data-lg3-band="10" data-lg3-scale="14" data-lg3-chroma="0.05" data-lg3-blur="8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>
         <h3>Jeden rytm zamiast 33 rozmiarów</h3>
         <p>Siedem stopni pisma, dziewięć odstępów, cztery promienie. Strona przestaje wyglądać jak składanka — nawet gdy treść jest gęsta.</p>
         <span class="card-go">Porównaj v2 →</span>
       </a></li>
-      <li><a class="card" data-lg3 data-lg3-band="20" data-lg3-scale="30" data-lg3-chroma="0.07" href="#aplikacje">
-        <span class="card-icon" data-lg3 data-lg3-band="12" data-lg3-scale="18" data-lg3-chroma="0.05" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>
+      <li><a class="card" data-lg3 data-lg3-band="18" data-lg3-scale="26" data-lg3-chroma="0.07" data-lg3-blur="10" href="#aplikacje">
+        <span class="card-icon" data-lg3 data-lg3-band="10" data-lg3-scale="14" data-lg3-chroma="0.05" data-lg3-blur="8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>
         <h3>Kontrast zmierzony, nie domyślny</h3>
         <p>Każdy tekst na szkle ma pod literami ciemną podkładkę. Najniższy wynik na tej stronie to 4,5:1 — norma to 4,5:1, więc jest na granicy. Sprawdzane pomiarem na zrzucie ekranu, nie na kolorach z CSS.</p>
         <span class="card-go">Szczegóły ↓</span>
@@ -1105,16 +1127,16 @@ html.rj-potato .hero-plate, html.rj-potato .card {
 </main>
 
 <!-- ================================================= WYSPA (szkło warstwa 2) -->
-<aside class="island" id="island" data-lg3 data-lg3-band="26" data-lg3-scale="84" data-lg3-chroma="0.18" aria-label="Wyspa RejHuba">
+<aside class="island" id="island" data-lg3 data-lg3-band="20" data-lg3-scale="54" data-lg3-chroma="0.12" data-lg3-blur="10" aria-label="Wyspa RejHuba">
   <p><strong>RejAsystent</strong> — zapytaj o cokolwiek<span> w RejHubie</span>.</p>
-  <a class="btn btn-primary" data-lg3 data-lg3-band="12" data-lg3-scale="16" data-lg3-chroma="0.05" href="/aplikacje">Zapytaj</a>
+  <a class="btn btn-primary" data-lg3 data-lg3-band="10" data-lg3-scale="14" data-lg3-chroma="0.05" data-lg3-blur="8" href="/aplikacje">Zapytaj</a>
   <button class="island-close" type="button" aria-label="Schowaj wyspę" onclick="document.getElementById('island').remove()">×</button>
 </aside>
 
 <footer class="footer wrap">
   <p>© 2026 rejson59 — wszystkie prawa zastrzeżone. <a href="/licencja">Licencja</a></p>
   <p>Prototyp v3 — do oceny. Obecna wersja strony działa pod <a href="/">rejhub.vercel.app</a>.</p>
-  <p class="proto-flag" data-lg3 data-lg3-band="8" data-lg3-scale="8" data-lg3-chroma="0.03">Prototyp v3</p>
+  <p class="proto-flag" data-lg3 data-lg3-band="6" data-lg3-scale="6" data-lg3-chroma="0.03" data-lg3-blur="6">Prototyp v3</p>
 </footer>
 
 <!-- Silnik szkła v3. Zastępuje hub/lg-glass.js, bo tamten ma odwrócony

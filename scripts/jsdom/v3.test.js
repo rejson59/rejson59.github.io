@@ -152,10 +152,15 @@ check('silnik ubiera warstwy sam (nie inline skrypt strony)', () => {
 
 check('materiał ma duży blur i saturację jak iOS', () => {
   const css = read('rejhub2/v3/index.html');
-  const blurs = [...css.matchAll(/backdrop-filter: blur\((\d+)px\) saturate\((\d+)%\)/g)];
+  const blurs = [...css.matchAll(/backdrop-filter: blur\((\d+)px\) saturate\((\d+)%\) brightness\(([\d.]+)\)/g)];
   assert.ok(blurs.length > 0, 'brak podstawowego materiału');
   for (const m of blurs) {
-    const px = Number(m[1]), sat = Number(m[2]);
+    const px = Number(m[1]), sat = Number(m[2]), bright = Number(m[3]);
+    /* brightness < 1 jest OBOWIĄZKOWY: bez niego jasne fałdy tapety
+       przebijają tekst (zmierzone 3,3:1 w hero). To nie „ciemna tafla",
+       a przygaszenie obrazu pod szkłem — tak robi iOS. */
+    assert.ok(bright > 0.6 && bright < 1,
+      'brightness ' + bright + ' poza 0.6–1.0 — materiał za jasny lub za ciemny');
     /* Zmierzone: blur 2 px -> p99 jasności pod taflą 241/255 (biały tekst
        pada). blur 20 px -> 108/255. Poniżej 16 px materiał nie uśrednia
        dość, żeby tekst przeżył na jasnym fałdzie tapety. */
@@ -271,8 +276,35 @@ check('refrakcja jest PO blurze (kaskada) i nie łączy wartości', () => {
      sytuacji, gdy `url()` wpada do wspólnej reguły — tutaj jest osobną
      klasą `.lg3-refract`, dodawaną wyłącznie w Chromium. Dzięki temu blur
      zostaje w łańcuchu także tam (ugięcie + delikatne rozmycie). */
-  assert.match(css, /backdrop-filter: var\(--lg3-filter\) blur\(20px\) saturate\(180%\)/,
-    'refrakcja zgubiła blur() albo saturate() w łańcuchu');
+  /* RUNDA 45: blur w klasie refrakcji MUSI być mały (1 px).
+     Blur materiału jest wewnątrz filtra SVG (feGaussianBlur PRZED
+     feDisplacementMap). Jeśli ktoś wpisze tu z powrotem duży blur,
+     rozmyje już ugięty obraz i ugięcie zniknie — dokładnie ten błąd
+     kosztował rundę 44 („zwykły transparentny blok z oprawką"). */
+  assert.match(css, /backdrop-filter: var\(--lg3-filter\) blur\(1px\) saturate\(180%\) brightness\(0\.72\)/,
+    'blur w klasie refrakcji nie jest 1px — rozmyje ugięty obraz');
+});
+
+check('blur materiału jest PRZED ugięciem (w filtrze SVG)', () => {
+  const ENG = read('rejhub2/v3/lg3.js');
+  const blurAt = ENG.indexOf('feGaussianBlur');
+  const warpAt = ENG.indexOf('feDisplacementMap');
+  assert.ok(blurAt > 0, 'brak feGaussianBlur — materiał nie jest rozmywany w filtrze');
+  assert.ok(warpAt > blurAt,
+    'feDisplacementMap stoi przed feGaussianBlur — ugięcie liczy się na ostrym ' +
+    'obrazie, a potem blur je zjada (błąd rundy 44)');
+  /* feDisplacementMap musi brać wynik bluru, nie SourceGraphic. */
+  assert.match(ENG, /"in": "material"/,
+    'feDisplacementMap nie czyta wyniku feGaussianBlur (in: material)');
+});
+
+check('limit tafli jest powyżej liczby elementów na stronie', () => {
+  const ENG = read('rejhub2/v3/lg3.js');
+  const PAGE = read('rejhub2/v3/index.html');
+  const limit = Number((/MAX_LENSES = (\d+)/.exec(ENG) || [, 0])[1]);
+  const count = (PAGE.match(/data-lg3[ >]/g) || []).length;
+  assert.ok(limit > count,
+    'MAX_LENSES ' + limit + ' <= ' + count + ' tafli — ostatnie elementy nie dostaną ugięcia');
 });
 
 check('detekcja Chromium przez userAgentData, nie przez @supports', () => {
