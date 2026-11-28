@@ -78,8 +78,8 @@ check('tint siedzi na tych samych taflach co blur', () => {
      był pod nią zasłonięty. Teraz soczewki nie ma — tint jest zwykłym tłem
      panelu, a blur i tak go przepuszcza. Ten warunek pilnuje, żeby tint nie
      zniknął razem z usuniętą warstwą. */
-  assert.match(css, /background-color: rgba\(255, 255, 255, var\(--lens-tint\)\)/,
-    'brak tintu na tafli — szkło straci biel i zrobi się przezroczystą dziurą');
+  assert.match(css, /background-color: rgba\(10, 6, 26, var\(--lens-tint\)\)/,
+    'tint nie jest przyciemniający — na jasnym fałdzie biały tekst spadnie do 2,8:1');
   assert.equal(/\.lg3-lens/.test(css), false, 'wróciła warstwa-kopia .lg3-lens');
 });
 
@@ -221,15 +221,17 @@ check('strona używa nowego silnika, nie starego', () => {
    (jasność 48/255, 64% pikseli < 60) i wszystkie efekty były niewidoczne.
    Użytkownik widział „ciemną płytę", bo ciemna była tapeta pod nią.
    Ten strażnik pilnuje samego fundamentu — bez niego reszta nie ma sensu. */
-check('tapeta jest jasna (szkło ma co rozjaśniać)', () => {
-  assert.match(read('rejhub2/v3/index.html'), /wallpaper-glass-v3/, 'strona nie używa jasnej tapety');
-  assert.equal(/wallpaper-2560\.webp/.test(html), false,
-    'wróciła ciemna tapeta 2560 (jasność 48/255)');
-  assert.match(css + html, /--ink:\s*#16121f/,
-    'tekst nie jest ciemny — na jasnej tapecie biały tekst daje 1,1:1');
+check('paleta jest dobrana do tapety', () => {
+  /* Runda 43: tapeta jest GŁĘBOKA (jasność 36/255, kontrast 50/255),
+     a tekst jasny. Test nie wymusza już „jasnej tapety" — wymusza
+     SPÓJNOŚĆ: tekst musi kontrastować z tym, co jest pod nim. */
+  const PAGE = read('rejhub2/v3/index.html');
+  assert.match(PAGE, /wallpaper-deep|liquid|glass-v3/, 'strona nie wskazuje tapety');
+  assert.match(css, /--ink:\s*#fbf9ff/,
+    'tekst nie jest jasny — na głębokiej tapecie ciemny tekst znika');
   assert.ok(
-    css.indexOf('--edge: rgba(40, 32, 66') >= 0,
-    'krawędzie wróciły do białych — na jasnym tle są niewidoczne');
+    css.indexOf('--edge: rgba(255, 255, 255, 0.55') >= 0,
+    'krawędzie nie są jasne — na głębokiej tapecie ciemny rant znika');
 });
 
 /* ---------- 7. STANY AWARYJNE NIE MOGĄ UDAWAĆ SZKŁA ----------
@@ -240,12 +242,12 @@ check('tapeta jest jasna (szkło ma co rozjaśniać)', () => {
    w stanie „silnik nie wystartował". */
 check('stan awaryjny nie jest płaską bielą', () => {
   const PAGE = read('rejhub2/v3/index.html');
-  assert.match(PAGE, /\.bar-inner,\s*\n\.hero-plate,\s*\n\.island \{\s*\n  background-color: rgba\(255, 255, 255, var\(--lens-tint\)\)/,
+  assert.match(PAGE, /\.bar-inner,\s*\n\.hero-plate,\s*\n\.island \{\s*\n  background-color: rgba\(10, 6, 26, var\(--lens-tint\)\)/,
     'tafle nie mają własnego tła z tokenu — zapas je zastąpi płaską bielą');
   const zapas = PAGE.slice(PAGE.indexOf('html:not(.lg3-ready) .bar-inner'));
-  const kolor = (zapas.match(/background-color:\s*rgba\(255, 255, 255, ([\d.]+)\)/) || [])[1];
-  assert.ok(Number(kolor) <= 0.65,
-    `zapas ma krycie ${kolor} — przy 0.8 tafla jest białą płytą, nie szkłem`);
+  const kolor = (zapas.match(/background-color:\s*rgba\(16, 10, 34, ([\d.]+)\)/) || [])[1];
+  assert.ok(kolor && Number(kolor) <= 0.85,
+    'zapas nie jest ciemną taflą dopasowaną do głębokiej tapety');
 });
 
 check('lg3-ready ustawia inline boot, nie tylko plik zewnętrzny', () => {
@@ -287,7 +289,7 @@ check('tapeta ma lokalny kontrast (jest co uginać)', () => {
   const kb = buf.length / 1024;
   const name = m[1];
   assert.ok(kb > 60, `tapeta ${name} ma ${kb.toFixed(0)} kB — zbyt mała, żeby mieć fakturę`);
-  assert.match(name, /liquid|glass-v3/,
+  assert.match(name, /deep|liquid|glass-v3/,
     'wróciła miękka tapeta bez faktury — ugięcie będzie niewidoczne');
 });
 
