@@ -475,27 +475,131 @@ body::after {
      przyciemnia obraz pod taflą tak, że biały tekst ma 4,9:1 w najgorszym
      miejscu (hero, na jasnym fałdzie) i 8,9:1 na kartach. */
   background-color: rgba(255, 255, 255, var(--lens-tint));
-  /* Sam material: rozmycie + kolor. BEZ ugięcia — to dokłada
-     `[data-lg3].lg3-refract`, gdy silnik włączy filtr. */
-  -webkit-backdrop-filter: blur(12px) saturate(180%) brightness(0.72);
-  backdrop-filter: blur(12px) saturate(180%) brightness(0.72);
+  /* MATERIAŁ. Wyłącznie funkcje CSS — ani grama SVG. Dlatego ta
+     deklaracja nie ma jak zniknąć: nie ma w niej ogniwa, którego
+     przeglądarka mogłaby nie znać.
+
+     RUNDA 47 — to jest ta linia, która wcześniej zawodziła. Stało tu
+     `var(--lg3-filter)` doklejone do blura; gdy filtr się nie narysował,
+     przepadał razem z nim cały materiał i tafla stawała się dziurą. */
+  -webkit-backdrop-filter: blur(var(--lg3-blur, 12px)) saturate(180%) brightness(0.72);
+  backdrop-filter: blur(var(--lg3-blur, 12px)) saturate(180%) brightness(0.72);
+  /* `isolation` NIE jest tu ustawiane: tafla ma próbkować prawdziwe tło
+     spod siebie, także gdy leży na innej tafli. */
 }
 
-/* 3. Ugięcie krawędzi — tylko tam, gdzie silnik je włączył (Chromium).
-   Zmienna `--lg3-filter` wskazuje filtr wygenerowany dla TEGO panelu.
+/* 3. UGIĘCIE — OD RUNDY 47 CZYSTO OPTYCZNE, ZERO `url()`.
 
-   UWAGA (runda 46): ten selektor jest `[data-lg3].lg3-refract`, nie
-   `.lg3-refract`. Powód jest w komentarzu wyżej — specyficzność. */
-[data-lg3][data-lg3-refract].lg3-refract {
-  /* RUNDA 45: blur(1px), NIE blur(20px).
-     Blur materiału (12 px) jest teraz WEWNĄTRZ filtra SVG, przed
-     feDisplacementMap — patrz buildFilter() w lg3.js. Tutaj zostaje
-     tylko 1 px, żeby wygładzić krawędź maski (antyaliasing), nie żeby
-     rozmywać obraz. Wcześniejsze 20 px działało PO ugięciu i zjadało
-     cały efekt: wąski walec ugięcia stawał się płaską plamą, a tafla
-     wyglądała jak „transparentny blok z oprawką". */
-  -webkit-backdrop-filter: var(--lg3-filter) blur(1px) saturate(180%) brightness(0.72);
-  backdrop-filter: var(--lg3-filter) blur(1px) saturate(180%) brightness(0.72);
+   CO BYŁO ZŁE (runda 47, zrzut użytkownika z produkcji)
+
+   Poprzednia wersja wpinała tu filtr SVG w `backdrop-filter`:
+
+       backdrop-filter: var(--lg3-filter) blur(1px) saturate(180%) brightness(.72);
+
+   Jedna deklaracja, cztery ogniwa. Gdy przeglądarka nie narysuje `url()`
+   (a nie rysuje go ani Safari, ani Firefox, a Chromium gubi przy zbyt
+   wielu taflach), gubi się CAŁA deklaracja — razem z `blur()`
+   i `brightness()`, które stoją ZA nim. Nie zostaje „słabsze szkło",
+   zostaje DZIURA: pełna przezroczystość, ostre tło, tint i rant.
+   Zmierzone na zrzucie: ostrość wewnątrz hero 15–21, czyli taka sama
+   jak na tapecie obok (5,8). Zero rozmycia. Dokładnie to widział
+   użytkownik — „przezroczysty blok z oprawką".
+
+   A `--lg3-filter` ustawiał się tylko na trzech taflach, więc te trzy
+   — jedyne, które miały wyglądać najlepiej — jako jedyne traciły
+   materiał w całości.
+
+   ============ JAK JEST TERAZ ============
+
+   Ugięcie nie jest już filtrem, a OPTYKĄ rozłożoną na warstwy, które
+   rysuje CSS. Nic tu nie zależy od SVG, od Chromium ani od JS.
+
+     1. FAZOWANIE (`[data-lg3-refract]`) — gradienty w kształcie fazy:
+        rozjaśnienie tuż za krawędzią od góry, przyciemnienie pod nim,
+        odwrotnie od dołu. To sprawia, że rant „ma grubość" i wygląda
+        na wypukły, a nie na narysowaną linię.
+     2. KAUSTYKA (`.lg3-lens`) — jasna wstęga światła wzdłuż rantu,
+        najsilniejsza w narożnikach, gdzie grubość szkła jest największa.
+     3. ROZSZCZEPIENIE (`.lg3-split`) — dwa cienkie pasma barwne po
+        przeciwnych stronach tafli: obraz ugina się inaczej dla czerwieni
+        i błękitu, więc krawędź łapie barwę. To jest ten szczegół, przez
+        który szkło czyta się jak soczewka, a nie jak podbarwiony div.
+     4. WYPUKŁOŚĆ (`.lg3-sheen`) — refleks od góry plus wędrująca plama
+        światła, już bez `mix-blend-mode` (patrz komentarz niżej).
+
+   KOSZT: cztery gradienty na taflę, zero filtrów, zero przemalowywania
+   na klatkę. Można to dać na WSZYSTKICH taflach — i tak jest.
+*/
+[data-lg3] {
+  /* Pozycjonowanie: warstwy (`.lg3-glow`, `.lg3-sheen`, `.lg3-edge`,
+     `::after`) są absolutne WZGLĘDEM TAFLI. Musi to stać tutaj, a nie
+     w `.lg3-on`, bo `.lg3-on` dokłada silnik po pierwszym montażu —
+     a materiał i fazowanie mają być widoczne od pierwszego bajtu. */
+  position: relative;
+  /* Faza szkła — barwa rantu dobierana per tafla. */
+  --lg3-hi: rgba(255, 255, 255, 0.85);
+  --lg3-lo: rgba(10, 4, 30, 0.55);
+  --lg3-caustic: rgba(255, 255, 255, 0.55);
+  /* Nasycenie obwódki chromatycznej. Silnik wpisuje tu wartość
+     z `data-lg3-chroma`; 0 = brak obwódki (małe pigułki). */
+  --lg3-split: 1;
+}
+
+/* Głęboka tafla (hero, pasek, wyspa) ma mocniejsze fazowanie —
+   na 400 px wysokości 18 px pasa to za mało, żeby oko zobaczyło
+   grubość szkła. `--lg3-band` z HTML steruje tym samym mechanizmem. */
+[data-lg3][data-lg3-refract] {
+  --lg3-hi: rgba(255, 255, 255, 0.95);
+  --lg3-lo: rgba(8, 3, 26, 0.62);
+}
+
+/* WYJĄTEK: przycisk główny to „filled button" — pełne jasne wypełnienie,
+   celowo BEZ szkła (patrz `.btn-primary` niżej). Niesie `data-lg3`, żeby
+   dzielić z resztą materiał, ale fazowanie i obwódka chromatyczna
+   zamieniłyby go w szybę. Dlatego warstwy optyczne go pomijają. */
+[data-lg3]:not(.btn-primary) {
+  background-image:
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.00) 0px,
+      var(--lg3-hi) calc(var(--lg3-band, 18) * 0.55 * 1px),
+      var(--lg3-lo) calc(var(--lg3-band, 18) * 2.10 * 1px),
+      rgba(255, 255, 255, 0.00) calc(var(--lg3-band, 18) * 3.40 * 1px)),
+    linear-gradient(0deg,
+      rgba(255, 255, 255, 0.00) 0px,
+      rgba(255, 255, 255, 0.34) calc(var(--lg3-band, 18) * 0.60 * 1px),
+      rgba(255, 255, 255, 0.00) calc(var(--lg3-band, 18) * 2.60 * 1px));
+}
+
+/* Rozszczepienie: obraz ugina się inaczej dla czerwieni i błękitu, więc
+   przy krawędzi zostaje cienka barwna obwódka. Po lewej/górze ciepła,
+   po prawej/dole zimna — tak jak w soczewce wypukłej. */
+[data-lg3]:not(.btn-primary)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  pointer-events: none;
+  padding: 1px;                 /* grubość obwódki */
+  background:
+    linear-gradient(135deg,
+      rgba(255, 214, 170, 0.00) 0%,
+      rgba(255, 214, 170, calc(0.34 * var(--lg3-split))) 12%,
+      rgba(255, 214, 170, 0.00) 30%),
+    linear-gradient(315deg,
+      rgba(150, 205, 255, 0.00) 0%,
+      rgba(150, 205, 255, calc(0.34 * var(--lg3-split))) 12%,
+      rgba(150, 205, 255, 0.00) 30%);
+  /* Maska: zostaje tylko 1 px przy samej krawędzi. Bez tego byłaby to
+     druga, gruba poświata zamiast rozszczepienia. */
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+          mask-composite: exclude;
 }
 
 /* Treść nad szkłem. NIE ruszamy elementów już pozycjonowanych —
@@ -527,10 +631,13 @@ body::after {
       rgba(255, 255, 255, 0) 46%,
       rgba(255, 255, 255, 0.04) 78%,
       rgba(255, 255, 255, 0.14) 100%);
-  /* `screen` na jasnym tle wypala taflę do bieli — refleks przestaje być
-     refleksem, a staje się białym prostokątem. `soft-light` modeluje
-     odbicie: rozjaśnia jasne, przyciemnia ciemne, zostawia różnice. */
-  mix-blend-mode: screen;
+  /* RUNDA 47: BEZ `mix-blend-mode`.
+     `screen` na jasnym tle wypala taflę do bieli, ale prawdziwy powód
+     jest poważniejszy: `mix-blend-mode` na warstwie, która ma
+     `backdrop-filter`, tworzy własny kontekst i potrafi sprawić, że
+     materiał nie próbkuje tego, co powinien. Mieszanie zostawiamy
+     przeglądarce w zwykłym trybie source-over — trzy warstwy światła
+     i tak są półprzezroczyste. */
 }
 
 /* CZYTELNOŚĆ NA JASNYM SZKLE (zmierzone 27.11).
@@ -603,8 +710,14 @@ body::after {
   z-index: 2;
   border-radius: inherit;
   pointer-events: none;
-  box-shadow: inset 0 0 30px 5px rgba(255, 255, 255, 0.30);
-  mix-blend-mode: screen;
+  /* Poświata „prześwitu": światło wchodzi przez górną krawędź szkła
+     i rozchodzi się w głąb. Wysokość liczona od `--lg3-band`, więc
+     ta sama reguła działa na 40 px ikonie i na 400 px hero. */
+  box-shadow:
+    inset 0 0 30px 5px rgba(255, 255, 255, 0.30),
+    inset 0 calc(var(--lg3-band, 18) * 1.4px) calc(var(--lg3-band, 18) * 2.4px)
+      calc(var(--lg3-band, 18) * -0.55px) rgba(255, 255, 255, 0.34);
+  /* RUNDA 47: bez `mix-blend-mode` — ten sam powód co przy `.lg3-sheen`. */
 }
 
 /* ============ ZAPAS: tylko gdy silnik NIE WYSTARTOWAŁ ============
@@ -644,10 +757,12 @@ html:not(.lg3-ready) .card {
    i rant działają tam normalnie. Nie chcemy więc ciemnej płyty — tylko
    trochę mocniejszego tła, bo bez ugięcia krawędzi tekst potrzebuje
    odrobiny więcej spokoju. */
-html.lg3-ready:not(.lg3-refract-on) .bar-inner,
-html.lg3-ready:not(.lg3-refract-on) .island,
-html.lg3-ready:not(.lg3-refract-on) .hero-plate,
-html.lg3-ready:not(.lg3-refract-on) .card {
+/* RUNDA 47: `:not(.lg3-refract-on)` usunięte — ta klasa nie jest już
+   nigdzie ustawiana, więc warunek był zawsze prawdziwy i tylko mylił. */
+html.lg3-ready .bar-inner,
+html.lg3-ready .island,
+html.lg3-ready .hero-plate,
+html.lg3-ready .card {
   background-color: rgba(255, 255, 255, var(--lens-tint));
 }
 
@@ -783,14 +898,11 @@ main > .section { position: relative; }
    treścią. Na karcie 293×128 px krawędź ugięta o 26 px i tak ginie pod
    tekstem. */
 
-/* Materiał lekki: mniejsze tafle nie potrzebują 12 px blura. */
-[data-lg3].card-icon,
-[data-lg3].btn,
-[data-lg3].eyebrow,
-[data-lg3].proto-flag {
-  -webkit-backdrop-filter: blur(8px) saturate(180%) brightness(0.72);
-  backdrop-filter: blur(8px) saturate(180%) brightness(0.72);
-}
+/* Materiał lekki: mniejsze tafle nie potrzebują 12 px blura.
+   RUNDA 47: NIE nadpisujemy tu `backdrop-filter`. Powód jest ten sam,
+   co wyżej — każda osobna deklaracja to kolejne miejsce, w którym
+   materiał może przepaść. Blur małych tafel ustawia silnik, wpisując
+   `--lg3-blur` z atrybutu `data-lg3-blur`. Zero duplikatów w CSS. */
 
 /* ------------------------------------------------ 9. KARTY (szkło iOS) */
 /* Runda 44: karty PRZESTAŁY być płaskie.
@@ -989,13 +1101,27 @@ main > .section { position: relative; }
      o żadnej zapomnieć. */
   [data-lg3][data-lg3] {
     background-color: rgba(16, 10, 34, 0.78);
+    /* RUNDA 47: `backdrop-filter: none` zdejmuje rozmycie, ale NIE
+       zdejmuje tła. Faza (fazowanie + kaustyka) jest `background-image`,
+       więc bez tej linii zostawałaby świecąca obwódka wokół ciemnej
+       płyty — dokładnie to, czego użytkownik nie chce w trybie
+       „mniej przezroczystości". */
+    background-image: none;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    /* Warstwy `.lg3-glow` liczą wysokość poświaty z `--lg3-band`.
+       W tym trybie zostaje tylko sam cień — stała, spokojna wartość. */
+    --lg3-band: 8;
   }
-  /* Refrakcja to osobna klasa i osobna deklaracja — też do wyłączenia. */
-  [data-lg3][data-lg3-refract].lg3-refract {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+  /* Obwódka chromatyczna też znika — to warstwa światła, nie treść.
+     UWAGA NA SPECYFICZNOŚĆ: reguła, która ją włącza, to
+     `[data-lg3]:not(.btn-primary)::after`. `:not()` liczy się jak
+     najdroższy argument, więc razem (0,3,0). Samo `[data-lg3]::after`
+     = (0,1,0) byłoby ZA SŁABE i obwódka zostałaby. Ten sam błąd,
+     co w rundzie 46 — dlatego rozpisuję oba warianty jawnie. */
+  [data-lg3]:not(.btn-primary)::after,
+  [data-lg3].btn-primary::after {
+    display: none;
   }
 }
 
@@ -1003,19 +1129,24 @@ main > .section { position: relative; }
 html.rj-potato body::before { animation: none; filter: saturate(1.02); }
 /* Tryb „ziemniak": wyłączamy wszystkie filtry tła na każdej tafli.
    `html.rj-potato [data-lg3]` = (1,1,0) — bije zarówno `[data-lg3]`
-   jak i `[data-lg3].lg3-refract`, więc żadna tafla nie zostaje z blurrem
+   jak i każda reguła materiału, więc żadna tafla nie zostaje z blurrem
    ani z ugięciem. Wcześniejsza lista klas miała (1,1,0) tylko na cztery
    nazwy i nie obejmowała nowych elementów. */
 html.rj-potato [data-lg3][data-lg3] {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   background-color: rgba(16, 10, 34, 0.78);
+  /* Faza i kaustyka to `background-image` — bez tego zostaje sama
+     świecąca ramka na ciemnej płycie. */
+  background-image: none;
+  --lg3-band: 8;
 }
-/* Refrakcja ma (0,3,0). Ziemniak musi ją przebić, więc (1,3,0). */
-html.rj-potato [data-lg3][data-lg3-refract].lg3-refract {
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+html.rj-potato [data-lg3]:not(.btn-primary)::after,
+html.rj-potato [data-lg3].btn-primary::after {
+  display: none;
 }
+/* RUNDA 47: refrakcja jest optyczna, nie filtrowa — wyłącza się sama
+   razem z `backdrop-filter` powyżej. */
 
 :focus-visible { outline: 2px solid #c9a5ff; outline-offset: 3px; border-radius: 4px; }
 </style>
@@ -1192,7 +1323,7 @@ html.rj-potato [data-lg3][data-lg3-refract].lg3-refract {
 <!-- Silnik szkła v3. Zastępuje hub/lg-glass.js, bo tamten ma odwrócony
      profil soczewki (ugina najsłabiej przy krawędzi) i nie wyrównuje
      tapety do okna — obraz „nie zgadzał się" z tłem i efekt ginął. -->
-<script src="/v3/lg3.js?v=3"></script>
+<script src="/v3/lg3.js?v=4"></script>
 <script>
 (function () {
   "use strict";

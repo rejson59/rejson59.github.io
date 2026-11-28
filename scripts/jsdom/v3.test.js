@@ -164,8 +164,11 @@ check('silnik ubiera warstwy sam (nie inline skrypt strony)', () => {
 
 check('materiał ma duży blur i saturację jak iOS', () => {
   const css = read('rejhub2/v3/index.html');
-  const blurs = [...css.matchAll(/backdrop-filter: blur\((\d+)px\) saturate\((\d+)%\) brightness\(([\d.]+)\)/g)];
-  assert.ok(blurs.length > 0, 'brak podstawowego materiału');
+  /* Runda 47: blur jest zmienną z fallbackiem — `blur(var(--lg3-blur, 12px))`
+     — bo silnik ustawia per tafla 8/10/12 px. Sprawdzamy więc wartość
+     ORAZ fallback: bez fallbacku materiał przepada, gdy JS się nie wykona. */
+  const blurs = [...css.matchAll(/backdrop-filter: blur\(var\(--lg3-blur, (\d+)px\)\) saturate\((\d+)%\) brightness\(([\d.]+)\)/g)];
+  assert.ok(blurs.length > 0, 'brak podstawowego materiału (blur(var(--lg3-blur, Npx)))');
   for (const m of blurs) {
     const px = Number(m[1]), sat = Number(m[2]), bright = Number(m[3]);
     /* brightness < 1 jest OBOWIĄZKOWY: bez niego jasne fałdy tapety
@@ -253,19 +256,47 @@ check('silnik NIE maluje kopii tapety (prawdziwy backdrop-filter)', () => {
     'silnik nie używa backdrop-filter — wtedy nie ma prawdziwego szkła');
 });
 
-check('refrakcja jedzie przez backdrop-filter: url(), nie przez filter na kopii', () => {
-  const css = read('rejhub2/v3/index.html');
-  assert.match(css, /backdrop-filter: var\(--lg3-filter\)/,
-    'brak backdrop-filter: url(...) — ugięcie nie czyta prawdziwego tła');
-  assert.equal(/body\.lg3-lens|\.lg3-lens\s*\{/.test(css), false,
-    'wróciła warstwa-kopia .lg3-lens');
-  assert.equal(/\.lg3-on[^{]*\{[^}]*filter:\s*url\(/.test(ENG + css), false,
-    'wrócił filter: url() na warstwie zamiast backdrop-filter');
+check('NIGDZIE nie ma backdrop-filter: url() ani filter: url()', () => {
+  /* RUNDA 47 — NAJDROŻSZY BŁĄD CAŁEGO PROJEKTU.
+     `backdrop-filter: var(--lg3-filter) blur(1px) …` to JEDNA deklaracja.
+     Przeglądarka, która nie narysuje `url()` (Safari, Firefox, a Chromium
+     przy zbyt wielu taflach), gubi CAŁĄ wartość — razem z `blur()`
+     i `brightness()` stojącymi za `url()`. Nie zostaje słabsze szkło,
+     zostaje DZIURA: szkło w pełni przezroczyste, tło ostre.
+     Użytkownik widział to przez cztery rundy i słusznie się wkurzył.
+
+     Ten strażnik jest jedynym, który by to złapał. */
+  const PAGE = read('rejhub2/v3/index.html');
+  const css = ((/<style>([\s\S]*?)<\/style>/.exec(PAGE) || [, ''])[1])
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.equal(/url\(#/.test(css), false,
+    'w CSS wrócił url(#…) — jedno niezgodne ogniwo kasuje CAŁĄ deklarację backdrop-filter');
+  assert.equal(/backdrop-filter:[^;}]*url\(/.test(css), false,
+    'backdrop-filter z url() — zakazane od rundy 47');
+  assert.equal(/filter:\s*url\(/.test(css), false,
+    'filter: url() na tafli — refrakcja jest optyczna, nie filtrowa');
+});
+
+check('materiał NIE zależy od SVG ani od żadnej zmiennej ustawianej przez JS', () => {
+  /* Reguła materiału musi być samowystarczalna: gdyby ktoś dopisał do niej
+     `var(--lg3-filter)`, materiał znów zniknąłby razem z filtrem.
+     Blur może zależeć tylko od `--lg3-blur`, która MA fallback. */
+  const PAGE = read('rejhub2/v3/index.html');
+  const css = ((/<style>([\s\S]*?)<\/style>/.exec(PAGE) || [, ''])[1])
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+  const blocks = [...css.matchAll(/\[data-lg3\]\s*\{([^{}]*)\}/g)].map((m) => m[1]);
+  assert.ok(blocks.length, 'brak reguły materiału [data-lg3] { … }');
+  const material = blocks.find((b) => /backdrop-filter:/.test(b));
+  assert.ok(material, 'reguła [data-lg3] nie ustawia backdrop-filter');
+  assert.match(material, /backdrop-filter:\s*blur\(var\(--lg3-blur,\s*12px\)\)/,
+    'blur nie ma fallbacku — bez JS (albo z pustą zmienną) materiał przepada');
+  assert.equal(/--lg3-filter/.test(material), false,
+    'materiał znów zależy od --lg3-filter (czyli od SVG)');
 });
 
 check('szkło ma blur, nie samo saturate+brightness', () => {
   const css = read('rejhub2/v3/index.html');
-  assert.match(css, /backdrop-filter: blur\(\d+px\) saturate\(/,
+  assert.match(css, /backdrop-filter: blur\(var\(--lg3-blur, \d+px\)\) saturate\(/,
     'brak blur() w warstwie podstawowej — obraz pod taflą zostaje ostry');
 });
 
@@ -276,133 +307,113 @@ check('żadna tafla nie ma isolation (tworzy backdrop root)', () => {
     'isolation:isolate na tafli — szkło przestaje próbkować tło pod sobą');
 });
 
-check('refrakcja jest PO blurze (kaskada) i nie łączy wartości', () => {
-  const css = read('rejhub2/v3/index.html');
-  const blurAt = css.indexOf('backdrop-filter: blur(');
-  const refractAt = css.indexOf('backdrop-filter: var(--lg3-filter)');
-  assert.ok(blurAt > 0 && refractAt > blurAt,
-    'reguła z url() musi stać PO regule z blur(), inaczej ją kasuje');
-  /* ŚWIADOME POŁĄCZENIE `url(...) blur(...)`.
-     liquidglassdesign.com ostrzega, że Safari odrzuca całą wartość, jeśli
-     którakolwiek część jest nieznana. Zanim to przyjąłem, sprawdziłem:
-     Safari w ogóle nie uruchamia silnika (`canRefract()` → false), więc NIE
-     dostaje tej klasy i nie widzi tej deklaracji. Ostrzeżenie dotyczy
-     sytuacji, gdy `url()` wpada do wspólnej reguły — tutaj jest osobną
-     klasą `.lg3-refract`, dodawaną wyłącznie w Chromium. Dzięki temu blur
-     zostaje w łańcuchu także tam (ugięcie + delikatne rozmycie). */
-  /* RUNDA 45: blur w klasie refrakcji MUSI być mały (1 px).
-     Blur materiału jest wewnątrz filtra SVG (feGaussianBlur PRZED
-     feDisplacementMap). Jeśli ktoś wpisze tu z powrotem duży blur,
-     rozmyje już ugięty obraz i ugięcie zniknie — dokładnie ten błąd
-     kosztował rundę 44 („zwykły transparentny blok z oprawką"). */
-  assert.match(css, /backdrop-filter: var\(--lg3-filter\) blur\(1px\) saturate\(180%\) brightness\(0\.72\)/,
-    'blur w klasie refrakcji nie jest 1px — rozmyje ugięty obraz');
-});
-
-check('blur materiału jest PRZED ugięciem (w filtrze SVG)', () => {
-  const ENG = read('rejhub2/v3/lg3.js');
-  const blurAt = ENG.indexOf('feGaussianBlur');
-  const warpAt = ENG.indexOf('feDisplacementMap');
-  assert.ok(blurAt > 0, 'brak feGaussianBlur — materiał nie jest rozmywany w filtrze');
-  assert.ok(warpAt > blurAt,
-    'feDisplacementMap stoi przed feGaussianBlur — ugięcie liczy się na ostrym ' +
-    'obrazie, a potem blur je zjada (błąd rundy 44)');
-  /* feDisplacementMap musi brać wynik bluru, nie SourceGraphic. */
-  assert.match(ENG, /"in": "material"/,
-    'feDisplacementMap nie czyta wyniku feGaussianBlur (in: material)');
-});
-
-check('limit refrakcji pokrywa tafle z ugięciem', () => {
-  /* Runda 46: MAX_LENSES nie jest już liczbą WSZYSTKICH tafli (materiał
-     dostają wszystkie przez CSS), a liczbą tafli z REFRAKCJĄ. Musi więc
-     pokrywać `data-lg3-refract` z HTML — inaczej ostatnia tafla nie
-     dostanie filtra, tak jak w rundzie 44 (limit 24 vs 35 tafli). */
-  const ENG = read('rejhub2/v3/lg3.js');
+check('refrakcja jest optyczna: fazowanie + kaustyka + rozszczepienie', () => {
+  /* Runda 47. Ugięcie nie jest już filtrem — to warstwy światła rysowane
+     przez CSS. Ten strażnik pilnuje, żeby wszystkie trzy były NA MIEJSCU,
+     bo bez którejkolwiek tafla czyta się jak podbarwiony prostokąt. */
   const PAGE = read('rejhub2/v3/index.html');
-  const htmlOnly = PAGE.replace(/<style>[\s\S]*?<\/style>/g, '');
-  const limit = Number((/MAX_LENSES = (\d+)/.exec(ENG) || [, 0])[1]);
-  const count = (htmlOnly.match(/data-lg3-refract\b/g) || []).length;
-  assert.ok(limit >= count,
-    'MAX_LENSES ' + limit + ' < ' + count + ' tafli z ugięciem — ostatnia zostanie bez filtra');
-  /* I budżet pikseli musi pomieścić realne tafle (hero ~508 tys. px). */
-  const budget = Number((/REFRACT_PIXELS = (\d+)/.exec(ENG) || [, 0])[1]);
-  assert.ok(budget >= 600000, 'budżet pikseli refrakcji ' + budget + ' — hero się nie zmieści');
-});
-
-check('refrakcja nie może być nadpisana przez regułę komponentu', () => {
-  /* BŁĄD RUNDY 44/45, KTÓRY KOSZTOWAŁ „NIE WIDZĘ ZMIAN".
-     `.lg3-refract` (0,1,0) stało PRZED `.card`, `.btn-ghost`, `.eyebrow`
-     (też 0,1,0). Przy równej specyficzności wygrywa późniejsza, więc
-     reguła komponentu kasowała `backdrop-filter: url(#filtr)`.
-     Ugięcie działało tylko na pasku, hero i wyspie.
-
-     Warunek: selektor refrakcji musi mieć specyficzność > każdej reguły
-     komponentu, która ustawia backdrop-filter. Mierzymy klasy+atrybuty. */
-  const PAGE = read('rejhub2/v3/index.html');
-  const clean = ((/<style>([\s\S]*?)<\/style>/.exec(PAGE) || [, ''])[1])
+  const css = ((/<style>([\s\S]*?)<\/style>/.exec(PAGE) || [, ''])[1])
     .replace(/\/\*[\s\S]*?\*\//g, '');
-  const spec = (sel) => ({
-    b: (sel.match(/\.[\w-]+/g) || []).length + (sel.match(/\[[^\]]+\]/g) || []).length,
-    c: (sel.match(/(?:^|[\s>+~])[a-z][\w-]*/g) || []).length,
-  });
-  let refractSpec = null;
-  const rivals = [];
-  for (const m of clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const sel = m[1].trim();
-    const body = m[2];
-    if (!/backdrop-filter:\s*(?!none)/.test(body)) continue;
-    for (const one of sel.split(',')) {
-      const sp = spec(one.trim());
-      if (/\.lg3-refract/.test(one) && !/rj-potato|reduce/.test(one)) {
-        if (!refractSpec || sp.b > refractSpec.b) refractSpec = sp;
-      } else if (!/data-lg3\]$/.test(one.trim()) && !/^\[data-lg3\]$/.test(one.trim())) {
-        rivals.push([one.trim(), sp]);
-      }
-    }
+  assert.match(css, /--lg3-band/,
+    'brak fazy (--lg3-band) — rant nie ma grubości, tafla jest płaska');
+  assert.match(css, /--lg3-split/,
+    'brak rozszczepienia (--lg3-split) — krawędź nie łapie barwy');
+  assert.match(css, /\[data-lg3\]:not\(\.btn-primary\)::after/,
+    'brak warstwy rozszczepienia chromatycznego');
+  assert.match(css, /mask-composite:\s*exclude|mask-composite:\s*xor|-webkit-mask-composite/,
+    'rozszczepienie nie jest przycięte do 1px rantu — będzie grubą poświatą');
+});
+
+check('przycisk główny NIE dostaje warstw optycznych', () => {
+  /* `.btn-primary` to celowo pełny, biały przycisk („filled button") —
+     jedyne miejsce bez szkła. Niesie `data-lg3` dla wspólnego materiału,
+     ale fazowanie zamieniłoby go w szybę i zabiło kontrast etykiety. */
+  const PAGE = read('rejhub2/v3/index.html');
+  const css = ((/<style>([\s\S]*?)<\/style>/.exec(PAGE) || [, ''])[1])
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+  /* Interesują nas reguły, które faktycznie MIALUJĄ gradient fazy —
+     nie te, które tylko deklarują zmienną `--lg3-hi`. */
+  const faz = [...css.matchAll(/([^{}]*)\{([^{}]*linear-gradient[^{}]*--lg3-hi[^{}]*|[^{}]*--lg3-hi[^{}]*linear-gradient[^{}]*)\}/g)]
+    .map((m) => m[1].trim());
+  assert.ok(faz.length, 'brak reguły fazowania (gradient z --lg3-hi)');
+  for (const sel of faz) {
+    assert.ok(/:not\(\.btn-primary\)/.test(sel),
+      'fazowanie obejmuje .btn-primary: ' + sel.slice(0, 60));
   }
-  assert.ok(refractSpec, 'brak reguły refrakcji');
-  assert.ok(refractSpec.b >= 3,
-    'selektor refrakcji ma specyficzność (0,' + refractSpec.b + ',…) — ' +
-    'za mało, żeby przebić regułę komponentu (0,2,0)');
-  const wygrywa = rivals.filter(([, sp]) => sp.b >= refractSpec.b && sp.c <= refractSpec.c);
-  assert.deepEqual(wygrywa.map(([s]) => s), [],
-    'te reguły mogą nadpisać ugięcie: ' + wygrywa.map(([s]) => s).join(', '));
 });
 
-check('materiał ma blur zróżnicowany rozmiarem (wydajność)', () => {
-  /* 35 tafli × blur 12 px to zabójca klatek (Chromium: 3 tafle z filtrem
-     SVG = 13 fps). Małe tafle mają mieć mniejszy blur. */
+check('silnik nie tworzy ANI JEDNEGO elementu SVG', () => {
+  /* Runda 47: usunięto ~200 linii — mapę odkształceń, buildFilter,
+     feDisplacementMap i cały łańcuch. Jeśli ktoś to przywróci, wraca
+     też dziura w materiale (patrz strażnik o url()). */
+  /* Komentarze w silniku OPISUJĄ usunięty kod (feDisplacementMap itd.) —
+     to celowe, żeby nikt tego nie przywrócił. Test patrzy tylko na kod. */
+  const code = read('rejhub2/v3/lg3.js')
+    .replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  assert.equal(/createElementNS|feDisplacementMap|feImage|buildMap|buildFilter/.test(code), false,
+    'silnik znów buduje SVG — refrakcja ma być optyczna');
+});
+
+check('żaden limit nie odcina tafel od materiału', () => {
+  /* MAX_LENSES = 6 ucinał montaż po szóstej tafli w kolejności DOM.
+     Tafli jest 36, więc WYSPA (25.) i wszystkie karty nigdy nie
+     dostawały warstw światła. Limit istniał dla filtra SVG — nie ma
+     filtra, nie ma limitu. */
+  const ENG = read('rejhub2/v3/lg3.js')
+    .replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  assert.equal(/MAX_LENSES|REFRACT_PIXELS/.test(ENG), false,
+    'w silniku wrócił limit tafli — odetnie część strony od materiału');
+  assert.equal(/lensCount\s*>=\s*/.test(ENG), false,
+    'mount() znów przerywa po liczbie tafel');
+});
+
+check('materiał jest JEDNYM źródłem — komponenty go nie nadpisują', () => {
+  /* Runda 46/47. Wcześniej `.card`, `.btn-ghost`, `.eyebrow` miały własne
+     `backdrop-filter` i kasowały materiał tafli. Teraz jedynym miejscem,
+     które ustawia blur, jest `[data-lg3]`. Ten strażnik liczy, ile reguł
+     w całym arkuszu ustawia `backdrop-filter` — ma być DOKŁADNIE JEDNA
+     (plus stany awaryjne ustawiające `none`). */
   const PAGE = read('rejhub2/v3/index.html');
-  const css = ((/<style>([\s\S]*?)<\/style>/.exec(PAGE) || [, ''])[1]);
-  assert.match(css, /\[data-lg3\]\.card-icon[\s\S]{0,200}?blur\(8px\)/,
-    'ikony nie mają lżejszego materiału — 13 ikon z blurem 12 px to zbędny koszt');
+  const css = ((/<style>([\s\S]*?)<\/style>/.exec(PAGE) || [, ''])[1])
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+  const real = [...css.matchAll(/(-webkit-)?backdrop-filter:\s*([^;}]*)/g)]
+    .filter((m) => !m[1])                       /* pomijamy -webkit- */
+    .map((m) => m[2].trim())
+    .filter((v) => v !== 'none');               /* stany awaryjne są OK */
+  assert.equal(new Set(real).size, 1,
+    'backdrop-filter ustawia ' + new Set(real).size + ' różnych wartości (ma być 1): ' +
+    [...new Set(real)].join(' | '));
 });
 
-check('ugięcie ma tylko kilka tafli, nie wszystkie', () => {
-  /* Refrakcja (feDisplacementMap) jest najdroższa: Chromium przelicza ją
-     co klatkę nad całym obszarem elementu. 35 tafli = przeglądarka nie
-     wyrabia się i potrafi NIE narysować efektu (zostaje tint + rant). */
+check('stany awaryjne naprawdę gaszą warstwy optyczne (specyficzność)', () => {
+  /* Runda 47. Wpisałem `[data-lg3]::after { display:none }` do stanu
+     „mniej przezroczystości" — i to NIE działało, bo reguła rysująca
+     obwódkę to `[data-lg3]:not(.btn-primary)::after`, czyli (0,3,0),
+     a moja miała (0,1,0). Ten sam błąd co w rundzie 46 (kaskada),
+     tylko o klasę niżej. Test liczy specyficzność tak jak przeglądarka. */
   const PAGE = read('rejhub2/v3/index.html');
-  /* Liczymy TYLKO w HTML — `data-lg3-refract` występuje też w selektorach
-     CSS, a one nie są taflami. */
-  const htmlOnly = PAGE.replace(/<style>[\s\S]*?<\/style>/g, '');
-  const withRefract = (htmlOnly.match(/data-lg3-refract\b/g) || []).length;
-  const total = (htmlOnly.match(/data-lg3[ >]/g) || []).length;
-  assert.ok(withRefract >= 2, 'ugięcie ma tylko ' + withRefract + ' tafli');
-  assert.ok(withRefract <= 5,
-    withRefract + ' tafli z ugięciem — to zabójca klatek (limit realny: 3–4)');
-  assert.ok(total > withRefract,
-    'wszystkie tafle mają ugięcie — materiał ma być na wszystkich, ugięcie na kilku');
-});
-
-check('detekcja Chromium przez userAgentData, nie przez @supports', () => {
-  assert.match(ENG, /navigator\.userAgentData/, 'brak detekcji przez userAgentData');
-  assert.match(ENG, /lg3-refract-on/, 'brak klasy odróżniającej szkło pełne od samego bluru');
-});
-
-check('mapa odkształceń ma rozmiar elementu (bez zapasu)', () => {
-  assert.match(ENG, /buildMap\(w, h, radiusOf\(node\)/, 'mapa budowana z zapasem pad');
-  assert.equal(/data-lg3-pad/.test(ENG), false, 'wrócił zapas warstwy — przy backdrop-filter niepotrzebny');
+  const css = ((/<style>([\s\S]*?)<\/style>/.exec(PAGE) || [, ''])[1])
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+  /* `:not(x)` liczy się jak najdroższy argument — stąd +b argumentu. */
+  const spec = (sel) => {
+    const nots = [...sel.matchAll(/:not\(([^)]*)\)/g)].map((m) => m[1]);
+    const rest = sel.replace(/:not\([^)]*\)/g, '');
+    let b = (rest.match(/\.[\w-]+|\[[^\]]+\]/g) || []).length;
+    for (const n of nots) b += (n.match(/\.[\w-]+|\[[^\]]+\]/g) || []).length;
+    return b;
+  };
+  const rules = [...css.matchAll(/([^{}]*::after[^{}]*)\{([^{}]*)\}/g)]
+    .flatMap((m) => m[1].split(',').map((sel) => ({ sel: sel.trim(), body: m[2] })))
+    .filter((r) => /data-lg3/.test(r.sel));
+  const on = rules.filter((r) => !/display:\s*none/.test(r.body));
+  const off = rules.filter((r) => /display:\s*none/.test(r.body));
+  assert.ok(on.length, 'brak reguły rysującej ::after');
+  assert.ok(off.length, 'brak reguły gaszącej ::after w stanach awaryjnych');
+  const maxOn = Math.max(...on.map((r) => spec(r.sel)));
+  const maxOff = Math.max(...off.map((r) => spec(r.sel)));
+  assert.ok(maxOff >= maxOn,
+    'stan awaryjny ma specyficzność (0,' + maxOff + ',…) < reguły rysującej (0,' +
+    maxOn + ',…) — obwódka ZOSTANIE na ciemnej płycie');
 });
 
 check('strona używa nowego silnika, nie starego', () => {
