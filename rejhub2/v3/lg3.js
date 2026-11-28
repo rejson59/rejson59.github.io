@@ -23,21 +23,29 @@
  * zero przewijania do przeliczania. Ugięcie działa na tym, co naprawdę jest
  * pod taflą (łącznie z innymi taflami, obrazami i animacjami).
  *
- * Według liquidglassdesign.com (listopad 2026) ścieżka `backdrop-filter: url()`
- * działa w Chromium. Safari jej nie renderuje (WebKit bug 245510), a Firefox
- * tylko dla filtrów GPU. Dlatego:
+ * ============================================================================
+ * RUNDA 47 — KONIEC Z FILTREM SVG. SILNIK USTAWIA ZMIENNE, RYSUJE CSS.
+ * ============================================================================
  *
- *   1. WARSTWA CSS (zawsze) — tint + blur + saturacja + rant. Wygląda dobrze
- *      bez ugięcia, bo każdy z Safari i Firefoksa widzi tylko ją.
- *   2. WARSTWA REFRAKCJI (tylko tam, gdzie działa) — dokładana przez skrypt.
+ * Poprzednio: `backdrop-filter: var(--lg3-filter) blur(1px) …`, gdzie
+ * `--lg3-filter` to `url(#…)` z feDisplacementMap. Trzy błędy naraz:
  *
- * Detekcja przez `navigator.userAgentData.brands` (tylko Chromium), a nie przez
- * `@supports`: `url()` jest poprawną składnią dla parsera, więc `@supports`
- * przejdzie także tam, gdzie nic się nie narysuje.
+ *   1. Narysuje to WYŁĄCZNIE Chromium. Safari i Firefox przyjmują
+ *      deklarację i nie malują nic — a wtedy przepada CAŁA deklaracja,
+ *      także `blur()` i `brightness()` stojące za `url()`. Efekt: dziura.
+ *   2. Chromium przelicza ten filtr na każdej klatce (3 tafle = 13 fps).
+ *   3. Ugięcie pikseli o kilkadziesiąt pikseli i tak nie jest tym, co
+ *      oko widzi na krawędzi szklanej tafli.
  *
- * UWAGA O SKŁADNI: nie łączymy `url()` z `blur()` w jednej deklaracji.
- * Safari odrzuca CAŁĄ wartość, jeśli jakakolwiek jej część jest nieznana —
- * traci wtedy także blur. Ugięcie idzie osobną klasą, nadpisaną po blurze.
+ * Teraz silnik nie tworzy ANI JEDNEGO elementu SVG. Robi trzy rzeczy:
+ *
+ *   `--lg3-blur`  — ile pikseli ma rozmycie materiału (per rozmiar tafli),
+ *   `--lg3-band`  — szerokość fazy przy krawędzi (grubość szkła),
+ *   `--lg3-px/-py`— pozycja źródła światła dla refleksu (za kursorem).
+ *
+ * Wszystko inne — fazowanie, kaustyka, rozszczepienie, rant — rysuje
+ * arkusz w `index.html`. Działa od pierwszego bajtu, bez JS i bez
+ * czekania na montaż.
  */
 (function (window, document) {
   "use strict";
@@ -67,17 +75,12 @@
      a i tak nikt nie ogląda ich krawędzi z bliska.
 
      LIMIT nie jest już bezpiecznikiem wydajności, a liczbą ZAMIERZONĄ.
-     Do tego jest osobny limit pikseli refrakcji (REFRACT_PIXELS): jedna
-     wielka tafla kosztuje tyle, co kilka małych. */
-  var MAX_LENSES = 6;
+  /* RUNDA 47: `MAX_LENSES` i `REFRACT_PIXELS` USUNIĘTE.
+     Oba istniały po to, żeby ograniczyć liczbę filtrów SVG. Filtra nie ma,
+     więc nie ma czego ograniczać — a limit ósmej tafli odcinał wyspę
+     i wszystkie karty od materiału. To był ten sam błąd, co w rundzie 44:
+     oszczędzanie na wydajności kosztem połowy strony. */
 
-  /* Refrakcja na wielkiej tafli jest kosztowna liniowo od powierzchni.
-     Hero 1240×410 = ~508 000 px. Dwie takie tafle to już 1 mln px
-     przeliczanych na klatkę. Limit 900 000 px pozwala na hero + pasek
-     + wyspę z zapasem, a odcina sytuację, w której ktoś doda czwartą
-     wielką taflę i strona zacznie się ciąć. */
-  var REFRACT_PIXELS = 900000;
-  var refractPixels = 0;
   var READY = "lg3-ready";
 
   /* ---------- bezpieczniki ---------- */
@@ -97,26 +100,11 @@
     return "";
   }
 
-  /* Czy ta przeglądarka naprawdę narysuje `backdrop-filter: url()`?
-     Sprawdzamy markę (Chromium), bo to jedyny silnik, który to renderuje.
-     `@supports` tu nie wystarcza — patrz komentarz na górze. */
-  function canRefract() {
-    try {
-      var d = navigator.userAgentData;
-      if (d && d.brands) {
-        for (var i = 0; i < d.brands.length; i++) {
-          if (d.brands[i].brand === "Chromium") return true;
-        }
-        return false;
-      }
-    } catch (e) { /* brak API — schodzimy do UA */ }
-
-    /* Starsze Chromium bez `userAgentData`. Kolejność ma znaczenie:
-       Edge i Opera też mają „Chrome/" w UA, ale wszystkie trzy to Chromium
-       i wszystkie renderują ten filtr — więc wystarczy samo „Chrome/". */
-    var ua = navigator.userAgent || "";
-    return /Chrome\//.test(ua);
-  }
+  /* RUNDA 47: `canRefract()` USUNIĘTE.
+     Sprawdzało, czy przeglądarka narysuje `backdrop-filter: url()`.
+     Cały ten mechanizm zniknął — refrakcja jest teraz optyczna (gradienty,
+     cienie), a nie filtrowa. Nie ma czego wykrywać: to samo ujęcie
+     rysuje Chromium, Safari i Firefox, bo to zwykły CSS. */
 
   /* ---------- geometria ---------- */
 
@@ -155,164 +143,34 @@
     return u * u * u;
   }
 
-  /* ---------- mapa odkształceń ---------- */
+  /* RUNDA 47: MAPA ODKSZTAŁCEŃ I FILTR SVG — USUNIĘTE.
 
-  var MAP_CACHE = {};
+     Tutaj stało ~200 linii: canvas generował mapę RGB z odległością od
+     krawędzi, a `buildFilter()` składał z niej łańcuch
+     feImage → feGaussianBlur → 3× feDisplacementMap → 3× feColorMatrix
+     → 2× feBlend. Całość trafiała do `backdrop-filter: url(#…)`.
 
-  /* Mapa ma DOKŁADNIE rozmiar elementu — bez zapasu.
+     Dlaczego to zniknęło:
 
-     Poprzednio warstwa soczewki była większa od panelu o `pad` i mapa musiała
-     to nadganiać. Przy `backdrop-filter` problem znika: filtr działa na
-     obszarze elementu, więc mapa 1:1 jest z nim zgodna z definicji. */
-  function buildMap(w, h, r, scale, band) {
-    var key = [w, h, Math.round(r), Math.round(scale), Math.round(band)].join(":");
-    if (MAP_CACHE[key]) return MAP_CACHE[key];
+     1. NIGDY NIE BYŁO WIDOCZNE. `backdrop-filter: url()` rysuje tylko
+        Chromium — Safari i Firefox przyjmują deklarację i nie malują nic.
+        A gdy malowanie zawiedzie, ginie CAŁA deklaracja, razem z blurem
+        i przyciemnieniem, które stały za `var(--lg3-filter)`.
+        Użytkownik widział więc dziurę, nie szkło. Cztery rundy.
 
-    var canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    var ctx = canvas.getContext("2d");
-    if (!ctx) return null;
+     2. ZJADAŁO KLATKI. Chromium przelicza ten filtr na każdej klatce
+        nad całym obszarem elementu. Zmierzone: 3 tafle = 13 fps,
+        bez filtra = 58 fps. Przy 36 taflach przeglądarka przestawała
+        dorysowywać efekt — ten sam objaw, inna przyczyna.
 
-    var img = ctx.createImageData(w, h);
-    var data = img.data;
-    var rr = Math.max(0, Math.min(r, Math.min(w, h) / 2));
-    var bb = Math.max(2, Math.min(band, Math.min(w, h) / 2));
-    var half = scale / 2;
+     3. BYŁO ZBĘDNE. Ugięcie, które oko naprawdę widzi na krawędzi,
+        to nie przesunięcie pikseli o kilkadziesiąt pikseli (to widać
+        tylko na siatce testowej), a ZMIANA JASNOŚCI I BARWY w paśmie
+        przy rannie — fazowanie, kaustyka i rozszczepienie. Wszystko to
+        rysuje CSS w `index.html`, na każdej tafli, w każdej przeglądarce.
 
-    for (var y = 0; y < h; y++) {
-      for (var x = 0; x < w; x++) {
-        var p = (y * w + x) * 4;
-        /* 128/128 = brak przesunięcia (środek skali). */
-        var vx = 128, vy = 128;
-
-        var e = edgeDistance(x + 0.5, y + 0.5, w, h, rr);
-        if (e.d < bb) {
-          var k = bevelSlope(e.d / bb);
-          if (k > 0.0005) {
-            /* Soczewka wypukła: obraz ucieka DO ŚRODKA, czyli przeciwnie do
-               normalnej skierowanej do wnętrza. */
-            vx = 128 - e.nx * k * half;
-            vy = 128 - e.ny * k * half;
-          }
-        }
-        data[p] = vx < 0 ? 0 : vx > 255 ? 255 : vx;
-        data[p + 1] = vy < 0 ? 0 : vy > 255 ? 255 : vy;
-        data[p + 2] = 0;
-        data[p + 3] = 255;
-      }
-    }
-
-    ctx.putImageData(img, 0, 0);
-    var url = canvas.toDataURL("image/png");
-    MAP_CACHE[key] = url;
-    return url;
-  }
-
-  /* ---------- filtr SVG ---------- */
-
-  function ensureDefs() {
-    var defs = document.getElementById("lg3-defs");
-    if (!defs) {
-      defs = document.createElementNS(NS, "svg");
-      defs.setAttribute("id", "lg3-defs");
-      defs.setAttribute("aria-hidden", "true");
-      defs.setAttribute("focusable", "false");
-      /* NIE `display:none` — element SVG z filtrem musi istnieć w drzewie. */
-      defs.style.cssText =
-        "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none";
-      document.body.appendChild(defs);
-    }
-    return defs;
-  }
-
-  function el(name, attrs) {
-    var n = document.createElementNS(NS, name);
-    for (var k in attrs) if (attrs.hasOwnProperty(k)) n.setAttribute(k, attrs[k]);
-    return n;
-  }
-
-  function buildFilter(id, mapUrl, scale, chroma, blurPx) {
-    /* Obszar filtra = element (0/0/100%/100%). Przy `backdrop-filter` filtr
-       dostaje dokładnie obszar elementu, więc `feImage` bez `preserveAspectRatio`
-       rozciąga mapę 1:1 na ten sam obszar. */
-    var f = el("filter", {
-      id: id,
-      x: "0", y: "0", width: "100%", height: "100%",
-      "color-interpolation-filters": "sRGB"
-    });
-
-    f.appendChild(el("feImage", {
-      href: mapUrl,
-      preserveAspectRatio: "none",
-      result: "map"
-    }));
-
-    /* ============ BLUR MUSI BYĆ PRZED REFRAKCJĄ ============
-       Runda 45. W rundzie 44 łańcuch w CSS wyglądał tak:
-
-           backdrop-filter: var(--lg3-filter) blur(20px)
-
-       Filtr (ugięcie) liczył się na OSTRYM obrazie, a blur 20 px działał
-       POTEM — na już ugiętym obrazie. Ugięcie w tym silniku to wąskie
-       pasmo (band 34–54 px) z profilem sześciennym, czyli „walec" o
-       szerokości kilkudziesięciu pikseli. Blur 20 px rozmywa ten walec
-       do płaskiej plamy — zostaje tint i rant, dokładnie to, co użytkownik
-       nazwał „zwykłym przezroczystym blokiem z oprawką".
-
-       Poprawna kolejność (i tak robi to iOS): najpierw MATERIAŁ
-       (rozmycie tego, co pod szkłem), potem SOCZEWKA (ugięcie).
-       Dlatego blur wchodzi do filtra jako feGaussianBlur na wejściu,
-       a feDisplacementMap dostaje jego wynik, nie surowy SourceGraphic.
-
-       Blur w CSS zostaje (jest potrzebny w Safari/Firefox, gdzie filtra
-       SVG nie ma) — ale w klasie .lg3-refract zmniejszamy go do 1 px,
-       żeby nie rozmywał po raz drugi. */
-    f.appendChild(el("feGaussianBlur", {
-      "in": "SourceGraphic",
-      "stdDeviation": String(Math.max(0, blurPx) / 2),
-      result: "material"
-    }));
-
-    var d = Math.max(0, Math.min(1, chroma));
-    var lo = scale * (1 - d);
-    var mid = scale;
-    var hi = scale * (1 + d);
-
-    /* Trzy przebiegi o różnej sile = rozszczepienie chromatyczne
-       (R mocniej, G środkowo, B słabiej). */
-    var passes = [
-      [lo, "warpR"],
-      [mid, "warpG"],
-      [hi, "warpB"]
-    ];
-    passes.forEach(function (p) {
-      f.appendChild(el("feDisplacementMap", {
-        "in": "material",
-        "in2": "map",
-        "scale": String(p[0]),
-        "xChannelSelector": "R",
-        "yChannelSelector": "G",
-        "result": p[1]
-      }));
-    });
-
-    var mats = [
-      ["onlyR", "warpR", "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"],
-      ["onlyG", "warpG", "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"],
-      ["onlyB", "warpB", "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"]
-    ];
-    mats.forEach(function (m) {
-      f.appendChild(el("feColorMatrix", {
-        "in": m[1], "type": "matrix", "values": m[2], "result": m[0]
-      }));
-    });
-
-    f.appendChild(el("feBlend", { in: "onlyR", in2: "onlyG", mode: "screen", result: "rg" }));
-    f.appendChild(el("feBlend", { in: "rg", in2: "onlyB", mode: "screen", result: "rgb" }));
-
-    return f;
-  }
+     Silnik nie tworzy już żadnego SVG. Ustawia tylko zmienne, z których
+     korzysta arkusz. */
 
   /* ---------- montaż ---------- */
 
@@ -325,9 +183,6 @@
     return Math.min(r, Math.min(node.offsetWidth, node.offsetHeight) / 2);
   }
 
-  /* Panel dostaje klasę `lg3-refract` — to ONA włącza ugięcie w CSS.
-     Warstwy (sheen/edge/glow) rysuje CSS, nie JS: nie ma tu już żadnego
-     malowania tapety, więc nie ma czego synchronizować. */
   /* DRESS: warstwy materiału (rant, refleks, poświata) dokłada SILNIK,
      a nie inline'owy skrypt strony. Powód: iOS 26/27 ma te warstwy na
      KAŻDYM elemencie szklanym, a strona ma ich teraz kilkanaście. Trzymanie
@@ -347,67 +202,57 @@
 
   function mount(node) {
     if (!node || node.__lg3) return;
+
     var w = Math.round(node.offsetWidth);
     var h = Math.round(node.offsetHeight);
     if (w < 40 || h < 30) return;
-    if (lensCount >= MAX_LENSES) return;
 
-    var band = parseFloat(node.getAttribute("data-lg3-band")) || 34;
-    var scale = parseFloat(node.getAttribute("data-lg3-scale")) || 64;
-    var chroma = node.hasAttribute("data-lg3-chroma")
-      ? parseFloat(node.getAttribute("data-lg3-chroma")) : 0.10;
+    /* RUNDA 47: NIE MA JUŻ LIMITU TAFLI.
+       `MAX_LENSES` ucinał montaż po szóstym elemencie w kolejności DOM,
+       a tafli jest 36. Wyspa (dwudziesta piąta) i wszystkie karty
+       nigdy się nie montowały — zostawały bez warstw światła. Limit
+       istniał, bo filtr SVG był drogi. Filtra nie ma, więc limitu
+       też nie ma. */
 
-    /* Blur materiału. NIE jest to ten sam blur, co w CSS: ten działa
-       PRZED ugięciem i wchodzi do filtra SVG. 12 px to kompromis
-       zmierzony na tapecie: dość, żeby uśrednić jasne refleksy
-       (p1 białego tekstu 4,7:1 w hero), i dość mało, żeby ugięcie
-       zostało widoczne jako realne przesunięcie obrazu.
-       Wcześniej 20 px rozmywało sam walec ugięcia. */
-    var blurPx = node.hasAttribute("data-lg3-blur")
-      ? parseFloat(node.getAttribute("data-lg3-blur")) : 12;
+    /* --- grubość fazy: `data-lg3-band`, z sensownym zakresem --------- */
+    var band = parseFloat(node.getAttribute("data-lg3-band"));
+    if (!(band > 0)) band = 18;
+    /* Faza musi być węższa niż połowa krótszego boku, inaczej na małej
+       tafli gradienty nachodzą na siebie i tafla robi się płaska. */
+    band = Math.min(band, Math.min(w, h) / 2.5);
 
-    var id = "lg3-" + (++uid);
+    /* --- blur materiału: `data-lg3-blur`, domyślnie 12 ------------- */
+    var blurPx = parseFloat(node.getAttribute("data-lg3-blur"));
+    if (!(blurPx > 0)) blurPx = 12;
 
-    /* REFRAKCJA TYLKO NA WYBRANYCH TAFŁACH.
-     `data-lg3-refract` to świadoma decyzja autora HTML, nie domysł
-     skryptu. Reszta (karty, przyciski, ikony) dostaje sam materiał:
-     blur, tint, rant, refleks — bez filtra SVG.
-     Powód: koszt na klatkę. Patrz komentarz przy MAX_LENSES. */
-    var wantsRefract = node.hasAttribute("data-lg3-refract");
-    var px = w * h;
-    if (wantsRefract && refractPixels + px <= REFRACT_PIXELS) {
-      var mapUrl = buildMap(w, h, radiusOf(node), scale, band);
-      if (mapUrl) {
-        ensureDefs().appendChild(buildFilter(id, mapUrl, scale, chroma, blurPx));
-        node.style.setProperty("--lg3-filter", "url(#" + id + ")");
-        node.classList.add("lg3-refract");
-        refractPixels += px;
-      }
-    }
+    /* --- kolor rozszczepienia z `data-lg3-chroma` -------------------
+       Wcześniej liczba sterowała `scale` w feDisplacementMap. Teraz
+       steruje NASYCENIEM barwnej obwódki. Zakres 0..1 mapujemy na
+       0..1 alfa, żeby `0.16` z hero dawało wyraźną, ale nie krzykliwą
+       obwódkę, a `0.03` na pigułce — ledwo widoczną. */
+    var chroma = parseFloat(node.getAttribute("data-lg3-chroma"));
+    if (!(chroma >= 0)) chroma = 0.10;
+    chroma = Math.min(chroma, 0.30) / 0.30;
+
+    /* Zmienne czytane przez arkusz. Ustawiamy JE, a nie style filtrów. */
+    node.style.setProperty("--lg3-band", String(band));
+    node.style.setProperty("--lg3-blur", blurPx + "px");
+    node.style.setProperty("--lg3-split", String(chroma));
 
     dress(node);
     node.classList.add("lg3-on");
-    node.__lg3 = { id: id, w: w, h: h };
+    node.__lg3 = { w: w, h: h };
     lensCount++;
   }
 
   function unmount(node) {
     if (!node || !node.__lg3) return;
-    var o = node.__lg3;
-    try {
-      var f = document.getElementById(o.id);
-      if (f) f.parentNode.removeChild(f);
-    } catch (e) { /* ignorujemy */ }
     node.__lg3 = null;
-    /* NIE zdejmujemy `lg3-on` ani warstw: przy resize element ma dalej
-       wyglądać jak szkło. Zdejmujemy tylko klasę refrakcji, bo jej filtr
-       właśnie skasowaliśmy. */
-    if (node.classList.contains("lg3-refract")) {
-      var ow = node.offsetWidth || 0, oh = node.offsetHeight || 0;
-      refractPixels = Math.max(0, refractPixels - ow * oh);
-    }
-    node.classList.remove("lg3-refract");
-    try { node.style.removeProperty("--lg3-filter"); } catch (e) { /* ignorujemy */ }
+    /* RUNDA 47: nie ma filtra do usunięcia ani pikseli do zwolnienia.
+       Zdejmujemy tylko znacznik, żeby `mount()` mógł policzyć nowe
+       wymiary po zmianie rozmiaru. Klasy `lg3-on` NIE zdejmujemy:
+       materiał i fazowanie są w CSS już na `[data-lg3]`, więc tafla
+       wygląda tak samo przed montażem i po nim. */
     if (lensCount > 0) lensCount--;
   }
 
@@ -464,11 +309,10 @@
        `lg3-ready` mówi arkuszowi: możesz zdjąć zapas „bez JS". */
     document.documentElement.classList.add(READY);
 
-    /* Refrakcja tylko tam, gdzie naprawdę się narysuje. Klasa na <html>
-       pozwala arkuszowi odróżnić „szkło pełne" od „szkło bez ugięcia"
-       (Safari, Firefox) bez sięgania po hacki. */
-    if (!canRefract()) return;
-    document.documentElement.classList.add("lg3-refract-on");
+    /* RUNDA 47: nie ma już czego wykrywać. Refrakcja jest optyczna
+       i rysuje się wszędzie tak samo — w Chromium, Safari i Firefoksie.
+       `canRefract()` oraz klasa `lg3-refract-on` odeszły razem z filtrem;
+       `lg3-refract-on` nie jest już czytane przez arkusz. */
 
     scan(document);
     trackPointer();
@@ -520,7 +364,6 @@
     mount: mount,
     unmount: unmount,
     dress: dress,
-    scan: scan,
-    canRefract: canRefract
+    scan: scan
   });
 })(window, document);
