@@ -48,7 +48,7 @@ for (const page of pages) {
      i edge Vercela serwują stare pliki i „nic się nie zmieniło”. */
   for (const [nazwa, at] of [['lg-themes.css', themes], ['lg-engine.js', engine], ['lg-themes.js', scenes]]) {
     const ver = parseInt(html.slice(at).match(/\?v=(\d+)/)[1], 10);
-    assert.ok(ver >= 5, `${page}: ${nazwa} ma v=${ver} — za mało po zmianie treści`);
+    assert.ok(ver >= 6, `${page}: ${nazwa} ma v=${ver} — za mało po zmianie treści`);
   }
 }
 assert.ok(pages.length >= 25, 'liczba stron RejHuba się zmniejszyła');
@@ -78,7 +78,7 @@ assert.match(themesCss, /html\.lg2-scene-on body::before/, 'lg-themes.css: tapet
 const themesJs = read('hub/lg-themes.js');
 assert.match(themesJs, /healEngine/, 'lg-themes.js: brak samonaprawy silnika');
 assert.match(themesJs, /lg2-scene-on/, 'lg-themes.js: scena nie oznacza <html> klasą');
-assert.match(themesJs, /MAX_AUTO_SURFACES = 24/, 'lg-themes.js: auto-szkło nie obejmuje ~24 powierzchni');
+assert.match(themesJs, /MAX_AUTO_SURFACES = 12/, 'lg-themes.js: limit tafli poza przedziałem wydajności (12)');
 /* Silnik musi wygrywać ze starymi arkuszami (!important) inline’em !important,
    ale oddawać pole trybowi ziemniaka. */
 const engineJs = read('hub/lg-engine.js');
@@ -91,6 +91,18 @@ assert.match(themesJs, /1\.6px, transparent 2\.2px/, 'lg-themes.js: kropki sceny
 const themesCss2 = read('hub/lg-themes.css');
 assert.match(themesCss2, /lg2-scene-backdrop::before/, 'lg-themes.css: brak pierścieni sceny');
 assert.match(themesCss2, /\.lg2-theme-btn \{\n  display: inline-flex/, 'lg-themes.css: przycisk Motyw nie jest inline jak elementy nav');
+/* Wydajność: poza viewportem filtr wyłączony, ruch tła domyślnie stojący,
+   limit tafli 12, fallback bez mleka, potato szybszy. */
+assert.match(engineJs, /put\("backdrop-filter", "backdropFilter", "none"\)/, 'lg-engine.js: poza ekranem filtr nie jest wyłączany');
+assert.match(engineJs, /Math\.min\(7, p\.blur \+ 6\)/, 'lg-engine.js: fallback nadal mleczny (blur 11+)');
+assert.match(engineJs, /rgba\(34,211,238,\.30\)/, 'lg-engine.js: brak chromatycznej krawędzi fallbacku');
+assert.match(engineJs, /90000/, 'lg-engine.js: mapy dyspersji nie zmalały');
+assert.match(themesJs, /MAX_AUTO_SURFACES = 12/, 'lg-themes.js: limit tafli nie zmalał do 12');
+assert.match(themesJs, /lg2-theme-motion/, 'lg-themes.js: brak przełącznika ruchu tła');
+assert.match(themesCss2, /html:not\(\.lg2-motion\) \.lg2-marquee-row/, 'lg-themes.css: ruch tła nie jest domyślnie zatrzymany');
+const potatoJs = read('js/potato.js');
+assert.match(potatoJs, /SLOW_FPS = 42/, 'potato.js: próg nadal 30 fps');
+assert.match(potatoJs, /WARMUP_MS = 4000/, 'potato.js: warmup nadal 8 s');
 assert.match(engineJs, /rj-potato/, 'lg-engine.js: brak poszanowania trybu ziemniaka');
 assert.match(engineJs, /glassRegistry/, 'lg-themes.js: brak przeliczania tafli po zmianie klasy <html>');
 

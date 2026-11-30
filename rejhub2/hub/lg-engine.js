@@ -324,14 +324,21 @@
 
     function render() {
       if (w < 2 || h < 2) return;
+      /* Poza viewportem backdrop-filter = none: przeglądarka nie przelicza
+       refrakcji kart, których nie widać (scroll nie mieli 24 filtrów). */
+      if (!visible) {
+        put("backdrop-filter", "backdropFilter", "none");
+        put("-webkit-backdrop-filter", "webkitBackdropFilter", "none");
+        return;
+      }
       var r = Math.min(radiusWanted, w / 2, h / 2);
       var bezel = Math.max(1, Math.min(p.bezel, Math.min(w, h) / 2 || p.bezel));
       var active = supportsRefraction && visible && w > 1 && h > 1;
-      var res = Math.min(1, Math.sqrt(140000 / Math.max(1, w * h)));
+      var res = Math.min(1, Math.sqrt(90000 / Math.max(1, w * h)));
       var maps = active ? buildMaps(w, h, r, bezel, p.profile, res) : null;
       var bf = maps
         ? "blur(" + p.blur + "px) url(#" + fid + ") saturate(" + p.saturation + ") brightness(" + p.brightness + ")"
-        : "blur(" + (p.blur + 10) + "px) saturate(" + p.saturation + ") brightness(" + p.brightness + ")";
+        : "blur(" + Math.min(7, p.blur + 6) + "px) saturate(" + p.saturation + ") brightness(" + p.brightness + ")";
       /* Stare arkusze (lg-panels, lg-v2) stawiają background/backdrop-filter/
          box-shadow z !important — inline BEZ wagi przegrywał i karty zostały
          w starym materiale. Inline !important wygrywa z arkuszem !important.
@@ -357,7 +364,13 @@
         "inset 0 1px 1px rgba(255,255,255," + (0.7 * rm) + ")",
         "inset 0 -1px 1px rgba(255,255,255," + (0.22 * rm) + ")",
         "inset 0 0 16px rgba(255,255,255," + (0.06 * rm) + ")"
-      ].join(","));
+      ].concat(maps ? [] : [
+        /* Poza Chromium refrakcja url() nie istnieje — zamiast mleka dajemy
+           czytelną soczewkę: chromatyczne krawędzie jak dyspersja RGB. */
+        "inset 3px 0 9px -3px rgba(34,211,238,.30)",
+        "inset -3px 0 9px -3px rgba(244,114,182,.26)",
+        "inset 0 3px 10px -4px rgba(255,255,255,.35)"
+      ]).join(","));
       ensureLayers();
       var rgb = hexToRgb(p.tint);
       tintLayer.style.background = "linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0) 42%, rgba(255,255,255,0.05)), rgba(" + rgb + "," + p.tintOpacity + ")";

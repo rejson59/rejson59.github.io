@@ -296,6 +296,25 @@
         grid.appendChild(item);
       });
       panel.appendChild(grid);
+      /* Ruch tła = refrakcja przeliczana co klatkę = koszty. Domyślnie OFF,
+         przełącznik zapamiętany w localStorage["lg-motion"]. */
+      var foot = el("div", "lg2-theme-foot");
+      var mbtn = el("button", "lg2-theme-motion");
+      mbtn.type = "button";
+      function paintMotion() {
+        var onM = document.documentElement.classList.contains("lg2-motion");
+        mbtn.textContent = onM ? "Ruch tła: wł." : "Ruch tła: wył.";
+        mbtn.setAttribute("aria-pressed", onM ? "true" : "false");
+      }
+      mbtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var onM = document.documentElement.classList.toggle("lg2-motion");
+        try { localStorage.setItem("lg-motion", onM ? "1" : "0"); } catch (err) {}
+        paintMotion();
+      });
+      paintMotion();
+      foot.appendChild(mbtn);
+      panel.appendChild(foot);
       wrap.appendChild(panel);
       mark();
       if (window.RJLiquidGlass2) window.RJLiquidGlass2.initGlass(panel);
@@ -380,7 +399,7 @@
   /* Refrakcja kosztuje klatki: im więcej tafli z filtrem SVG, tym łatwiej
      strona gubi fps i własny guard (tryb ziemniaka) wyłączy szkło.
      Dlatego szklimy tylko najważniejsze powierzchnie nad foldem. */
-  var MAX_AUTO_SURFACES = 24;
+  var MAX_AUTO_SURFACES = 12;
 
   function autoGlass() {
     if (!window.RJLiquidGlass2) return;
@@ -437,11 +456,17 @@
   function healEngine(done) {
     if (window.RJLiquidGlass2) { done(); return; }
     var s = document.createElement("script");
-    s.src = "/hub/lg-engine.js?v=5";
+    s.src = "/hub/lg-engine.js?v=6";
     s.onload = function () { done(); };
     s.onerror = function () { done(); };
     document.head.appendChild(s);
   }
+
+  /* Ruch tła tylko na życzenie: animowane tło za szkłem = refrakcja liczona
+     co klatkę („mega zacina”). Statyczna tkanina = filtry liczone raz. */
+  try {
+    if (localStorage.getItem("lg-motion") === "1") document.documentElement.classList.add("lg2-motion");
+  } catch (err) {}
 
   /* ---------- start ---------- */
   /* Każda sekcja startuje osobno: brak jednej (np. Laboratory tylko na

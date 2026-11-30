@@ -21,7 +21,8 @@ function pump(w, from, to, step) {
   pages.forEach((file) => {
     const html = read('rejhub2/' + file);
     assert.ok(html.includes('/css/potato.css?v=1'), file + ': brak arkusza trybu ziemniaka');
-    assert.ok(html.includes('/js/potato.js?v=1'), file + ': brak skryptu trybu ziemniaka');
+    const pv = (html.match(/\/js\/potato\.js\?v=(\d+)/) || [])[1];
+    assert.ok(pv && Number(pv) >= 2, file + ': brak skryptu trybu ziemniaka (v>=2)');
     assert.ok(html.indexOf('potato.css') > html.indexOf('performance.css'), file + ': tryb ziemniaka musi ładować się po warstwie wydajności');
   });
 
