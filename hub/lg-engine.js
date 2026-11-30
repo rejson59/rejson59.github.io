@@ -196,7 +196,7 @@
 
   /* ---------- motywy (themes.ts) ---------- */
   var THEMES = [
-    { id: "aurora", name: "Aurora", tagline: "Zorza polarna i chłodne szkło", dark: true, fg: "#ffffff", muted: "rgba(255,255,255,.72)", accent: "#67e8f9", accent2: "#c4b5fd", ink: "rgba(255,255,255,.26)", scrim: "rgba(0,0,0,.18)", swatch: "radial-gradient(circle at 20% 20%,#22d3ee 0,transparent 45%),radial-gradient(circle at 80% 30%,#8b5cf6 0,transparent 50%),radial-gradient(circle at 50% 100%,#34d399 0,transparent 55%),#050816", glass: { dispersion: 0.35, tintOpacity: 0.06 } },
+    { id: "aurora", name: "Aurora", tagline: "Zorza polarna i chłodne szkło", dark: true, fg: "#ffffff", muted: "rgba(255,255,255,.72)", accent: "#67e8f9", accent2: "#c4b5fd", ink: "rgba(255,255,255,.26)", scrim: "rgba(0,0,0,.18)", swatch: "radial-gradient(circle at 20% 20%,#22d3ee 0,transparent 45%),radial-gradient(circle at 80% 30%,#8b5cf6 0,transparent 50%),radial-gradient(circle at 50% 100%,#34d399 0,transparent 55%),#050816", glass: { dispersion: 0.35, tintOpacity: 0.1 } },
     { id: "sunset", name: "Zachód", tagline: "Ciepła refrakcja o złotej godzinie", dark: true, fg: "#fff7ed", muted: "rgba(255,247,237,.78)", accent: "#fdba74", accent2: "#f9a8d4", ink: "rgba(255,240,220,.3)", scrim: "rgba(40,0,30,.16)", swatch: "linear-gradient(180deg,#1b0b3a,#7a1fa2 40%,#ff4e7e 70%,#ffb347)", glass: { tint: "#ffd2a8", tintOpacity: 0.08, saturation: 1.7, dispersion: 0.3 } },
     { id: "neon", name: "Neon Grid", tagline: "Synthwave i mocna dyspersja", dark: true, fg: "#fdf4ff", muted: "rgba(253,244,255,.74)", accent: "#f0abfc", accent2: "#22d3ee", ink: "rgba(255,80,220,.45)", scrim: "rgba(0,0,0,.12)", swatch: "linear-gradient(180deg,#0b0221 0,#2a0a5e 55%,#000 55%),#000", glass: { dispersion: 0.95, depth: 36, tint: "#f0abfc", tintOpacity: 0.05, saturation: 1.9, specular: 1.2 } },
     { id: "ocean", name: "Głębia", tagline: "Podwodne światło i kaustyki", dark: true, fg: "#ecfeff", muted: "rgba(236,254,255,.76)", accent: "#5eead4", accent2: "#7dd3fc", ink: "rgba(220,255,255,.3)", scrim: "rgba(0,20,40,.14)", swatch: "linear-gradient(180deg,#48cae4,#0077b6 50%,#001d3d)", glass: { tint: "#a5f3fc", tintOpacity: 0.07, blur: 3, bezel: 28, depth: 32, dispersion: 0.25 } },
@@ -208,7 +208,7 @@
     { id: "tokyo", name: "Tokio", tagline: "Deszcz, neony i mokry asfalt", dark: true, fg: "#ffffff", muted: "rgba(255,255,255,.78)", accent: "#fb7185", accent2: "#38bdf8", ink: "rgba(255,255,255,.26)", scrim: "rgba(0,0,0,.3)", swatch: "linear-gradient(135deg,#0f0c29,#e11d74 50%,#06b6d4)", glass: { dispersion: 0.7, depth: 34, tintOpacity: 0.05, saturation: 1.7 } }
   ];
   var TINTS = ["#ffffff", "#bae6fd", "#a5f3fc", "#bbf7d0", "#fde68a", "#ffb347", "#fda4af", "#f0abfc", "#c4b5fd", "#000000"];
-  var BASE_PARAMS = { profile: "convex", bezel: 24, depth: 28, blur: 1.5, dispersion: 0.2, saturation: 1.5, brightness: 1.06, tint: "#ffffff", tintOpacity: 0.07, specular: 0.9, shadow: 0.3, rim: 1 };
+  var BASE_PARAMS = { profile: "convex", bezel: 24, depth: 28, blur: 1.5, dispersion: 0.2, saturation: 1.8, brightness: 1.14, tint: "#ffffff", tintOpacity: 0.07, specular: 0.9, shadow: 0.3, rim: 1 };
 
   var supportsRefraction = /Chrome\/|Chromium\//.test(navigator.userAgent || "") && !/iPhone|iPad|iPod/.test(navigator.userAgent || "");
 
@@ -347,10 +347,14 @@
       put("-webkit-backdrop-filter", "webkitBackdropFilter", bf);
       put("background-color", "backgroundColor", "transparent");
       var sh = p.shadow, rm = p.rim;
+      /* Włoskowaty pierścień krawędzi zależny od jasności motywu — szkło ma
+       CZYTELNĄ krawędź także na gładkim tle, nie tylko pod kursorem. */
+      var ring = findTheme(currentId).dark ? "rgba(255,255,255,.16)" : "rgba(20,10,30,.20)";
       put("box-shadow", "boxShadow", [
+        "0 0 0 1px " + ring,
         "0 14px 40px rgba(0,0,0," + (0.28 * sh) + ")",
         "0 2px 8px rgba(0,0,0," + (0.18 * sh) + ")",
-        "inset 0 1px 1px rgba(255,255,255," + (0.55 * rm) + ")",
+        "inset 0 1px 1px rgba(255,255,255," + (0.7 * rm) + ")",
         "inset 0 -1px 1px rgba(255,255,255," + (0.22 * rm) + ")",
         "inset 0 0 16px rgba(255,255,255," + (0.06 * rm) + ")"
       ].join(","));
