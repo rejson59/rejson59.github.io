@@ -42,6 +42,14 @@ for (const page of pages) {
   const scenesTag = html.slice(html.lastIndexOf('<script', scenes), html.indexOf('>', scenes));
   assert.match(engineTag, /defer/, `${page}: lg-engine.js bez defer`);
   assert.match(scenesTag, /defer/, `${page}: lg-themes.js bez defer`);
+
+  /* Cache-busting: /hub/* ma max-age=3600 + stale-while-revalidate=7 dni,
+     więc po zmianie treści MUSI rosnąć numer wersji — inaczej przeglądarki
+     i edge Vercela serwują stare pliki i „nic się nie zmieniło”. */
+  for (const [nazwa, at] of [['lg-themes.css', themes], ['lg-engine.js', engine], ['lg-themes.js', scenes]]) {
+    const ver = parseInt(html.slice(at).match(/\?v=(\d+)/)[1], 10);
+    assert.ok(ver >= 2, `${page}: ${nazwa} ma v=${ver} — za mało po zmianie treści`);
+  }
 }
 assert.ok(pages.length >= 25, 'liczba stron RejHuba się zmniejszyła');
 
@@ -54,6 +62,16 @@ for (const f of nowe) {
   assert.ok(fs.existsSync(b), `rejhub2/hub/${f}: brak pliku`);
   assert.deepEqual(fs.readFileSync(a), fs.readFileSync(b), `hub/${f}: kopie się różnią`);
 }
+
+/* ---------- 2b. tryb ziemniaka nie może zjadać motywów ----------
+   Auto-detektor fpsów potrafi włączyć `html.rj-potato` na maszynie, która
+   gubi klatki przy refrakcji. Wtedy potato.css zdejmuje backdrop-filter
+   (OK), ale scena motywów MA zostać tłem — inaczej przełącznik motywów
+   wygląda jak zepsuty („klikam i nic”). */
+const themesCss = read('hub/lg-themes.css');
+assert.ok(!/html\.rj-potato[^{]*\.lg2-scene-backdrop\s*{[^}]*display:\s*none/.test(themesCss),
+  'lg-themes.css: tryb ziemniaka ukrywa scenę motywów');
+assert.match(themesCss, /html\.rj-potato \.lg2-marquee/, 'lg-themes.css: brak uproszczenia sceny w trybie ziemniaka');
 
 /* ---------- 3. strona główna = TREŚĆ REJHUBA, nie demo z przykładu ----------
    Użytkownik chce swój układ i swoje sekcje, tylko w nowym materiale.
@@ -155,21 +173,30 @@ assert.equal(typeof window.RJLiquidGlassThemes.autoGlass, 'function', 'sceny: br
   } catch (e) {
     console.log('  (sekcja E2E pominięta — brak serwera na :8000; uruchom `python3 scripts/preview-server.py`)');
   }
-  if (dom2) {
-    const w2 = dom2.window;
-    /* Strona główna ma ~40 skryptów i zewnętrzne fonty — w jsdom ładuje się
-       kilka sekund, więc czekamy na `load` (z limitem), nie na sztywny czas. */
+  /* Kolejka zasobów jsdom bywa kapryśna przy ~40 skryptach — jeśli za
+     pierwszym razem defer-y nie zdążą, powtarzamy cały załadunek raz. */
+  async function zaladuj(url) {
+    const d = await JSDOM.fromURL(url, {
+      runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, virtualConsole: vc
+    });
+    const w = d.window;
     await new Promise((r) => {
       const stop = setTimeout(r, 20000);
-      if (w2.document.readyState === 'complete') { clearTimeout(stop); r(); return; }
-      w2.addEventListener('load', () => { clearTimeout(stop); r(); }, { once: true });
+      if (w.document.readyState === 'complete') { clearTimeout(stop); r(); return; }
+      w.addEventListener('load', () => { clearTimeout(stop); r(); }, { once: true });
     });
     await new Promise((r) => setTimeout(r, 400));
-    /* Skrypty defer odpalają tuż po `load`; przy wolniejszej kolejce zasobów
-       (fonty z zewnątrz nie wchodzą) dajemy im chwilę dłużej. */
-    for (let i = 0; i < 40 && (!w2.RJLiquidGlass2 || !w2.RJLiquidGlassThemes); i++) {
+    for (let i = 0; i < 40 && (!w.RJLiquidGlass2 || !w.RJLiquidGlassThemes); i++) {
       await new Promise((r) => setTimeout(r, 250));
     }
+    return d;
+  }
+  if (dom2 && !dom2.window.RJLiquidGlass2) {
+    dom2.window.close();
+    dom2 = await zaladuj('http://127.0.0.1:8000/index.html');
+  }
+  if (dom2) {
+    const w2 = dom2.window;
     const d2 = w2.document;
     const q = (s, r2) => (r2 || d2).querySelectorAll(s);
 

@@ -370,7 +370,10 @@
 
   /* Refrakcja kosztuje: każdy panel to filtr SVG + backdrop-filter.
      Dlatego mamy limit i nie szklimy niczego, co już siedzi w szkle. */
-  var MAX_AUTO_SURFACES = 44;
+  /* Refrakcja kosztuje klatki: im więcej tafli z filtrem SVG, tym łatwiej
+     strona gubi fps i własny guard (tryb ziemniaka) wyłączy szkło.
+     Dlatego szklimy tylko najważniejsze powierzchnie nad foldem. */
+  var MAX_AUTO_SURFACES = 12;
 
   function autoGlass() {
     if (!window.RJLiquidGlass2) return;
@@ -433,7 +436,10 @@
     safely("scena", ensureBackdrop);
     safely("przełącznik motywów", buildThemeSwitcher);
     safely("reveal", function () { initReveal(document); });
-    safely("auto-szkło", autoGlass);
+    /* Auto-szkło startuje po pierwszym rysowaniu i po warmupie loadera —
+       nie dokładamy kosztu refrakcji do startu strony. */
+    var idle = window.requestIdleCallback || function (fn) { return window.setTimeout(fn, 1200); };
+    idle(function () { safely("auto-szkło", autoGlass); }, { timeout: 2500 });
     safely("obserwator szkła", watchGlass);
     if (window.RJLiquidGlass2) safely("silnik", function () { window.RJLiquidGlass2.initGlass(document); });
   }
