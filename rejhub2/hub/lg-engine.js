@@ -254,6 +254,14 @@
 
   /* ---------- Glass ---------- */
   var fidSeq = 0;
+  var glassRegistry = [];
+  function rerenderAll() {
+    for (var i = glassRegistry.length - 1; i >= 0; i--) {
+      var elx = glassRegistry[i];
+      if (!elx.isConnected) { glassRegistry.splice(i, 1); continue; }
+      if (elx.__lg2Render) elx.__lg2Render();
+    }
+  }
   function readNum(el, name, fallback) {
     var v = el.getAttribute("data-lg2-" + name);
     if (v === null || v === "") return fallback;
@@ -324,17 +332,28 @@
       var bf = maps
         ? "blur(" + p.blur + "px) url(#" + fid + ") saturate(" + p.saturation + ") brightness(" + p.brightness + ")"
         : "blur(" + (p.blur + 10) + "px) saturate(" + p.saturation + ") brightness(" + p.brightness + ")";
-      el.style.borderRadius = r + "px";
-      el.style.backdropFilter = bf;
-      el.style.webkitBackdropFilter = bf;
+      /* Stare arkusze (lg-panels, lg-v2) stawiają background/backdrop-filter/
+         box-shadow z !important — inline BEZ wagi przegrywał i karty zostały
+         w starym materiale. Inline !important wygrywa z arkuszem !important.
+         Wyjątek: tryb ziemniaka — tam guard MA prawo zdjąć filtre. */
+      var imp = document.documentElement.classList.contains("rj-potato") ? "" : "important";
+      function put(prop, camel, val) {
+        el.style.setProperty(prop, val, imp);
+        /* Środowiska, które gubią setProperty (jsdom): zapis przez akcesor. */
+        if (!el.style.getPropertyValue(prop)) { try { el.style[camel] = val; } catch (e) {} }
+      }
+      put("border-radius", "borderRadius", r + "px");
+      put("backdrop-filter", "backdropFilter", bf);
+      put("-webkit-backdrop-filter", "webkitBackdropFilter", bf);
+      put("background-color", "backgroundColor", "transparent");
       var sh = p.shadow, rm = p.rim;
-      el.style.boxShadow = [
+      put("box-shadow", "boxShadow", [
         "0 14px 40px rgba(0,0,0," + (0.28 * sh) + ")",
         "0 2px 8px rgba(0,0,0," + (0.18 * sh) + ")",
         "inset 0 1px 1px rgba(255,255,255," + (0.55 * rm) + ")",
         "inset 0 -1px 1px rgba(255,255,255," + (0.22 * rm) + ")",
         "inset 0 0 16px rgba(255,255,255," + (0.06 * rm) + ")"
-      ].join(",");
+      ].join(","));
       ensureLayers();
       var rgb = hexToRgb(p.tint);
       tintLayer.style.background = "linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0) 42%, rgba(255,255,255,0.05)), rgba(" + rgb + "," + p.tintOpacity + ")";
@@ -411,6 +430,7 @@
     if (shine) unregister = registerLight(el);
     measure();
     el.__lg2Render = render;
+    glassRegistry.push(el);
     el.__lg2SetParams = function (next) {
       p = Object.assign({}, p, next);
       render();
@@ -478,6 +498,9 @@
     initGlass(document);
   }
   if ("MutationObserver" in window) {
+    /* Zmiana klasy na <html> (tryb ziemniaka włącz/wyłącz) przelicza tafle. */
+    var moClass = new MutationObserver(function () { rerenderAll(); });
+    moClass.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     var mo = new MutationObserver(function (records) {
       for (var i = 0; i < records.length; i++) {
         var nodes = records[i].addedNodes;
