@@ -202,6 +202,9 @@
     backdrop = el("div", "lg2-scene-backdrop");
     backdrop.setAttribute("aria-hidden", "true");
     document.body.insertBefore(backdrop, document.body.firstChild);
+    /* Klasa na <html> = „scena istnieje”: CSS zdejmuje starą tapetę i zasłonę
+       bez zależności od kolejności malowania warstw ujemnych. */
+    document.documentElement.classList.add("lg2-scene-on");
     var id = window.RJLiquidGlass2 ? window.RJLiquidGlass2.getTheme().id : "aurora";
     layers = [{ key: 0, id: id }];
     renderLayers(false);
@@ -423,6 +426,19 @@
     mo.observe(document.body, { childList: true, subtree: true });
   }
 
+  /* ---------- samonaprawa silnika ----------
+     Jeśli lg-engine.js nie wykonał się (404 z cache, zablokowany skrypt,
+     wyjątek parse’u), motywy i szkło milkną, a strona wygląda „jak stara”.
+     Dociągamy silnik jeszcze raz i dopinamy wszystko, co od niego zależy. */
+  function healEngine(done) {
+    if (window.RJLiquidGlass2) { done(); return; }
+    var s = document.createElement("script");
+    s.src = "/hub/lg-engine.js?v=3";
+    s.onload = function () { done(); };
+    s.onerror = function () { done(); };
+    document.head.appendChild(s);
+  }
+
   /* ---------- start ---------- */
   /* Każda sekcja startuje osobno: brak jednej (np. Laboratory tylko na
      stronie głównej) nie może wyłączyć motywów ani refrakcji kart. */
@@ -439,7 +455,12 @@
     /* Auto-szkło startuje po pierwszym rysowaniu i po warmupie loadera —
        nie dokładamy kosztu refrakcji do startu strony. */
     var idle = window.requestIdleCallback || function (fn) { return window.setTimeout(fn, 1200); };
-    idle(function () { safely("auto-szkło", autoGlass); }, { timeout: 2500 });
+    idle(function () {
+      healEngine(function () {
+        safely("auto-szkło", autoGlass);
+        if (window.RJLiquidGlass2) safely("silnik po naprawie", function () { window.RJLiquidGlass2.initGlass(document); });
+      });
+    }, { timeout: 2500 });
     safely("obserwator szkła", watchGlass);
     if (window.RJLiquidGlass2) safely("silnik", function () { window.RJLiquidGlass2.initGlass(document); });
   }

@@ -48,7 +48,7 @@ for (const page of pages) {
      i edge Vercela serwują stare pliki i „nic się nie zmieniło”. */
   for (const [nazwa, at] of [['lg-themes.css', themes], ['lg-engine.js', engine], ['lg-themes.js', scenes]]) {
     const ver = parseInt(html.slice(at).match(/\?v=(\d+)/)[1], 10);
-    assert.ok(ver >= 2, `${page}: ${nazwa} ma v=${ver} — za mało po zmianie treści`);
+    assert.ok(ver >= 3, `${page}: ${nazwa} ma v=${ver} — za mało po zmianie treści`);
   }
 }
 assert.ok(pages.length >= 25, 'liczba stron RejHuba się zmniejszyła');
@@ -72,6 +72,12 @@ const themesCss = read('hub/lg-themes.css');
 assert.ok(!/html\.rj-potato[^{]*\.lg2-scene-backdrop\s*{[^}]*display:\s*none/.test(themesCss),
   'lg-themes.css: tryb ziemniaka ukrywa scenę motywów');
 assert.match(themesCss, /html\.rj-potato \.lg2-marquee/, 'lg-themes.css: brak uproszczenia sceny w trybie ziemniaka');
+/* Tapeta ma znikać także pod klasą sceny — nie tylko pod data-lg-theme,
+   bo atrybut ustawia silnik, a klasę sam skrypt scen. */
+assert.match(themesCss, /html\.lg2-scene-on body::before/, 'lg-themes.css: tapeta nie schodzi pod klasą sceny');
+const themesJs = read('hub/lg-themes.js');
+assert.match(themesJs, /healEngine/, 'lg-themes.js: brak samonaprawy silnika');
+assert.match(themesJs, /lg2-scene-on/, 'lg-themes.js: scena nie oznacza <html> klasą');
 
 /* ---------- 3. strona główna = TREŚĆ REJHUBA, nie demo z przykładu ----------
    Użytkownik chce swój układ i swoje sekcje, tylko w nowym materiale.
@@ -204,6 +210,7 @@ assert.equal(typeof window.RJLiquidGlassThemes.autoGlass, 'function', 'sceny: br
     assert.ok(w2.RJLiquidGlassThemes, 'E2E: sceny nie wystartowały na prawdziwej stronie');
     assert.ok(d2.documentElement.getAttribute('data-lg-theme'), 'E2E: <html> bez motywu');
     assert.ok(q('.lg2-scene-backdrop .lg2-scene-layer').length >= 1, 'E2E: scena tła jest pusta');
+    assert.ok(d2.documentElement.classList.contains('lg2-scene-on'), 'E2E: <html> bez klasy sceny');
 
     /* Strona zostaje SWOJA: oryginalne hero i sekcje, żadnych wklejek demo. */
     assert.ok(q('section.hero.container').length === 1, 'E2E: brak oryginalnego hero RejHuba');
