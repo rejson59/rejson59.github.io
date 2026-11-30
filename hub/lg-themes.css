@@ -67,6 +67,24 @@ html[data-lg-theme="porcelain"] .site-header, html[data-lg-theme="candy"] .site-
 html[data-lg-theme] { --lg-v2-sheen: none; }
 .lg2-lens { overflow: hidden; z-index: -2; }
 html.lg2-scrolling .lg2-lens { visibility: hidden; }
+/* Materiał lite: czysta przezroczystość + krawędź światła, ZERO filtra.
+   Specyficzność >= lg-v2.css, żeby ich !important nie przebił szyby. */
+html[data-lg-theme] body .lg2-lite,
+html[data-lg-theme] body .lg2-lite.rjapp-card.rjapp-card,
+html[data-lg-theme] body .lg2-lite.project-card.project-card {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  background-image: none !important;
+  border: 1px solid var(--ink) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 10px 30px rgba(0, 0, 0, .25) !important;
+}
+html[data-lg-theme="porcelain"] body .lg2-lite,
+html[data-lg-theme="candy"] body .lg2-lite {
+  background: rgba(255, 255, 255, 0.4) !important;
+  border-color: rgba(0, 0, 0, .12) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 10px 30px rgba(0, 0, 0, .12) !important;
+}
 .lg2-lens, .lg2-lens * { pointer-events: none !important; }
 .lg2-lens-src {
   position: absolute !important;

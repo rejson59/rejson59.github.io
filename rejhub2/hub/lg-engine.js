@@ -335,7 +335,7 @@
       lensSrc.style.transform = "translate(" + (-rc.left) + "px," + (-rc.top) + "px)";
     }
     function ensureLayers() {
-      if (!supportsRefraction && !lens) {
+      if (!supportsRefraction && !lens && el.hasAttribute("data-lg2-lens")) {
         /* Poza Chromium backdrop-filter nie umie url() — budujemy PRAWDZIWĄ
            soczewkę: klon sceny w środku tafli z dyspersją przez zwykły
            filter: url(#…), który Firefox/Safari wspierają od lat. */
@@ -359,6 +359,12 @@
       }
     }
 
+    var mapKey = "", mapCache = null;
+    function cachedMaps(w, h, r, bezel, profile, res) {
+      var k = [w, h, r, bezel, profile, res].join("|");
+      if (k !== mapKey) { mapKey = k; mapCache = buildMaps(w, h, r, bezel, profile, res); }
+      return mapCache;
+    }
     function render() {
       if (w < 2 || h < 2) return;
       /* Poza viewportem backdrop-filter = none: przeglądarka nie przelicza
@@ -376,18 +382,20 @@
       /* Dyspersja liczona co klatkę scrolla = killer płynności. W ruchu
          zostaje tani filtr (Chromium) lub czysta szyba (reszta), pełna
          refrakcja wraca ~160 ms po zatrzymaniu — i wtedy ją CZUĆ. */
-      var active = visible && w > 1 && h > 1 && !potato && !scrolling;
+      var hasLens = el.hasAttribute("data-lg2-lens");
+      var active = visible && w > 1 && h > 1 && !potato && !scrolling && (supportsRefraction || hasLens);
       var res = Math.min(1, Math.sqrt(90000 / Math.max(1, w * h)));
-      var maps = active ? buildMaps(w, h, r, bezel, p.profile, res) : null;
+      var maps = active ? cachedMaps(w, h, r, bezel, p.profile, res) : null;
       var bf;
       if (scrolling) {
         bf = supportsRefraction ? "blur(2px) saturate(1.4) brightness(1.05)" : "none";
-      } else if (maps) {
-        bf = supportsRefraction
-          ? "blur(" + p.blur + "px) url(#" + fid + ") saturate(" + p.saturation + ") brightness(" + p.brightness + ")"
-          : "none";
+      } else if (maps && supportsRefraction) {
+        bf = "blur(" + p.blur + "px) url(#" + fid + ") saturate(" + p.saturation + ") brightness(" + p.brightness + ")";
       } else {
-        bf = "blur(" + Math.min(7, p.blur + 6) + "px) saturate(" + p.saturation + ") brightness(" + p.brightness + ")";
+        /* Czysta szyba: bez mleka, bez kosztu — refrakcja tylko w Chromium
+           i tylko na soczewkach bohaterskich, reszta niesie materiał szkła
+           samym tintem, rimem i krawędzią. */
+        bf = "none";
       }
       /* Stare arkusze (lg-panels, lg-v2) stawiają background/backdrop-filter/
          box-shadow z !important — inline BEZ wagi przegrywał i karty zostały
@@ -412,13 +420,7 @@
         "inset 0 1px 1px rgba(255,255,255," + (0.55 * rm) + ")",
         "inset 0 -1px 1px rgba(255,255,255," + (0.22 * rm) + ")",
         "inset 0 0 16px rgba(255,255,255," + (0.06 * rm) + ")"
-      ].concat(maps ? [] : [
-        /* Poza Chromium refrakcja url() nie istnieje — zamiast mleka dajemy
-           czytelną soczewkę: chromatyczne krawędzie jak dyspersja RGB. */
-        "inset 3px 0 9px -3px rgba(34,211,238,.30)",
-        "inset -3px 0 9px -3px rgba(244,114,182,.26)",
-        "inset 0 3px 10px -4px rgba(255,255,255,.35)"
-      ]).join(","));
+      ].join(","));
       ensureLayers();
       if (lens) {
         if (!lensSrc && maps) {
@@ -430,9 +432,7 @@
           }
         }
         if (lensSrc) {
-          lensSrc.style.filter = maps
-            ? "url(#" + fid + ") blur(" + p.blur + "px) saturate(" + p.saturation + ") brightness(" + p.brightness + ")"
-            : "blur(" + Math.min(7, p.blur + 6) + "px)";
+          lensSrc.style.filter = "url(#" + fid + ") blur(" + p.blur + "px) saturate(" + p.saturation + ") brightness(" + p.brightness + ")";
           positionLens();
         }
       }

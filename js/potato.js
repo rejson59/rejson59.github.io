@@ -49,6 +49,7 @@
 
   var mode = normalizeMode(store());
   var on = false;
+  var healthyRun = 0;
   var reason = "";
 
   /* Urządzenie, które z góry wiadomo, że jest słabe. Tylko twarde sygnały —
@@ -166,8 +167,16 @@
     if (span < WINDOW_MS) return;
     var fps = (frames * 1000) / span;
     if (t - startedAt >= WARMUP_MS) {
-      if (fps < SLOW_FPS) slowRun++;
-      else slowRun = Math.max(0, slowRun - 1);
+      if (fps < SLOW_FPS) {
+        slowRun++;
+        healthyRun = 0;
+      } else {
+        healthyRun++;
+        slowRun = Math.max(0, slowRun - 1);
+        /* 15 zdrowych okien z rzędu (~30 s): monitor zasypia, rAF nie budzi
+           CPU. Ręczny wybór / wyspa budzą go przez RJPotato.set(). */
+        if (healthyRun >= 15) return;
+      }
       if (slowRun >= BAD_WINDOWS) {
         paint(true, "fps");
         say("Włączono tryb ziemniaka: strona gubiła klatki. Wyłączysz go w Ustawieniach wyspy.");
