@@ -65,7 +65,7 @@
       wrap.appendChild(blob("#34d399", "60vmax", "10vw", "40vh", "lg2-drift3", 40));
       wrap.appendChild(blob("#f0abfc", "40vmax", "60vw", "50vh", "lg2-drift1", 46));
       var dots = el("div");
-      dots.style.cssText = "position:absolute;inset:0;opacity:.4;background-image:radial-gradient(rgba(255,255,255,.7) 1px, transparent 1.4px);background-size:34px 34px";
+      dots.style.cssText = "position:absolute;inset:0;opacity:.55;background-image:radial-gradient(rgba(255,255,255,.85) 1.6px, transparent 2.2px),radial-gradient(rgba(255,255,255,.5) 1.2px, transparent 1.8px);background-size:34px 34px,34px 34px;background-position:0 0,17px 17px";
       wrap.appendChild(dots);
     } else if (id === "sunset") {
       wrap.className = "lg2-art-sunset";
@@ -276,7 +276,7 @@
       panel.setAttribute("data-lg2-bezel", "26");
       panel.setAttribute("data-lg2-depth", "28");
       panel.setAttribute("data-lg2-blur", "3");
-      panel.setAttribute("data-lg2-tint-opacity", "0.1");
+      panel.setAttribute("data-lg2-tint-opacity", "0.13");
       panel.appendChild(el("div", "lg2-theme-panel-title", "Motyw strony"));
       var grid = el("div", "lg2-theme-grid");
       var themes = window.RJLiquidGlass2 ? window.RJLiquidGlass2.THEMES : [];
@@ -408,7 +408,7 @@
       elx.setAttribute("data-lg2-bezel", isHeader ? "22" : "28");
       elx.setAttribute("data-lg2-depth", isHeader ? "22" : "30");
       elx.setAttribute("data-lg2-blur", isHeader ? "2" : (isHero ? "2.5" : "1.5"));
-      elx.setAttribute("data-lg2-tint-opacity", isHero ? "0.05" : "0.07");
+      elx.setAttribute("data-lg2-tint-opacity", isHero ? "0.09" : "0.11");
       elx.setAttribute("data-lg2-dispersion", "0.25");
       added++;
     }
@@ -437,7 +437,7 @@
   function healEngine(done) {
     if (window.RJLiquidGlass2) { done(); return; }
     var s = document.createElement("script");
-    s.src = "/hub/lg-engine.js?v=4";
+    s.src = "/hub/lg-engine.js?v=5";
     s.onload = function () { done(); };
     s.onerror = function () { done(); };
     document.head.appendChild(s);

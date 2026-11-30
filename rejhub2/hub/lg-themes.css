@@ -159,6 +159,17 @@ html[data-lg-theme] body::before,
 html[data-lg-theme] body::after,
 html.lg2-scene-on body::before,
 html.lg2-scene-on body::after { display: none !important; }
+/* Twarde pierścienie w tkaninie sceny: dają refrakcji i frostowi KRAWĘDŹ,
+   w przykładzie robiły to StageBg (paski/szatownice) pod każdą taflą. */
+.lg2-scene-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 28%, transparent 0 15vmin, var(--ink) 15vmin calc(15vmin + 2px), transparent calc(15vmin + 3px)),
+    radial-gradient(circle at 82% 64%, transparent 0 22vmin, var(--ink) 22vmin calc(22vmin + 2px), transparent calc(22vmin + 3px)),
+    radial-gradient(circle at 55% 12%, transparent 0 9vmin, var(--ink) 9vmin calc(9vmin + 2px), transparent calc(9vmin + 3px));
+}
 .lg2-scene-layer { position: absolute; inset: 0; }
 .lg2-scene-layer.is-revealing { animation: lg2-sceneReveal 1.2s cubic-bezier(.6,.05,.2,1) both; }
 .lg2-scene-scrim { position: absolute; inset: 0; }
@@ -309,16 +320,24 @@ html[data-lg-theme="porcelain"] .lg2-nav-indicator, html[data-lg-theme="candy"] 
 .lg2-nav-btn.is-active { color: var(--fg); }
 .lg2-nav-btn:hover { color: var(--fg); }
 .lg2-theme-btn {
-  display: grid;
-  width: 54px;
-  height: 54px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: auto;
+  width: auto;
+  padding: 9px 14px;
   flex-shrink: 0;
-  place-items: center;
   border-radius: 999px;
   border: 0;
+  background: transparent;
   color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .01em;
   cursor: pointer;
 }
+.lg2-theme-btn:hover { background: var(--ink); }
 .lg2-theme-panel {
   position: absolute;
   right: 0;

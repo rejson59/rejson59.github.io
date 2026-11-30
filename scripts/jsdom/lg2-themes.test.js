@@ -48,7 +48,7 @@ for (const page of pages) {
      i edge Vercela serwują stare pliki i „nic się nie zmieniło”. */
   for (const [nazwa, at] of [['lg-themes.css', themes], ['lg-engine.js', engine], ['lg-themes.js', scenes]]) {
     const ver = parseInt(html.slice(at).match(/\?v=(\d+)/)[1], 10);
-    assert.ok(ver >= 4, `${page}: ${nazwa} ma v=${ver} — za mało po zmianie treści`);
+    assert.ok(ver >= 5, `${page}: ${nazwa} ma v=${ver} — za mało po zmianie treści`);
   }
 }
 assert.ok(pages.length >= 25, 'liczba stron RejHuba się zmniejszyła');
@@ -84,6 +84,13 @@ assert.match(themesJs, /MAX_AUTO_SURFACES = 24/, 'lg-themes.js: auto-szkło nie 
 const engineJs = read('hub/lg-engine.js');
 assert.match(engineJs, /setProperty\(prop, val, imp\)/, 'lg-engine.js: style bez wagi !important');
 assert.match(engineJs, /put\("backdrop-filter"/, 'lg-engine.js: backdrop-filter nie idzie przez put()');
+/* Szkło ma czytelny frost i krawędź: mocniejszy saturate/brightness + pierścień. */
+assert.match(engineJs, /saturation: 1\.8, brightness: 1\.14/, 'lg-engine.js: frost wrócił do słabych parametrów');
+assert.match(engineJs, /0 0 0 1px /, 'lg-engine.js: brak pierścienia krawędzi tafli');
+assert.match(themesJs, /1\.6px, transparent 2\.2px/, 'lg-themes.js: kropki sceny bez wzmocnienia');
+const themesCss2 = read('hub/lg-themes.css');
+assert.match(themesCss2, /lg2-scene-backdrop::before/, 'lg-themes.css: brak pierścieni sceny');
+assert.match(themesCss2, /\.lg2-theme-btn \{\n  display: inline-flex/, 'lg-themes.css: przycisk Motyw nie jest inline jak elementy nav');
 assert.match(engineJs, /rj-potato/, 'lg-engine.js: brak poszanowania trybu ziemniaka');
 assert.match(engineJs, /glassRegistry/, 'lg-themes.js: brak przeliczania tafli po zmianie klasy <html>');
 
