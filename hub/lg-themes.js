@@ -368,7 +368,11 @@
     ".services-window", ".services-window-top", ".comm-online-card",
     ".rejchat-rules", ".rejchat-info-tip", ".comm-auth-inner", ".comm-card",
     ".comm-composer", ".comm-chat", ".account-benefits", ".partner-option",
-    ".partner-form-card", ".auth-card", ".adm-card", ".kpi-card", ".wid-card"
+    ".partner-form-card", ".auth-card", ".adm-card", ".kpi-card", ".wid-card",
+    /* reklamy boczne, wyspa, stopka, panele nawigacji */
+    ".rj-mobile-ads-frame", ".rj-mobile-ad", ".site-footer",
+    ".nav-more-panel", ".rj-header-profile", ".mobile-menu",
+    ".rj-chat-alert-panel", ".comm-cta .container > div"
   ].join(",");
 
   /* Refrakcja kosztuje: każdy panel to filtr SVG + backdrop-filter.
@@ -376,7 +380,7 @@
   /* Refrakcja kosztuje klatki: im więcej tafli z filtrem SVG, tym łatwiej
      strona gubi fps i własny guard (tryb ziemniaka) wyłączy szkło.
      Dlatego szklimy tylko najważniejsze powierzchnie nad foldem. */
-  var MAX_AUTO_SURFACES = 12;
+  var MAX_AUTO_SURFACES = 24;
 
   function autoGlass() {
     if (!window.RJLiquidGlass2) return;
@@ -433,7 +437,7 @@
   function healEngine(done) {
     if (window.RJLiquidGlass2) { done(); return; }
     var s = document.createElement("script");
-    s.src = "/hub/lg-engine.js?v=3";
+    s.src = "/hub/lg-engine.js?v=4";
     s.onload = function () { done(); };
     s.onerror = function () { done(); };
     document.head.appendChild(s);

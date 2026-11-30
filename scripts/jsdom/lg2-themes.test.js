@@ -48,7 +48,7 @@ for (const page of pages) {
      i edge Vercela serwują stare pliki i „nic się nie zmieniło”. */
   for (const [nazwa, at] of [['lg-themes.css', themes], ['lg-engine.js', engine], ['lg-themes.js', scenes]]) {
     const ver = parseInt(html.slice(at).match(/\?v=(\d+)/)[1], 10);
-    assert.ok(ver >= 3, `${page}: ${nazwa} ma v=${ver} — za mało po zmianie treści`);
+    assert.ok(ver >= 4, `${page}: ${nazwa} ma v=${ver} — za mało po zmianie treści`);
   }
 }
 assert.ok(pages.length >= 25, 'liczba stron RejHuba się zmniejszyła');
@@ -78,6 +78,14 @@ assert.match(themesCss, /html\.lg2-scene-on body::before/, 'lg-themes.css: tapet
 const themesJs = read('hub/lg-themes.js');
 assert.match(themesJs, /healEngine/, 'lg-themes.js: brak samonaprawy silnika');
 assert.match(themesJs, /lg2-scene-on/, 'lg-themes.js: scena nie oznacza <html> klasą');
+assert.match(themesJs, /MAX_AUTO_SURFACES = 24/, 'lg-themes.js: auto-szkło nie obejmuje ~24 powierzchni');
+/* Silnik musi wygrywać ze starymi arkuszami (!important) inline’em !important,
+   ale oddawać pole trybowi ziemniaka. */
+const engineJs = read('hub/lg-engine.js');
+assert.match(engineJs, /setProperty\(prop, val, imp\)/, 'lg-engine.js: style bez wagi !important');
+assert.match(engineJs, /put\("backdrop-filter"/, 'lg-engine.js: backdrop-filter nie idzie przez put()');
+assert.match(engineJs, /rj-potato/, 'lg-engine.js: brak poszanowania trybu ziemniaka');
+assert.match(engineJs, /glassRegistry/, 'lg-themes.js: brak przeliczania tafli po zmianie klasy <html>');
 
 /* ---------- 3. strona główna = TREŚĆ REJHUBA, nie demo z przykładu ----------
    Użytkownik chce swój układ i swoje sekcje, tylko w nowym materiale.
