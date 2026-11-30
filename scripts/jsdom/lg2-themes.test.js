@@ -55,14 +55,17 @@ for (const f of nowe) {
   assert.deepEqual(fs.readFileSync(a), fs.readFileSync(b), `hub/${f}: kopie się różnią`);
 }
 
-/* ---------- 3. sekcje strony głównej ---------- */
+/* ---------- 3. strona główna = TREŚĆ REJHUBA, nie demo z przykładu ----------
+   Użytkownik chce swój układ i swoje sekcje, tylko w nowym materiale.
+   Wklejone demo (hero-zrzut, Compare, Lab, karty motywów, anatomia,
+   komponenty, ruch) ma NIE wrócić — styl nakładamy CSS-em i silnikiem. */
 const home = read('rejhub2/index.html');
-for (const id of ['start', 'blur', 'lab', 'motywy', 'anatomia', 'komponenty', 'ruch']) {
-  assert.match(home, new RegExp(`id="${id}"`), `index.html: brak sekcji #${id}`);
+assert.match(home, /<section class="hero container"/, 'index.html: brak oryginalnego hero RejHuba');
+for (const id of ['rjapps-heading', 'rj-club-heading', 'showcase-title', 'projekty']) {
+  assert.ok(home.includes(id), `index.html: brak własnej sekcji (${id})`);
 }
-assert.match(home, /class="lg2-hero/, 'index.html: brak nowego hero');
-for (const hook of ['data-lg2-compare-a', 'data-lg2-lab-stage', 'data-lg2-themes-grid', 'data-lg2-anatomy-grid', 'data-lg2-components-grid', 'data-lg2-orbit', 'data-lg2-morph', 'data-lg2-drops']) {
-  assert.ok(home.includes(hook), `index.html: brak haczyka ${hook}`);
+for (const bad of ['lg2-hero', 'data-lg2-themes-grid', 'data-lg2-lab-stage', 'data-lg2-compare-a', 'data-lg2-anatomy-grid', 'data-lg2-components-grid', 'data-lg2-orbit', 'data-lg2-morph', 'data-lg2-drops', 'lg2-nav-pill']) {
+  assert.ok(!home.includes(bad), `index.html: demo z przykładu wróciło (${bad})`);
 }
 
 /* ---------- 4. uruchomienie w DOM ---------- */
@@ -130,7 +133,8 @@ assert.equal(typeof window.RJLiquidGlassThemes.autoGlass, 'function', 'sceny: br
   assert.ok(karta.hasAttribute('data-lg2'), 'karta projektu nie dostała data-lg2');
   assert.ok(karta.querySelector('.lg2-glass-layer'), 'karta projektu nie dostała warstwy szkła');
   assert.ok(window.document.querySelector('.lg2-scene-backdrop'), 'brak sceny tła (SceneBackdrop)');
-  assert.ok(window.document.querySelector('.lg2-nav-wrap'), 'brak pływającej nawigacji');
+  assert.ok(window.document.querySelector('.lg2-theme-btn'), 'brak przełącznika motywów');
+  assert.ok(!window.document.querySelector('.lg2-nav-pill'), 'pływająca pigułka demo wróciła');
 
   /* Zmiana motywu przestawia scenę i zmienne na <html>. */
   window.RJLiquidGlass2.setTheme('tokyo', { x: 50, y: 50 });
@@ -161,6 +165,11 @@ assert.equal(typeof window.RJLiquidGlassThemes.autoGlass, 'function', 'sceny: br
       w2.addEventListener('load', () => { clearTimeout(stop); r(); }, { once: true });
     });
     await new Promise((r) => setTimeout(r, 400));
+    /* Skrypty defer odpalają tuż po `load`; przy wolniejszej kolejce zasobów
+       (fonty z zewnątrz nie wchodzą) dajemy im chwilę dłużej. */
+    for (let i = 0; i < 40 && (!w2.RJLiquidGlass2 || !w2.RJLiquidGlassThemes); i++) {
+      await new Promise((r) => setTimeout(r, 250));
+    }
     const d2 = w2.document;
     const q = (s, r2) => (r2 || d2).querySelectorAll(s);
 
@@ -168,20 +177,26 @@ assert.equal(typeof window.RJLiquidGlassThemes.autoGlass, 'function', 'sceny: br
     assert.ok(w2.RJLiquidGlassThemes, 'E2E: sceny nie wystartowały na prawdziwej stronie');
     assert.ok(d2.documentElement.getAttribute('data-lg-theme'), 'E2E: <html> bez motywu');
     assert.ok(q('.lg2-scene-backdrop .lg2-scene-layer').length >= 1, 'E2E: scena tła jest pusta');
-    assert.ok(q('.lg2-nav-wrap a, .lg2-nav-wrap button').length >= 4, 'E2E: pływająca nawigacja bez linków');
-    assert.ok(q('.lg2-hero .lg2-lens').length === 1, 'E2E: hero bez soczewki');
 
-    assert.equal(q('[data-lg2-themes-grid] [data-lg2-theme-card]').length, 10, 'E2E: oczekiwano 10 kart motywów');
-    assert.equal(q('[data-lg2-lab-slider]').length, 13, 'E2E: oczekiwano 13 suwaków w laboratorium');
-    assert.equal(q('[data-lg2-anatomy-grid] .lg2-anatomy-tile').length, 6, 'E2E: oczekiwano 6 profili w anatomii');
-    assert.equal(q('[data-lg2-components-grid] .lg2-plate').length, 6, 'E2E: oczekiwano 6 widgetów');
-    assert.equal(q('[data-lg2-compare-a]').length, 1, 'E2E: brak panelu porównania');
-    assert.ok(q('[data-lg2-orbit], [data-lg2-morph], [data-lg2-drops]').length >= 3, 'E2E: sekcja ruchu jest pusta');
+    /* Strona zostaje SWOJA: oryginalne hero i sekcje, żadnych wklejek demo. */
+    assert.ok(q('section.hero.container').length === 1, 'E2E: brak oryginalnego hero RejHuba');
+    assert.ok(!d2.querySelector('.lg2-nav-pill, .lg2-hero, [data-lg2-themes-grid]'), 'E2E: demo z przykładu wróciło');
+    assert.ok(q('#rjapps-heading, .rjapps-strip').length >= 1, 'E2E: brak sekcji aplikacji');
+    assert.ok(q('#projekty').length === 1, 'E2E: brak sekcji projektów');
+
+    /* Przełącznik motywów siedzi w topbarze i otwiera panel z 10 motywami. */
+    const btn = d2.querySelector('.site-nav .lg2-theme-btn');
+    assert.ok(btn, 'E2E: brak przełącznika motywów w topbarze');
+    btn.click();
+    assert.equal(q('.lg2-theme-item').length, 10, 'E2E: panel motywów bez 10 motywów');
+    const cel = d2.querySelector('.lg2-theme-item[data-lg2-theme="tokyo"]');
+    cel.click();
+    assert.equal(d2.documentElement.getAttribute('data-lg-theme'), 'tokyo', 'E2E: klik motywu nie przełącza sceny');
 
     /* autoGlass oznacza istniejące panele RejHuba (warstwy szkła powstają
        dopiero przy prawdziwym układzie — jsdom nie mierzy elementów). */
     assert.ok(q('.site-header[data-lg2], .rj-shared-header[data-lg2]').length >= 1, 'E2E: topbar bez refrakcji');
-    assert.ok(q('[data-lg2]').length >= 20, 'E2E: za mało powierzchni ze szkłem (' + q('[data-lg2]').length + ')');
+    assert.ok(q('[data-lg2]').length >= 8, 'E2E: za mało powierzchni ze szkłem (' + q('[data-lg2]').length + ')');
 
     /* `window.matchMedia is not a function` leci ze starego skryptu strony i
        pojawia się TAK SAMO na bazowym commicie (sprawdzone 2026-11-30) —

@@ -153,6 +153,10 @@ html[data-lg-theme="porcelain"] .glass-rim, html[data-lg-theme="candy"] .glass-r
 /* Stara soczewka-kopia tapety nie pasuje do nowych scen — nowy silnik
    (backdrop-filter z refrakcją) przejmuje karty. */
 .rj-lg-lens { display: none !important; }
+/* Gdy motyw jest aktywny, SCENA jest tłem strony — stara tapeta i zasłona
+   z glass2/lg-v2 muszą zejść, inaczej przykrywają sceny przykładu. */
+html[data-lg-theme] body::before,
+html[data-lg-theme] body::after { display: none !important; }
 .lg2-scene-layer { position: absolute; inset: 0; }
 .lg2-scene-layer.is-revealing { animation: lg2-sceneReveal 1.2s cubic-bezier(.6,.05,.2,1) both; }
 .lg2-scene-scrim { position: absolute; inset: 0; }
@@ -658,6 +662,96 @@ body main section:first-of-type { padding-top: 120px; }
 /* Pasek postępu loadera w akcencie motywu */
 .rj-progress-fill { background: linear-gradient(90deg, var(--accent), var(--accent2)) !important; }
 #rj-page-loader { background: #05060a; }
+
+/* ---------- przełącznik motywów w TWOIM topbarze ---------- */
+.lg2-theme-wrap { position: relative; display: inline-flex; align-items: center; }
+.lg2-theme-btn.nav-icon-link { gap: 6px; }
+.lg2-theme-wrap .lg2-theme-panel {
+  top: calc(100% + 14px);
+  right: auto;
+  left: 50%;
+  margin-left: -150px;
+  transform-origin: top center;
+}
+.lg2-theme-float { position: fixed; right: 16px; bottom: 16px; z-index: 70; }
+.lg2-theme-float .lg2-theme-btn {
+  display: grid; place-items: center; width: 52px; height: 52px;
+  border-radius: 999px; border: 1px solid var(--ink); color: var(--fg);
+  background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.05));
+  box-shadow: 0 14px 34px rgba(0,0,0,.3), inset 0 1px 1px rgba(255,255,255,.4);
+  cursor: pointer;
+}
+.lg2-theme-float .lg2-theme-panel { top: auto; bottom: 62px; left: auto; right: 0; margin-left: 0; transform-origin: bottom right; }
+.lg2-theme-item.is-current { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ---------- wyspa (Dynamic Island) w szkle ---------- */
+#rj-island-root .rj-island {
+  background: linear-gradient(135deg, rgba(28,32,44,.82), rgba(10,12,18,.78)) !important;
+  border: 1px solid var(--ink) !important;
+  backdrop-filter: blur(20px) saturate(1.6) brightness(1.05);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6) brightness(1.05);
+  box-shadow: 0 18px 44px rgba(0,0,0,.4), inset 0 1px 1px rgba(255,255,255,.35) !important;
+  color: var(--fg) !important;
+}
+html[data-lg-theme="porcelain"] #rj-island-root .rj-island,
+html[data-lg-theme="candy"] #rj-island-root .rj-island {
+  background: linear-gradient(135deg, rgba(255,255,255,.72), rgba(255,255,255,.5)) !important;
+  color: #16131c !important;
+}
+
+/* ---------- mini reklamy: szkło zamiast ciemnych kafli ---------- */
+#rj-mobile-ads .rj-mobile-ads-frame {
+  border: 1px solid var(--ink);
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.04));
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: 0 16px 40px rgba(0,0,0,.28), inset 0 1px 1px rgba(255,255,255,.35);
+}
+#rj-mobile-ads .rj-mobile-ad {
+  border: 1px solid var(--ink);
+  border-radius: 18px;
+  background: rgba(255,255,255,.07);
+  color: var(--fg);
+}
+#rj-mobile-ads .rj-mobile-ad:hover { background: rgba(255,255,255,.13); }
+#rj-mobile-ads .rj-mobile-ad-title { color: var(--fg); }
+#rj-mobile-ads .rj-mobile-ad-desc { color: var(--muted); }
+#rj-mobile-ads .rj-mobile-ads-label { color: var(--muted); }
+
+/* ---------- nagłówki sekcji: akcent z motywu ---------- */
+body main h2 { position: relative; letter-spacing: -0.03em; }
+body main h2::after {
+  content: "";
+  display: block;
+  width: 72px; height: 5px;
+  margin-top: 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+body main h2, body main h3 { color: var(--fg); }
+
+/* ---------- hero: typografia z przykładu na TWOJEJ treści ---------- */
+body .hero h1 { font-size: clamp(42px, 7.2vw, 88px); font-weight: 900; letter-spacing: -0.045em; line-height: 1.02; }
+body .hero .hero-lead { font-size: clamp(15px, 1.4vw, 19px); line-height: 1.65; color: var(--muted); max-width: 58ch; }
+body .hero .eyebrow {
+  border: 1px solid var(--ink);
+  background: rgba(255,255,255,.08);
+  backdrop-filter: blur(12px) saturate(1.5);
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+}
+html[data-lg-theme="porcelain"] body .hero .eyebrow, html[data-lg-theme="candy"] body .hero .eyebrow { background: rgba(255,255,255,.5); }
+
+/* ---------- stopka ---------- */
+body .site-footer {
+  border-top: 1px solid var(--ink);
+  background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(0,0,0,.18));
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  color: var(--muted);
+}
+body .site-footer a { color: var(--fg); }
 
 /* Tryb ziemniaka i ograniczona przezroczystość: bez refrakcji, czysty blur */
 @media (prefers-reduced-transparency: reduce) {
