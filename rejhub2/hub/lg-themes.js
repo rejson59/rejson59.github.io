@@ -399,7 +399,7 @@
   /* Refrakcja kosztuje klatki: im więcej tafli z filtrem SVG, tym łatwiej
      strona gubi fps i własny guard (tryb ziemniaka) wyłączy szkło.
      Dlatego szklimy tylko najważniejsze powierzchnie nad foldem. */
-  var MAX_AUTO_SURFACES = 8;
+  var MAX_AUTO_SURFACES = 3;
 
   function autoGlass() {
     if (!window.RJLiquidGlass2) return;
@@ -419,9 +419,13 @@
       /* Nagłówek jest na każdej stronie i musi mieć szkło zawsze — limit
          dotyczy tylko reszty powierzchni (strona główna ma ich dużo
          własnych, z markupu Laboratorium). */
-      if (!isHeader && added >= MAX_AUTO_SURFACES) break;
+      /* limit egzekwuje przejście w lg2-lite wyżej — nie przerywamy pętli,
+         żeby wszystkie pozostałe panele dostały materiał lite. */
       var isHero = /hero/.test(elx.className || "");
       var isCard = /card|option|benefits|window|panel/.test(elx.className || "");
+      /* Poza limitem: materiał szkła BEZ filtra (lg2-lite) — czysto, tanio. */
+      if (!isHeader && added >= MAX_AUTO_SURFACES) { elx.classList.add("lg2-lite"); continue; }
+      if (isHero) elx.setAttribute("data-lg2-lens", "");
       elx.setAttribute("data-lg2", "");
       elx.setAttribute("data-lg2-radius", isHeader ? "20" : (isHero ? "32" : (isCard ? "22" : "28")));
       elx.setAttribute("data-lg2-bezel", isHeader ? "22" : "28");
@@ -456,7 +460,7 @@
   function healEngine(done) {
     if (window.RJLiquidGlass2) { done(); return; }
     var s = document.createElement("script");
-    s.src = "/hub/lg-engine.js?v=8";
+    s.src = "/hub/lg-engine.js?v=9";
     s.onload = function () { done(); };
     s.onerror = function () { done(); };
     document.head.appendChild(s);

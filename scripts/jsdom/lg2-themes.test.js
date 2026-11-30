@@ -48,7 +48,7 @@ for (const page of pages) {
      i edge Vercela serwują stare pliki i „nic się nie zmieniło”. */
   for (const [nazwa, at] of [['lg-themes.css', themes], ['lg-engine.js', engine], ['lg-themes.js', scenes]]) {
     const ver = parseInt(html.slice(at).match(/\?v=(\d+)/)[1], 10);
-    assert.ok(ver >= 8, `${page}: ${nazwa} ma v=${ver} — za mało po zmianie treści`);
+    assert.ok(ver >= 9, `${page}: ${nazwa} ma v=${ver} — za mało po zmianie treści`);
   }
 }
 assert.ok(pages.length >= 25, 'liczba stron RejHuba się zmniejszyła');
@@ -90,7 +90,14 @@ assert.equal(/0 0 0 1px /.test(engineJs), false, 'lg-engine.js: wrócił bieląc
 /* Płynność: pełna refrakcja tylko w spoczynku, tani filtr w scrollu. */
 assert.match(engineJs, /lg2-scrolling/, 'lg-engine.js: brak downgrade’u refrakcji podczas scrolla');
 assert.match(themesCss, /html\.lg2-scrolling \.lg2-lens/, 'lg-themes.css: soczewka nie znika podczas scrolla');
-assert.match(themesJs, /MAX_AUTO_SURFACES = 8/, 'lg-themes.js: limit tafli poza przedziałem wydajności (8)');
+assert.match(themesJs, /MAX_AUTO_SURFACES = 3/, 'lg-themes.js: pełne szkło nie jest ograniczone do 3 tafli');
+assert.match(themesJs, /lg2-lite/, 'lg-themes.js: brak materiału lite poza limitem');
+assert.match(themesCss, /body \.lg2-lite\.rjapp-card\.rjapp-card/, 'lg-themes.css: materiał lite nie przebije lg-v2');
+assert.match(engineJs, /cachedMaps/, 'lg-engine.js: mapy dyspersji przeliczane przy każdym osiadaniu');
+assert.match(engineJs, /hasAttribute\("data-lg2-lens"\)/, 'lg-engine.js: soczewka nie jest ograniczona do bohaterów');
+assert.equal(/Math\.min\(7, p\.blur \+ 6\)/.test(engineJs), false, 'lg-engine.js: wrócił mleczny fallback blur');
+const potatoJs2 = read('js/potato.js');
+assert.match(potatoJs2, /healthyRun >= 15/, 'potato.js: monitor nie zasypia po zdrowych oknach');
 assert.match(themesJs, /webkitTextStroke = "3px/, 'lg-themes.js: marquee bez mocniejszej krawędzi do załamania');
 assert.match(themesJs, /1\.6px, transparent 2\.2px/, 'lg-themes.js: kropki sceny bez wzmocnienia');
 const themesCss2 = read('hub/lg-themes.css');
@@ -99,8 +106,6 @@ assert.match(themesCss2, /\.lg2-theme-btn \{\n  display: inline-flex/, 'lg-theme
 /* Wydajność: poza viewportem filtr wyłączony, ruch tła domyślnie stojący,
    limit tafli 12, fallback bez mleka, potato szybszy. */
 assert.match(engineJs, /put\("backdrop-filter", "backdropFilter", "none"\)/, 'lg-engine.js: poza ekranem filtr nie jest wyłączany');
-assert.match(engineJs, /Math\.min\(7, p\.blur \+ 6\)/, 'lg-engine.js: fallback nadal mleczny (blur 11+)');
-assert.match(engineJs, /rgba\(34,211,238,\.30\)/, 'lg-engine.js: brak chromatycznej krawędzi fallbacku');
 assert.match(engineJs, /90000/, 'lg-engine.js: mapy dyspersji nie zmalały');
 assert.match(themesJs, /lg2-theme-motion/, 'lg-themes.js: brak przełącznika ruchu tła');
 assert.match(themesCss2, /html:not\(\.lg2-motion\) \.lg2-marquee-row/, 'lg-themes.css: ruch tła nie jest domyślnie zatrzymany');
@@ -175,7 +180,8 @@ assert.equal(window.localStorage.getItem('lg-theme'), 'porcelain', 'motyw nie za
 window.RJLiquidGlass2.initGlass(window.document);
 const panel = window.document.getElementById('panel');
 assert.ok(panel.querySelector('.lg2-glass-layer'), 'panel [data-lg2] nie dostał warstwy szkła');
-assert.match(panel.style.backdropFilter || '', /blur\(/, 'panel nie ma fallbacku blur');
+const bfPanel = panel.style.backdropFilter || '';
+assert.ok(bfPanel === 'none' || /url\(/.test(bfPanel), 'panel: ma być czysta szyba (none) albo refrakcja, nigdy mleczny blur');
 
 /* autoGlass z lg-themes.js dokłada refrakcję istniejącym kartom RejHuba. */
 window.eval(read('hub/lg-themes.js'));
@@ -268,7 +274,10 @@ assert.equal(typeof window.RJLiquidGlassThemes.autoGlass, 'function', 'sceny: br
     /* autoGlass oznacza istniejące panele RejHuba (warstwy szkła powstają
        dopiero przy prawdziwym układzie — jsdom nie mierzy elementów). */
     assert.ok(q('.site-header[data-lg2], .rj-shared-header[data-lg2]').length >= 1, 'E2E: topbar bez refrakcji');
-    assert.ok(q('[data-lg2]').length >= 8, 'E2E: za mało powierzchni ze szkłem (' + q('[data-lg2]').length + ')');
+    /* Pełna refrakcja jest droga: dokładnie 3 tafle + topbar, reszta stron
+       nosi materiał lite (czysta przezroczystość bez filtra). */
+    assert.ok(q('[data-lg2]').length >= 4 && q('[data-lg2]').length <= 7, 'E2E: pełne szkło poza limitem 3+topbar+markup (' + q('[data-lg2]').length + ')');
+    assert.ok(q('.lg2-lite').length >= 4, 'E2E: reszta paneli bez materiału lite (' + q('.lg2-lite').length + ')');
 
     /* `window.matchMedia is not a function` leci ze starego skryptu strony i
        pojawia się TAK SAMO na bazowym commicie (sprawdzone 2026-11-30) —
