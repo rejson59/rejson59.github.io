@@ -1,0 +1,194 @@
+/* Liquid Glass Lab (przebudowa 2026-11-30 z advanced-liquid-glass-website).
+
+   Pilnujemy czterech rzeczy:
+   1. każda strona RejHuba ładuje nowy arkusz motywów PO lg-v2.css oraz
+      silnik refrakcji i skrypt scen (defer) — inaczej stary materiał wygrywa,
+   2. wszystkie nowe pliki istnieją w OBU katalogach (`hub/` i `rejhub2/hub/`)
+      i są bajt w bajt takie same — Vercel serwuje root `rejhub2/`, GitHub
+      Pages root repo, więc brak kopii = 404 i brak efektu,
+   3. strona główna ma nowe sekcje z przykładu (hero z lupą, Compare, Lab,
+      Themes, Anatomy, Components, Motion),
+   4. silnik i skrypt scen uruchamiają się w DOM bez błędu i wystawiają API
+      (10 motywów, 6 profili, setTheme zmienia `data-lg-theme`). */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { JSDOM, VirtualConsole } = require('jsdom');
+
+const root = path.resolve(__dirname, '../..');
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+const pages = fs.readdirSync(path.join(root, 'rejhub2'))
+  .filter((n) => n.endsWith('.html')).map((n) => 'rejhub2/' + n);
+
+/* ---------- 1. podpięcie i kolejność ---------- */
+for (const page of pages) {
+  const html = read(page);
+  assert.match(html, /href="\/hub\/lg-themes\.css\?v=\d+"/, `${page}: brak arkusza motywów`);
+  assert.match(html, /src="\/hub\/lg-engine\.js\?v=\d+"/, `${page}: brak silnika refrakcji`);
+  assert.match(html, /src="\/hub\/lg-themes\.js\?v=\d+"/, `${page}: brak scen i sekcji`);
+
+  const themes = html.indexOf('lg-themes.css');
+  const v2 = html.indexOf('lg-v2.css');
+  if (v2 !== -1) assert.ok(themes > v2, `${page}: lg-themes.css musi być PO lg-v2.css`);
+  for (const earlier of ['glass2.css', 'lg-glass.css', 'glass-update.css', 'glass-last.css']) {
+    const at = html.indexOf(earlier);
+    if (at !== -1) assert.ok(at < themes, `${page}: lg-themes.css musi być PO ${earlier}`);
+  }
+  /* Skrypty: silnik przed scenami, oba z defer (nie blokują loadera). */
+  const engine = html.indexOf('/hub/lg-engine.js');
+  const scenes = html.indexOf('/hub/lg-themes.js');
+  assert.ok(engine < scenes, `${page}: lg-engine.js musi być przed lg-themes.js`);
+  const engineTag = html.slice(html.lastIndexOf('<script', engine), html.indexOf('>', engine));
+  const scenesTag = html.slice(html.lastIndexOf('<script', scenes), html.indexOf('>', scenes));
+  assert.match(engineTag, /defer/, `${page}: lg-engine.js bez defer`);
+  assert.match(scenesTag, /defer/, `${page}: lg-themes.js bez defer`);
+}
+assert.ok(pages.length >= 25, 'liczba stron RejHuba się zmniejszyła');
+
+/* ---------- 2. kopie w obu katalogach ---------- */
+const nowe = ['lg-themes.css', 'lg-engine.js', 'lg-themes.js', 'iris.jpg', 'alpine.jpg', 'tokyo.jpg'];
+for (const f of nowe) {
+  const a = path.join(root, 'hub', f);
+  const b = path.join(root, 'rejhub2', 'hub', f);
+  assert.ok(fs.existsSync(a), `hub/${f}: brak pliku`);
+  assert.ok(fs.existsSync(b), `rejhub2/hub/${f}: brak pliku`);
+  assert.deepEqual(fs.readFileSync(a), fs.readFileSync(b), `hub/${f}: kopie się różnią`);
+}
+
+/* ---------- 3. sekcje strony głównej ---------- */
+const home = read('rejhub2/index.html');
+for (const id of ['start', 'blur', 'lab', 'motywy', 'anatomia', 'komponenty', 'ruch']) {
+  assert.match(home, new RegExp(`id="${id}"`), `index.html: brak sekcji #${id}`);
+}
+assert.match(home, /class="lg2-hero/, 'index.html: brak nowego hero');
+for (const hook of ['data-lg2-compare-a', 'data-lg2-lab-stage', 'data-lg2-themes-grid', 'data-lg2-anatomy-grid', 'data-lg2-components-grid', 'data-lg2-orbit', 'data-lg2-morph', 'data-lg2-drops']) {
+  assert.ok(home.includes(hook), `index.html: brak haczyka ${hook}`);
+}
+
+/* ---------- 4. uruchomienie w DOM ---------- */
+const vc = new VirtualConsole();
+const błędy = [];
+vc.on('jsdomError', (e) => błędy.push(e.message));
+vc.on('error', (...a) => błędy.push(a.join(' ')));
+
+const dom = new JSDOM(
+  '<!DOCTYPE html><html><body>' +
+  '<div class="project-card" id="karta">karta</div>' +
+  '<div id="panel" data-lg2 data-lg2-profile="dome"></div>' +
+  '</body></html>',
+  { runScripts: 'outside-only', virtualConsole: vc, url: 'https://rejhub.vercel.app/', pretendToBeVisual: true }
+);
+const { window } = dom;
+/* jsdom nie mierzy układu: silnik pomija elementy o zerowym rozmiarze,
+   więc podstawiamy prostokąt i ResizeObserver, jak w prawdziwej stronie. */
+window.Element.prototype.getBoundingClientRect = function () {
+  return { x: 0, y: 0, top: 0, left: 0, right: 320, bottom: 200, width: 320, height: 200, toJSON() {} };
+};
+Object.defineProperty(window.HTMLElement.prototype, 'offsetWidth', { get: () => 320, configurable: true });
+Object.defineProperty(window.HTMLElement.prototype, 'offsetHeight', { get: () => 200, configurable: true });
+if (!window.ResizeObserver) {
+  window.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
+}
+window.eval(read('hub/lg-engine.js'));
+assert.ok(window.RJLiquidGlass2, 'silnik nie wystawił window.RJLiquidGlass2');
+assert.equal(window.RJLiquidGlass2.THEMES.length, 10, 'silnik: oczekiwano 10 motywów');
+assert.equal(window.RJLiquidGlass2.PROFILES.length, 6, 'silnik: oczekiwano 6 profili');
+for (const id of ['aurora', 'sunset', 'neon', 'ocean', 'porcelain', 'candy', 'noir', 'iris', 'alpine', 'tokyo']) {
+  assert.ok(window.RJLiquidGlass2.THEMES.some((t) => t.id === id), `silnik: brak motywu ${id}`);
+}
+assert.equal(window.RJLiquidGlass2.hexToRgb('#ff8800'), '255,136,0', 'silnik: hexToRgb');
+assert.equal(window.RJLiquidGlass2.hexToRgb('#f80'), '255,136,0', 'silnik: hexToRgb (skrót 3-znakowy)');
+
+/* Motyw zapisuje się na <html> i w localStorage. */
+window.RJLiquidGlass2.setTheme('neon');
+assert.equal(window.document.documentElement.getAttribute('data-lg-theme'), 'neon', 'setTheme nie ustawił data-lg-theme');
+window.RJLiquidGlass2.setTheme('porcelain');
+assert.equal(window.document.documentElement.getAttribute('data-lg-theme'), 'porcelain', 'setTheme (2)');
+assert.equal(window.localStorage.getItem('lg-theme'), 'porcelain', 'motyw nie zapisuje się w localStorage');
+
+/* Bez canvasa (jsdom) silnik ma spaść na blur, nie wywalić błędu. */
+window.RJLiquidGlass2.initGlass(window.document);
+const panel = window.document.getElementById('panel');
+assert.ok(panel.querySelector('.lg2-glass-layer'), 'panel [data-lg2] nie dostał warstwy szkła');
+assert.match(panel.style.backdropFilter || '', /blur\(/, 'panel nie ma fallbacku blur');
+
+/* autoGlass z lg-themes.js dokłada refrakcję istniejącym kartom RejHuba. */
+window.eval(read('hub/lg-themes.js'));
+assert.ok(window.RJLiquidGlassThemes, 'sceny nie wystawiły window.RJLiquidGlassThemes');
+assert.equal(typeof window.RJLiquidGlassThemes.autoGlass, 'function', 'sceny: brak autoGlass');
+
+(async () => {
+  /* start() odpala się na DOMContentLoaded/load — czekamy, żeby sprawdzić,
+     czy cała scena (tło, nawigacja, lupa, sekcje) buduje się bez błędu. */
+  if (window.document.readyState !== 'complete') {
+    await new Promise((r) => window.addEventListener('load', r, { once: true }));
+  }
+  await new Promise((r) => setTimeout(r, 60));
+
+  window.RJLiquidGlassThemes.autoGlass();
+  const karta = window.document.getElementById('karta');
+  assert.ok(karta.hasAttribute('data-lg2'), 'karta projektu nie dostała data-lg2');
+  assert.ok(karta.querySelector('.lg2-glass-layer'), 'karta projektu nie dostała warstwy szkła');
+  assert.ok(window.document.querySelector('.lg2-scene-backdrop'), 'brak sceny tła (SceneBackdrop)');
+  assert.ok(window.document.querySelector('.lg2-nav-wrap'), 'brak pływającej nawigacji');
+
+  /* Zmiana motywu przestawia scenę i zmienne na <html>. */
+  window.RJLiquidGlass2.setTheme('tokyo', { x: 50, y: 50 });
+  assert.equal(window.document.documentElement.getAttribute('data-lg-theme'), 'tokyo', 'scena: motyw po setTheme');
+
+  const poważne = błędy.filter((m) => !/Not implemented/i.test(m));
+  assert.deepEqual(poważne, [], 'błędy w DOM: ' + poważne.join(' | '));
+  console.log('lg2-themes.test.js: OK (' + pages.length + ' stron, 10 motywów, 6 profili)');
+
+  /* ---------- 5. prawdziwa strona główna z serwera ----------
+     Jak w loader.test.js (sekcja H): bez serwera na :8000 pomijamy.
+     Tu dopiero widać, czy sekcje z przykładu naprawdę budują się w stronie. */
+  let dom2 = null;
+  try {
+    dom2 = await JSDOM.fromURL('http://127.0.0.1:8000/index.html', {
+      runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, virtualConsole: vc
+    });
+  } catch (e) {
+    console.log('  (sekcja E2E pominięta — brak serwera na :8000; uruchom `python3 scripts/preview-server.py`)');
+  }
+  if (dom2) {
+    const w2 = dom2.window;
+    /* Strona główna ma ~40 skryptów i zewnętrzne fonty — w jsdom ładuje się
+       kilka sekund, więc czekamy na `load` (z limitem), nie na sztywny czas. */
+    await new Promise((r) => {
+      const stop = setTimeout(r, 20000);
+      if (w2.document.readyState === 'complete') { clearTimeout(stop); r(); return; }
+      w2.addEventListener('load', () => { clearTimeout(stop); r(); }, { once: true });
+    });
+    await new Promise((r) => setTimeout(r, 400));
+    const d2 = w2.document;
+    const q = (s, r2) => (r2 || d2).querySelectorAll(s);
+
+    assert.ok(w2.RJLiquidGlass2, 'E2E: silnik nie wystartował na prawdziwej stronie');
+    assert.ok(w2.RJLiquidGlassThemes, 'E2E: sceny nie wystartowały na prawdziwej stronie');
+    assert.ok(d2.documentElement.getAttribute('data-lg-theme'), 'E2E: <html> bez motywu');
+    assert.ok(q('.lg2-scene-backdrop .lg2-scene-layer').length >= 1, 'E2E: scena tła jest pusta');
+    assert.ok(q('.lg2-nav-wrap a, .lg2-nav-wrap button').length >= 4, 'E2E: pływająca nawigacja bez linków');
+    assert.ok(q('.lg2-hero .lg2-lens').length === 1, 'E2E: hero bez soczewki');
+
+    assert.equal(q('[data-lg2-themes-grid] [data-lg2-theme-card]').length, 10, 'E2E: oczekiwano 10 kart motywów');
+    assert.equal(q('[data-lg2-lab-slider]').length, 13, 'E2E: oczekiwano 13 suwaków w laboratorium');
+    assert.equal(q('[data-lg2-anatomy-grid] .lg2-anatomy-tile').length, 6, 'E2E: oczekiwano 6 profili w anatomii');
+    assert.equal(q('[data-lg2-components-grid] .lg2-plate').length, 6, 'E2E: oczekiwano 6 widgetów');
+    assert.equal(q('[data-lg2-compare-a]').length, 1, 'E2E: brak panelu porównania');
+    assert.ok(q('[data-lg2-orbit], [data-lg2-morph], [data-lg2-drops]').length >= 3, 'E2E: sekcja ruchu jest pusta');
+
+    /* autoGlass oznacza istniejące panele RejHuba (warstwy szkła powstają
+       dopiero przy prawdziwym układzie — jsdom nie mierzy elementów). */
+    assert.ok(q('.site-header[data-lg2], .rj-shared-header[data-lg2]').length >= 1, 'E2E: topbar bez refrakcji');
+    assert.ok(q('[data-lg2]').length >= 20, 'E2E: za mało powierzchni ze szkłem (' + q('[data-lg2]').length + ')');
+
+    /* `window.matchMedia is not a function` leci ze starego skryptu strony i
+       pojawia się TAK SAMO na bazowym commicie (sprawdzone 2026-11-30) —
+       to nie regresja przebudowy, więc go nie liczymy. */
+    const poważne2 = błędy.filter((m) => !/Not implemented|navigation|Could not load|Failed to load|ECONNREFUSED|ENOTFOUND|matchMedia/i.test(m));
+    assert.deepEqual(poważne2, [], 'E2E: błędy na stronie: ' + poważne2.join(' | '));
+    console.log('lg2-themes.test.js: E2E OK (sekcje z przykładu budują się na stronie głównej)');
+    dom2.window.close();
+  }
+})();

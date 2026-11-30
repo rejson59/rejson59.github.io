@@ -325,6 +325,8 @@
   <link rel="stylesheet" href="/hub/lg-panels.css?v=2">
   <link rel="stylesheet" href="/css/glass-update.css?v=5">
   <script src="/hub/lg-glass.js?v=8"></script>
+  <script src="/hub/lg-engine.js?v=1" defer></script>
+  <script src="/hub/lg-themes.js?v=1" defer></script>
   <link rel="stylesheet" href="/hub/loader.css?v=4">
   <link rel="stylesheet" href="/css/text-filter.css?v=1">
   <link rel="stylesheet" href="/css/push.css?v=2">
@@ -343,6 +345,7 @@
   <link rel="stylesheet" href="/css/social-links.css?v=1">
   <link rel="stylesheet" href="/css/glass-last.css?v=4">
   <link rel="stylesheet" href="/hub/lg-v2.css?v=6">
+  <link rel="stylesheet" href="/hub/lg-themes.css?v=1">
   <!-- Tryb ziemniaka: ręczny wybór działa od pierwszego malowania. -->
   <script>try{if(localStorage.getItem('rj_potato')==='on')document.documentElement.classList.add('rj-potato')}catch(e){}</script>
   <script src="/js/potato.js?v=1" defer></script>
@@ -673,28 +676,26 @@
   </section>
 
   <main>
-    <!-- ============ HERO ============ -->
-    <section class="hero container" data-glass-lens>
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Moja główna strona internetowa</p>
-        <h1>Cześć, jestem <span class="accent">Rejson</span>.</h1>
-        <p class="hero-lead">
-          Aplikacje, gry i eksperymenty tworzone razem ze sztuczną inteligencją.
-          Rozgość się, odkryj moje projekty i zajrzyj do społeczności — wszystko
-          w jednym miejscu.
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#projekty">Przeglądaj projekty
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg>
-          </a>
-          <a class="btn btn-ghost" href="https://github.com/rejson59" target="_blank" rel="noopener noreferrer">
-            <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.15c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.02 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 1.28 1.12.72 1.63.4.55 0 1.14-.01 2.06 0 1.09.01.82.72 1.84-.55 6.29-1.51C23.5 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
-            Profil na GitHubie
-          </a>
-        </div>
+    <!-- ============ HERO — Liquid Glass Lab (Hero.tsx) ============ -->
+    <section class="lg2-hero" id="start" data-glass-lens>
+      <h1 class="lg2-hero-title">Prawdziwe<br><span class="lg2-hero-grad">Liquid Glass</span>.</h1>
+      <p class="lg2-hero-lead">Nie rozmycie. Każdy piksel tła jest przesuwany przez fizyczną mapę załamania światła — tak jak w prawdziwej soczewce. Poruszaj kursorem, a szkło pokaże, czym różni się od zwykłego <code>blur()</code>. Cześć, jestem Rejson — aplikacje, gry i eksperymenty w jednym miejscu.</p>
+      <div class="lg2-hero-actions">
+        <a class="lg2-btn lg2-press" href="#projekty" data-lg2 data-lg2-radius="999" data-lg2-tint="#ffffff" data-lg2-tint-opacity="0.22" data-lg2-bezel="26" data-lg2-depth="28" data-lg2-dispersion="0.5" data-lg2-blur="0">Przeglądaj projekty <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+        <a class="lg2-btn lg2-btn-ghost lg2-press" href="#blur" data-lg2 data-lg2-radius="999">Blur kontra szkło</a>
+        <a class="lg2-btn lg2-btn-ghost lg2-press" href="https://github.com/rejson59" target="_blank" rel="noopener noreferrer" data-lg2 data-lg2-radius="999">GitHub ↗</a>
       </div>
-
-      <aside class="profile-card" data-glass-lens data-tilt data-tilt-max="4" aria-label="Karta profilu">
+      <div class="lg2-chips">
+        <span class="lg2-chip" data-lg2 data-lg2-radius="999" data-lg2-bezel="14" data-lg2-depth="14" data-lg2-blur="0" style="animation:lg2-float 6s ease-in-out infinite">Refrakcja Snella</span>
+        <span class="lg2-chip" data-lg2 data-lg2-radius="999" data-lg2-bezel="14" data-lg2-depth="14" data-lg2-blur="0" style="animation:lg2-floatB 7s ease-in-out infinite">Dyspersja chromatyczna</span>
+        <span class="lg2-chip" data-lg2 data-lg2-radius="999" data-lg2-bezel="14" data-lg2-depth="14" data-lg2-blur="0" style="animation:lg2-float 8s ease-in-out infinite">Światło spekularne</span>
+        <span class="lg2-chip" data-lg2 data-lg2-radius="999" data-lg2-bezel="14" data-lg2-depth="14" data-lg2-blur="0" style="animation:lg2-floatB 9s ease-in-out infinite">10 motywów</span>
+        <span class="lg2-chip" data-lg2 data-lg2-radius="999" data-lg2-bezel="14" data-lg2-depth="14" data-lg2-blur="0" style="animation:lg2-float 10s ease-in-out infinite">20+ komponentów</span>
+      </div>
+      <div class="lg2-orb" data-lg2 data-lg2-profile="dome" data-lg2-radius="999" data-lg2-bezel="50" data-lg2-depth="46" data-lg2-blur="0" data-lg2-dispersion="0.7" data-lg2-tint-opacity="0.02" style="left:6%;top:22%;width:144px;height:144px;animation:lg2-float 9s ease-in-out infinite"></div>
+      <div class="lg2-orb" data-lg2 data-lg2-profile="lip" data-lg2-radius="999" data-lg2-bezel="44" data-lg2-depth="40" data-lg2-blur="0" data-lg2-dispersion="0.5" data-lg2-tint-opacity="0.04" style="right:7%;bottom:14%;width:176px;height:176px;animation:lg2-floatB 11s ease-in-out infinite"></div>
+      <div class="lg2-orb" data-lg2 data-lg2-profile="wave" data-lg2-radius="40" data-lg2-bezel="44" data-lg2-depth="34" data-lg2-blur="0" data-lg2-dispersion="0.4" data-lg2-tint-opacity="0.03" style="left:10%;bottom:18%;width:208px;height:96px;animation:lg2-float 13s ease-in-out infinite"></div>
+      <aside class="profile-card" data-glass-lens data-tilt data-tilt-max="4" data-lg2 data-lg2-radius="28" data-lg2-bezel="30" data-lg2-depth="30" data-lg2-blur="2" data-lg2-tint-opacity="0.08" aria-label="Karta profilu" style="position:relative;z-index:10;margin-top:48px;max-width:520px;width:100%">
         <div class="card-sheen" aria-hidden="true"></div>
         <div class="profile-top">
           <span class="avatar-ring">
@@ -722,6 +723,7 @@
         </dl>
         <p class="profile-note mono" id="data-status">Dane: kopia zapasowa</p>
       </aside>
+      <div class="lg2-hero-hint">przewiń ↓ &nbsp;·&nbsp; przytrzymaj, by powiększyć soczewkę</div>
     </section>
 
     <!-- ============ APLIKACJE REJHUBA ============
@@ -1322,6 +1324,169 @@
           <a href="https://github.com/rejson59?tab=repositories">github.com/rejson59</a>.
         </p>
       </noscript>
+    </section>
+
+    <!-- ============ LIQUID GLASS LAB — Compare (Compare.tsx) ============ -->
+    <section aria-label="Blur kontra szkło">
+      <header class="lg2-section-head" id="blur">
+        <div class="lg2-reveal">
+          <div class="lg2-kicker">01 — Różnica</div>
+          <h2 class="lg2-section-title">To nie jest <span style="color:var(--accent)">glassmorphism</span>.</h2>
+          <p class="lg2-section-desc">Po lewej to, co robi większość stron: <code>backdrop-filter: blur()</code> i półprzezroczysta pigułka. Po prawej — szkło, które załamuje tło, rozszczepia kolory i łapie światło na krawędzi. Przesuń kursor nad planszami.</p>
+        </div>
+      </header>
+      <div class="lg2-grid-2">
+        <div class="lg2-reveal">
+          <div style="margin-bottom:12px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--fg)"><span style="border-radius:999px;background:rgba(239,68,68,.8);padding:2px 10px;font-size:12px;color:#fff">✗</span> Zwykły blur</div>
+          <div class="lg2-compare-stage" data-lg2-compare-a><div class="lg2-compare-blur" data-lg2-compare-obj-a>rozmyta pigułka</div></div>
+        </div>
+        <div class="lg2-reveal">
+          <div style="margin-bottom:12px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--fg)"><span style="border-radius:999px;background:rgba(16,185,129,.8);padding:2px 10px;font-size:12px;color:#fff">✓</span> Prawdziwy Liquid Glass</div>
+          <div class="lg2-compare-stage" data-lg2-compare-b><div class="lg2-compare-glass" data-lg2 data-lg2-radius="34" data-lg2-bezel="44" data-lg2-depth="56" data-lg2-blur="0" data-lg2-dispersion="0.6" data-lg2-tint-opacity="0.03" data-lg2-saturation="1.5" data-lg2-specular="1.1" data-lg2-compare-obj-b>refrakcja + dyspersja</div></div>
+        </div>
+      </div>
+      <div class="lg2-grid-4">
+        <div class="lg2-reveal"><div data-lg2 data-lg2-radius="28" data-lg2-bezel="26" data-lg2-depth="26" data-lg2-blur="2" style="height:100%;padding:20px"><div style="font-size:16px;font-weight:700;color:var(--fg)">Załamanie</div><div style="margin-top:6px;font-size:14px;line-height:1.6;color:var(--muted)">Litery i krawędzie tła są fizycznie wyginane na brzegu szkła.</div></div></div>
+        <div class="lg2-reveal"><div data-lg2 data-lg2-radius="28" data-lg2-bezel="26" data-lg2-depth="26" data-lg2-blur="2" style="height:100%;padding:20px"><div style="font-size:16px;font-weight:700;color:var(--fg)">Dyspersja</div><div style="margin-top:6px;font-size:14px;line-height:1.6;color:var(--muted)">Kanały R, G i B przesuwane z różną siłą — tęczowe obwódki.</div></div></div>
+        <div class="lg2-reveal"><div data-lg2 data-lg2-radius="28" data-lg2-bezel="26" data-lg2-depth="26" data-lg2-blur="2" style="height:100%;padding:20px"><div style="font-size:16px;font-weight:700;color:var(--fg)">Odbicie światła</div><div style="margin-top:6px;font-size:14px;line-height:1.6;color:var(--muted)">Spekularna poświata zależy od normalnej powierzchni.</div></div></div>
+        <div class="lg2-reveal"><div data-lg2 data-lg2-radius="28" data-lg2-bezel="26" data-lg2-depth="26" data-lg2-blur="2" style="height:100%;padding:20px"><div style="font-size:16px;font-weight:700;color:var(--fg)">Reakcja</div><div style="margin-top:6px;font-size:14px;line-height:1.6;color:var(--muted)">Obwódka światła obraca się za kursorem w czasie rzeczywistym.</div></div></div>
+      </div>
+    </section>
+
+    <!-- ============ LIQUID GLASS LAB — Lab (Lab.tsx) ============ -->
+    <section aria-label="Laboratorium szkła">
+      <header class="lg2-section-head" id="lab">
+        <div class="lg2-reveal">
+          <div class="lg2-kicker">02 — Laboratorium</div>
+          <h2 class="lg2-section-title">Zaprojektuj własne szkło.</h2>
+          <p class="lg2-section-desc">Ponad 15 parametrów w czasie rzeczywistym: profil krawędzi, grubość fazki, głębia załamania, dyspersja, tint, połysk. Przeciągnij szkło po scenie i zmień tło — a mapy przemieszczeń przeliczą się na żywo.</p>
+        </div>
+      </header>
+      <div class="lg2-lab-grid">
+        <div class="lg2-reveal">
+          <div style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:6px" data-lg2-lab-bgrow></div>
+          <div class="lg2-lab-stage" data-lg2-lab-stage>
+            <div data-lg2 data-lg2-radius="56" data-lg2-profile="convex" data-lg2-bezel="38" data-lg2-depth="54" data-lg2-blur="0.5" data-lg2-dispersion="0.45" data-lg2-tint-opacity="0.04" data-lg2-lab-obj style="position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;cursor:grab;width:320px;height:190px">
+              <div data-lg2-lab-inner style="pointer-events:none;user-select:none;text-align:center"><div style="font-size:24px;font-weight:900;letter-spacing:-0.02em;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.35)">Liquid Glass</div><div data-lg2-lab-label style="font-size:12px;font-weight:600;color:rgba(255,255,255,.8)">convex · 38px</div></div>
+            </div>
+            <div style="pointer-events:none;position:absolute;bottom:12px;left:16px;border-radius:999px;background:rgba(0,0,0,.4);padding:4px 12px;font-size:11px;font-weight:600;color:rgba(255,255,255,.8)">przeciągnij szkło</div>
+          </div>
+          <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:6px" data-lg2-lab-presets></div>
+        </div>
+        <div class="lg2-reveal">
+          <div class="lg2-lab-inspector" data-lg2-lab-inspector>
+            <div style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between">
+              <div style="font-size:14px;font-weight:900;text-transform:uppercase;letter-spacing:.12em">Inspektor</div>
+              <div style="display:flex;gap:6px">
+                <button type="button" data-lg2-lab-random style="display:grid;width:32px;height:32px;place-items:center;border-radius:999px;background:rgba(255,255,255,.1);border:0;color:#fff;cursor:pointer" title="Losuj"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3c5 0 6 10 11 10h4m0 0-3-3m3 3-3 3M3 17h3c1.5 0 2.7-.7 3.6-1.8M21 7h-4c-1.5 0-2.7.7-3.6 1.8M21 7l-3-3m3 3-3 3"/></svg></button>
+                <button type="button" data-lg2-lab-reset style="display:grid;width:32px;height:32px;place-items:center;border-radius:999px;background:rgba(255,255,255,.1);border:0;color:#fff;cursor:pointer" title="Reset"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg></button>
+                <button type="button" data-lg2-lab-copy style="display:flex;height:32px;align-items:center;gap:4px;border-radius:999px;background:rgba(255,255,255,.1);padding:0 12px;font-size:12px;font-weight:700;color:#fff;border:0;cursor:pointer;font-family:inherit">JSON</button>
+              </div>
+            </div>
+            <div style="margin-bottom:4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.4)">Profil krawędzi</div>
+            <div style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:6px" data-lg2-lab-profiles></div>
+            <div style="margin-bottom:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.4)">Kształt</div>
+            <div class="lg2-lab-row" data-lg2-lab-slider="w"><div class="lg2-lab-label"><span>Szerokość</span><span data-lg2-lab-val>320px</span></div></div>
+            <div class="lg2-lab-row" data-lg2-lab-slider="h"><div class="lg2-lab-label"><span>Wysokość</span><span data-lg2-lab-val>190px</span></div></div>
+            <div class="lg2-lab-row" data-lg2-lab-slider="radius"><div class="lg2-lab-label"><span>Zaokrąglenie</span><span data-lg2-lab-val>56px</span></div></div>
+            <div style="margin:16px 0 8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.4)">Refrakcja</div>
+            <div class="lg2-lab-row" data-lg2-lab-slider="bezel"><div class="lg2-lab-label"><span>Szerokość fazki</span><span data-lg2-lab-val>38px</span></div></div>
+            <div class="lg2-lab-row" data-lg2-lab-slider="depth"><div class="lg2-lab-label"><span>Głębia załamania</span><span data-lg2-lab-val>54px</span></div></div>
+            <div class="lg2-lab-row" data-lg2-lab-slider="dispersion"><div class="lg2-lab-label"><span>Dyspersja chromatyczna</span><span data-lg2-lab-val>0.45</span></div></div>
+            <div style="margin:16px 0 8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.4)">Materiał</div>
+            <div class="lg2-lab-row" data-lg2-lab-slider="blur"><div class="lg2-lab-label"><span>Rozmycie</span><span data-lg2-lab-val>0.5px</span></div></div>
+            <div class="lg2-lab-row" data-lg2-lab-slider="saturation"><div class="lg2-lab-label"><span>Nasycenie</span><span data-lg2-lab-val>1.50</span></div></div>
+            <div class="lg2-lab-row" data-lg2-lab-slider="brightness"><div class="lg2-lab-label"><span>Jasność</span><span data-lg2-lab-val>1.06</span></div></div>
+            <div class="lg2-lab-row" data-lg2-lab-slider="tintOpacity"><div class="lg2-lab-label"><span>Krycie tintu</span><span data-lg2-lab-val>0.04</span></div></div>
+            <div class="lg2-lab-row" data-lg2-lab-slider="specular"><div class="lg2-lab-label"><span>Połysk spekularny</span><span data-lg2-lab-val>0.90</span></div></div>
+            <div class="lg2-lab-row" data-lg2-lab-slider="shadow"><div class="lg2-lab-label"><span>Cień</span><span data-lg2-lab-val>0.30</span></div></div>
+            <div class="lg2-lab-row" data-lg2-lab-slider="rim"><div class="lg2-lab-label"><span>Obwódka światła</span><span data-lg2-lab-val>1.00</span></div></div>
+            <div style="margin:16px 0 8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.4)">Tint</div>
+            <div style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:6px" data-lg2-lab-tints></div>
+            <div style="margin:16px 0 8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.4)">Mapy</div>
+            <div data-lg2-lab-thumbs style="display:flex;gap:8px;margin-bottom:16px"><div class="lg2-anatomy-map"><img alt="Mapa przemieszczeń"></div><div class="lg2-anatomy-map"><img alt="Mapa odbić"></div></div>
+            <div style="display:flex;gap:6px;margin-bottom:12px">
+              <button type="button" data-lg2-lab-auto class="lg2-chip-btn is-active">Auto-ruch</button>
+              <button type="button" data-lg2-lab-content class="lg2-chip-btn is-active">Treść</button>
+            </div>
+            <pre data-lg2-lab-json style="max-height:220px;overflow:auto;border-radius:16px;background:rgba(0,0,0,.4);padding:12px;font-size:11px;line-height:1.5;color:rgba(255,255,255,.85)"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LIQUID GLASS LAB — Themes (Themes.tsx) ============ -->
+    <section aria-label="Motywy strony">
+      <header class="lg2-section-head" id="motywy">
+        <div class="lg2-reveal">
+          <div class="lg2-kicker">03 — Motywy</div>
+          <h2 class="lg2-section-title">Dziesięć światów, jedno szkło.</h2>
+          <p class="lg2-section-desc">Każdy motyw zmienia scenę <em>oraz</em> fizykę szkła: tint, dyspersję, głębię załamania i połysk. Kliknij kartę — cała strona przełączy się falą rozchodzącą się od miejsca kliknięcia.</p>
+        </div>
+      </header>
+      <div style="margin:0 auto;display:grid;max-width:72rem;gap:20px;padding:0 20px" data-lg2-themes-grid></div>
+    </section>
+
+    <!-- ============ LIQUID GLASS LAB — Anatomy (Anatomy.tsx) ============ -->
+    <section aria-label="Anatomia szkła">
+      <header class="lg2-section-head" id="anatomia">
+        <div class="lg2-reveal">
+          <div class="lg2-kicker">04 — Anatomia</div>
+          <h2 class="lg2-section-title">Jak naprawdę działa szkło.</h2>
+          <p class="lg2-section-desc">Poniżej sześć profili krawędzi. Wykres pokazuje siłę załamania od krawędzi do środka fazki, a miniatury w rogu to rzeczywiste mapy przemieszczeń i odbić, wygenerowane przez silnik.</p>
+        </div>
+      </header>
+      <div style="margin:0 auto 48px;display:grid;max-width:72rem;gap:16px;padding:0 20px" class="lg2-grid-4" >
+        <div class="lg2-reveal"><div data-lg2 data-lg2-radius="28" data-lg2-bezel="28" data-lg2-depth="30" data-lg2-blur="2" data-lg2-tint-opacity="0.08" style="height:100%;padding:24px"><div style="margin-bottom:12px;font-size:36px;font-weight:900;color:var(--accent)">01</div><div style="margin-bottom:6px;font-size:16px;font-weight:700;color:var(--fg)">Mapa przemieszczeń</div><div style="font-size:14px;line-height:1.6;color:var(--muted)">Dla każdego piksela liczymy odległość od krawędzi zaokrąglonego prostokąta i jego normalną. Wektor zapisujemy w kanałach R i G obrazu.</div></div></div>
+        <div class="lg2-reveal"><div data-lg2 data-lg2-radius="28" data-lg2-bezel="28" data-lg2-depth="30" data-lg2-blur="2" data-lg2-tint-opacity="0.08" style="height:100%;padding:24px"><div style="margin-bottom:12px;font-size:36px;font-weight:900;color:var(--accent)">02</div><div style="margin-bottom:6px;font-size:16px;font-weight:700;color:var(--fg)">Prawo Snella</div><div style="font-size:14px;line-height:1.6;color:var(--muted)">Wysokość wypukłej fazki (squircle) daje kąt padania. Współczynnik załamania n = 1,5 zamienia go na przesunięcie — najmocniejsze tuż przy brzegu.</div></div></div>
+        <div class="lg2-reveal"><div data-lg2 data-lg2-radius="28" data-lg2-bezel="28" data-lg2-depth="30" data-lg2-blur="2" data-lg2-tint-opacity="0.08" style="height:100%;padding:24px"><div style="margin-bottom:12px;font-size:36px;font-weight:900;color:var(--accent)">03</div><div style="margin-bottom:6px;font-size:16px;font-weight:700;color:var(--fg)">Dyspersja</div><div style="font-size:14px;line-height:1.6;color:var(--muted)">Trzy przebiegi feDisplacementMap z nieco inną skalą dla R, G i B, połączone trybem screen, rozszczepiają kolory jak pryzmat.</div></div></div>
+        <div class="lg2-reveal"><div data-lg2 data-lg2-radius="28" data-lg2-bezel="28" data-lg2-depth="30" data-lg2-blur="2" data-lg2-tint-opacity="0.08" style="height:100%;padding:24px"><div style="margin-bottom:12px;font-size:36px;font-weight:900;color:var(--accent)">04</div><div style="margin-bottom:6px;font-size:16px;font-weight:700;color:var(--fg)">Światło spekularne</div><div style="font-size:14px;line-height:1.6;color:var(--muted)">Druga mapa przechowuje poświatę zależną od normalnej i kierunku światła. Do tego conic-gradient obracany za kursorem.</div></div></div>
+      </div>
+      <div style="margin:0 auto;display:grid;max-width:72rem;gap:24px;padding:0 20px" data-lg2-anatomy-grid></div>
+    </section>
+
+    <!-- ============ LIQUID GLASS LAB — Components (Components.tsx) ============ -->
+    <section aria-label="Komponenty szkła">
+      <header class="lg2-section-head" id="komponenty">
+        <div class="lg2-reveal">
+          <div class="lg2-kicker">05 — Komponenty</div>
+          <h2 class="lg2-section-title">Szesnaście gotowych interfejsów.</h2>
+          <p class="lg2-section-desc">Interaktywne przykłady na różnych tłach — gradienty, zdjęcia, paski, siatki. Zwróć uwagę, że na każdym z nich szkło wygląda inaczej, bo naprawdę pokazuje to, co jest pod spodem.</p>
+        </div>
+      </header>
+      <div style="margin:0 auto;display:grid;max-width:72rem;gap:40px 24px;padding:0 20px" data-lg2-components-grid></div>
+    </section>
+
+    <!-- ============ LIQUID GLASS LAB — Motion (Motion.tsx) ============ -->
+    <section aria-label="Ruch szkła">
+      <header class="lg2-section-head" id="ruch">
+        <div class="lg2-reveal">
+          <div class="lg2-kicker">06 — Ruch</div>
+          <h2 class="lg2-section-title">Szkło, które żyje.</h2>
+          <p class="lg2-section-desc">Soczewki krążące po orbitach, pigułka morfująca w kartę i krople z fizyką — wszystko to ruchome, więc refrakcja nieustannie zmienia obraz.</p>
+        </div>
+      </header>
+      <div class="lg2-grid-2">
+        <div class="lg2-reveal">
+          <div class="lg2-motion-stage" data-lg2-orbit></div>
+          <div style="margin-top:12px;padding:0 8px;font-size:14px;font-weight:700;color:var(--fg)">Orbity</div>
+          <div style="padding:0 8px;font-size:14px;color:var(--muted)">Cztery soczewki o różnych profilach krążą nad napisami.</div>
+        </div>
+        <div class="lg2-reveal">
+          <div class="lg2-motion-stage" data-lg2-morph style="display:flex;align-items:center;justify-content:center"></div>
+          <div style="margin-top:12px;padding:0 8px;font-size:14px;font-weight:700;color:var(--fg)">Morfing</div>
+          <div style="padding:0 8px;font-size:14px;color:var(--muted)">Zmiana rozmiaru przelicza mapę przemieszczeń w każdej klatce.</div>
+        </div>
+        <div class="lg2-reveal" style="grid-column:1/-1">
+          <div class="lg2-motion-stage" data-lg2-drops></div>
+          <div style="margin-top:12px;padding:0 8px;font-size:14px;font-weight:700;color:var(--fg)">Krople</div>
+          <div style="padding:0 8px;font-size:14px;color:var(--muted)">Kliknij — dodaj kroplę · złap i rzuć. Fizyka, kolizje i rzut.</div>
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button type="button" data-lg2-drops-add class="lg2-chip-btn">+ Dodaj kroplę</button>
+            <button type="button" data-lg2-drops-clear class="lg2-chip-btn">Wyczyść</button>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
