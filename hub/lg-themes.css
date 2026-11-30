@@ -753,11 +753,15 @@ body .site-footer {
 }
 body .site-footer a { color: var(--fg); }
 
-/* Tryb ziemniaka i ograniczona przezroczystość: bez refrakcji, czysty blur */
-@media (prefers-reduced-transparency: reduce) {
-  .lg2-scene-backdrop { display: none; }
-}
-html.rj-potato .lg2-scene-backdrop { display: none; }
+/* Tryb ziemniaka i ograniczona przezroczystość: bez refrakcji, czysty blur.
+   UWAGA: scena motywów ZOSTAJE widoczna także w trybie ziemniaka — to ona
+   jest tłem strony i bez niej przełączanie motywów wygląda jak popsute.
+   Zdejmujemy tylko najdroższe warstwy sceny (marquee, bloby, kenburns). */
+html.rj-potato .lg2-marquee,
+html.rj-potato .lg2-blob { display: none !important; }
+html.rj-potato .lg2-photo,
+html.rj-potato .lg2-scene-layer,
+html.rj-potato .lg2-scene-layer * { animation: none !important; }
 html.rj-potato .lg2-lens, html.rj-potato .lg2-orb { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .lg2-marquee-row, .lg2-blob, .lg2-photo, .lg2-orb, .lg2-lens { animation: none !important; }
