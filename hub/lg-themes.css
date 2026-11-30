@@ -66,6 +66,7 @@ html[data-lg-theme="porcelain"] .site-header, html[data-lg-theme="candy"] .site-
    Liquid Glass scenę daje silnik, nie arkusz. */
 html[data-lg-theme] { --lg-v2-sheen: none; }
 .lg2-lens { overflow: hidden; z-index: -2; }
+html.lg2-scrolling .lg2-lens { visibility: hidden; }
 .lg2-lens, .lg2-lens * { pointer-events: none !important; }
 .lg2-lens-src {
   position: absolute !important;

@@ -48,7 +48,7 @@ for (const page of pages) {
      i edge Vercela serwują stare pliki i „nic się nie zmieniło”. */
   for (const [nazwa, at] of [['lg-themes.css', themes], ['lg-engine.js', engine], ['lg-themes.js', scenes]]) {
     const ver = parseInt(html.slice(at).match(/\?v=(\d+)/)[1], 10);
-    assert.ok(ver >= 7, `${page}: ${nazwa} ma v=${ver} — za mało po zmianie treści`);
+    assert.ok(ver >= 8, `${page}: ${nazwa} ma v=${ver} — za mało po zmianie treści`);
   }
 }
 assert.ok(pages.length >= 25, 'liczba stron RejHuba się zmniejszyła');
@@ -78,15 +78,20 @@ assert.match(themesCss, /html\.lg2-scene-on body::before/, 'lg-themes.css: tapet
 const themesJs = read('hub/lg-themes.js');
 assert.match(themesJs, /healEngine/, 'lg-themes.js: brak samonaprawy silnika');
 assert.match(themesJs, /lg2-scene-on/, 'lg-themes.js: scena nie oznacza <html> klasą');
-assert.match(themesJs, /MAX_AUTO_SURFACES = 12/, 'lg-themes.js: limit tafli poza przedziałem wydajności (12)');
+
 /* Silnik musi wygrywać ze starymi arkuszami (!important) inline’em !important,
    ale oddawać pole trybowi ziemniaka. */
 const engineJs = read('hub/lg-engine.js');
 assert.match(engineJs, /setProperty\(prop, val, imp\)/, 'lg-engine.js: style bez wagi !important');
 assert.match(engineJs, /put\("backdrop-filter"/, 'lg-engine.js: backdrop-filter nie idzie przez put()');
-/* Szkło ma czytelny frost i krawędź: mocniejszy saturate/brightness + pierścień. */
-assert.match(engineJs, /saturation: 1\.8, brightness: 1\.14/, 'lg-engine.js: frost wrócił do słabych parametrów');
-assert.match(engineJs, /0 0 0 1px /, 'lg-engine.js: brak pierścienia krawędzi tafli');
+/* Szkło ma być CZYSTE jak w przykładzie: parametry 1:1 z zipa, bez welonów. */
+assert.match(engineJs, /saturation: 1\.5, brightness: 1\.06/, 'lg-engine.js: parametry odbiegają od przykładu (zip)');
+assert.equal(/0 0 0 1px /.test(engineJs), false, 'lg-engine.js: wrócił bielący pierścień');
+/* Płynność: pełna refrakcja tylko w spoczynku, tani filtr w scrollu. */
+assert.match(engineJs, /lg2-scrolling/, 'lg-engine.js: brak downgrade’u refrakcji podczas scrolla');
+assert.match(themesCss, /html\.lg2-scrolling \.lg2-lens/, 'lg-themes.css: soczewka nie znika podczas scrolla');
+assert.match(themesJs, /MAX_AUTO_SURFACES = 8/, 'lg-themes.js: limit tafli poza przedziałem wydajności (8)');
+assert.match(themesJs, /webkitTextStroke = "3px/, 'lg-themes.js: marquee bez mocniejszej krawędzi do załamania');
 assert.match(themesJs, /1\.6px, transparent 2\.2px/, 'lg-themes.js: kropki sceny bez wzmocnienia');
 const themesCss2 = read('hub/lg-themes.css');
 assert.match(themesCss2, /lg2-scene-backdrop::before/, 'lg-themes.css: brak pierścieni sceny');
@@ -97,7 +102,6 @@ assert.match(engineJs, /put\("backdrop-filter", "backdropFilter", "none"\)/, 'lg
 assert.match(engineJs, /Math\.min\(7, p\.blur \+ 6\)/, 'lg-engine.js: fallback nadal mleczny (blur 11+)');
 assert.match(engineJs, /rgba\(34,211,238,\.30\)/, 'lg-engine.js: brak chromatycznej krawędzi fallbacku');
 assert.match(engineJs, /90000/, 'lg-engine.js: mapy dyspersji nie zmalały');
-assert.match(themesJs, /MAX_AUTO_SURFACES = 12/, 'lg-themes.js: limit tafli nie zmalał do 12');
 assert.match(themesJs, /lg2-theme-motion/, 'lg-themes.js: brak przełącznika ruchu tła');
 assert.match(themesCss2, /html:not\(\.lg2-motion\) \.lg2-marquee-row/, 'lg-themes.css: ruch tła nie jest domyślnie zatrzymany');
 const potatoJs = read('js/potato.js');
