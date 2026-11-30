@@ -456,7 +456,7 @@
   function healEngine(done) {
     if (window.RJLiquidGlass2) { done(); return; }
     var s = document.createElement("script");
-    s.src = "/hub/lg-engine.js?v=6";
+    s.src = "/hub/lg-engine.js?v=7";
     s.onload = function () { done(); };
     s.onerror = function () { done(); };
     document.head.appendChild(s);

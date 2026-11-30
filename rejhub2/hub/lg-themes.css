@@ -62,6 +62,21 @@ html[data-lg-theme="porcelain"] .site-header, html[data-lg-theme="candy"] .site-
   position: relative;
   isolation: isolate;
 }
+/* Welon lg-v2 (biała poświata 26%) przykrywał szkło mlekiem — pod motywem
+   Liquid Glass scenę daje silnik, nie arkusz. */
+html[data-lg-theme] { --lg-v2-sheen: none; }
+.lg2-lens { overflow: hidden; z-index: -2; }
+.lg2-lens, .lg2-lens * { pointer-events: none !important; }
+.lg2-lens-src {
+  position: absolute !important;
+  inset: auto !important;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  will-change: transform;
+}
 .lg2-glass-layer, .glass-layer {
   position: absolute;
   inset: 0;
@@ -799,6 +814,7 @@ body .site-footer a { color: var(--fg); }
    UWAGA: scena motywów ZOSTAJE widoczna także w trybie ziemniaka — to ona
    jest tłem strony i bez niej przełączanie motywów wygląda jak popsute.
    Zdejmujemy tylko najdroższe warstwy sceny (marquee, bloby, kenburns). */
+html.rj-potato .lg2-lens,
 html.rj-potato .lg2-marquee,
 html.rj-potato .lg2-blob { display: none !important; }
 html.rj-potato .lg2-photo,
