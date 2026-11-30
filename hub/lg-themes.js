@@ -184,9 +184,9 @@
       var row = el("div", "lg2-marquee-row", WORDS.repeat(6));
       row.style.top = d.top;
       row.style.fontSize = "17vh";
-      row.style.webkitTextStroke = "2px var(--ink)";
+      row.style.webkitTextStroke = "3px var(--ink)";
       row.style.color = d.fill ? "var(--ink)" : "transparent";
-      row.style.opacity = d.fill ? "0.35" : "1";
+      row.style.opacity = d.fill ? "0.5" : "1";
       row.style.animation = "lg2-marquee-" + d.dir + " " + d.dur + "s linear infinite";
       m.appendChild(row);
     });
@@ -276,7 +276,7 @@
       panel.setAttribute("data-lg2-bezel", "26");
       panel.setAttribute("data-lg2-depth", "28");
       panel.setAttribute("data-lg2-blur", "3");
-      panel.setAttribute("data-lg2-tint-opacity", "0.13");
+      panel.setAttribute("data-lg2-tint-opacity", "0.07");
       panel.appendChild(el("div", "lg2-theme-panel-title", "Motyw strony"));
       var grid = el("div", "lg2-theme-grid");
       var themes = window.RJLiquidGlass2 ? window.RJLiquidGlass2.THEMES : [];
@@ -399,7 +399,7 @@
   /* Refrakcja kosztuje klatki: im więcej tafli z filtrem SVG, tym łatwiej
      strona gubi fps i własny guard (tryb ziemniaka) wyłączy szkło.
      Dlatego szklimy tylko najważniejsze powierzchnie nad foldem. */
-  var MAX_AUTO_SURFACES = 12;
+  var MAX_AUTO_SURFACES = 8;
 
   function autoGlass() {
     if (!window.RJLiquidGlass2) return;
@@ -427,7 +427,7 @@
       elx.setAttribute("data-lg2-bezel", isHeader ? "22" : "28");
       elx.setAttribute("data-lg2-depth", isHeader ? "22" : "30");
       elx.setAttribute("data-lg2-blur", isHeader ? "2" : (isHero ? "2.5" : "1.5"));
-      elx.setAttribute("data-lg2-tint-opacity", isHero ? "0.09" : "0.11");
+      elx.setAttribute("data-lg2-tint-opacity", isHero ? "0.06" : "0.07");
       elx.setAttribute("data-lg2-dispersion", "0.25");
       added++;
     }
@@ -456,7 +456,7 @@
   function healEngine(done) {
     if (window.RJLiquidGlass2) { done(); return; }
     var s = document.createElement("script");
-    s.src = "/hub/lg-engine.js?v=7";
+    s.src = "/hub/lg-engine.js?v=8";
     s.onload = function () { done(); };
     s.onerror = function () { done(); };
     document.head.appendChild(s);
