@@ -156,7 +156,9 @@ html[data-lg-theme="porcelain"] .glass-rim, html[data-lg-theme="candy"] .glass-r
 /* Gdy motyw jest aktywny, SCENA jest tłem strony — stara tapeta i zasłona
    z glass2/lg-v2 muszą zejść, inaczej przykrywają sceny przykładu. */
 html[data-lg-theme] body::before,
-html[data-lg-theme] body::after { display: none !important; }
+html[data-lg-theme] body::after,
+html.lg2-scene-on body::before,
+html.lg2-scene-on body::after { display: none !important; }
 .lg2-scene-layer { position: absolute; inset: 0; }
 .lg2-scene-layer.is-revealing { animation: lg2-sceneReveal 1.2s cubic-bezier(.6,.05,.2,1) both; }
 .lg2-scene-scrim { position: absolute; inset: 0; }
