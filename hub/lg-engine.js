@@ -255,6 +255,20 @@
   /* ---------- Glass ---------- */
   var fidSeq = 0;
   var glassRegistry = [];
+  var lensRegistry = [];
+  var lensTick = false;
+  function updateLenses() {
+    for (var i = lensRegistry.length - 1; i >= 0; i--) {
+      var e = lensRegistry[i];
+      if (!e.el.isConnected) { lensRegistry.splice(i, 1); continue; }
+      if (e.pos) e.pos();
+    }
+  }
+  window.addEventListener("scroll", function () {
+    if (lensTick) return;
+    lensTick = true;
+    window.requestAnimationFrame(function () { lensTick = false; updateLenses(); });
+  }, { passive: true });
   function rerenderAll() {
     for (var i = glassRegistry.length - 1; i >= 0; i--) {
       var elx = glassRegistry[i];
@@ -307,7 +321,23 @@
     var w = 0, h = 0;
     var unregister = null;
 
+    var lens = null, lensSrc = null;
+    function positionLens() {
+      if (!lensSrc) return;
+      var rc = el.getBoundingClientRect();
+      lensSrc.style.transform = "translate(" + (-rc.left) + "px," + (-rc.top) + "px)";
+    }
     function ensureLayers() {
+      if (!supportsRefraction && !lens) {
+        /* Poza Chromium backdrop-filter nie umie url() — budujemy PRAWDZIWĄ
+           soczewkę: klon sceny w środku tafli z dyspersją przez zwykły
+           filter: url(#…), który Firefox/Safari wspierają od lat. */
+        lens = document.createElement("span");
+        lens.className = "lg2-glass-layer lg2-lens";
+        lens.setAttribute("aria-hidden", "true");
+        el.insertBefore(lens, el.firstChild);
+        lensRegistry.push({ el: el, pos: positionLens });
+      }
       if (!tintLayer) {
         tintLayer = document.createElement("span");
         tintLayer.className = "lg2-glass-layer";
@@ -333,11 +363,14 @@
       }
       var r = Math.min(radiusWanted, w / 2, h / 2);
       var bezel = Math.max(1, Math.min(p.bezel, Math.min(w, h) / 2 || p.bezel));
-      var active = supportsRefraction && visible && w > 1 && h > 1;
+      var potato = document.documentElement.classList.contains("rj-potato");
+      var active = visible && w > 1 && h > 1 && !potato;
       var res = Math.min(1, Math.sqrt(90000 / Math.max(1, w * h)));
       var maps = active ? buildMaps(w, h, r, bezel, p.profile, res) : null;
       var bf = maps
-        ? "blur(" + p.blur + "px) url(#" + fid + ") saturate(" + p.saturation + ") brightness(" + p.brightness + ")"
+        ? (supportsRefraction
+            ? "blur(" + p.blur + "px) url(#" + fid + ") saturate(" + p.saturation + ") brightness(" + p.brightness + ")"
+            : "none")
         : "blur(" + Math.min(7, p.blur + 6) + "px) saturate(" + p.saturation + ") brightness(" + p.brightness + ")";
       /* Stare arkusze (lg-panels, lg-v2) stawiają background/backdrop-filter/
          box-shadow z !important — inline BEZ wagi przegrywał i karty zostały
@@ -353,6 +386,8 @@
       put("backdrop-filter", "backdropFilter", bf);
       put("-webkit-backdrop-filter", "webkitBackdropFilter", bf);
       put("background-color", "backgroundColor", "transparent");
+      var bi = window.getComputedStyle(el).backgroundImage || "";
+      if (bi && bi !== "none" && /gradient/.test(bi)) put("background-image", "backgroundImage", "none");
       var sh = p.shadow, rm = p.rim;
       /* Włoskowaty pierścień krawędzi zależny od jasności motywu — szkło ma
        CZYTELNĄ krawędź także na gładkim tle, nie tylko pod kursorem. */
@@ -372,8 +407,24 @@
         "inset 0 3px 10px -4px rgba(255,255,255,.35)"
       ]).join(","));
       ensureLayers();
+      if (lens) {
+        if (!lensSrc && maps) {
+          var bd = document.querySelector(".lg2-scene-backdrop");
+          if (bd) {
+            lensSrc = bd.cloneNode(true);
+            lensSrc.classList.add("lg2-lens-src");
+            lens.appendChild(lensSrc);
+          }
+        }
+        if (lensSrc) {
+          lensSrc.style.filter = maps
+            ? "url(#" + fid + ") blur(" + p.blur + "px) saturate(" + p.saturation + ") brightness(" + p.brightness + ")"
+            : "blur(" + Math.min(7, p.blur + 6) + "px)";
+          positionLens();
+        }
+      }
       var rgb = hexToRgb(p.tint);
-      tintLayer.style.background = "linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0) 42%, rgba(255,255,255,0.05)), rgba(" + rgb + "," + p.tintOpacity + ")";
+      tintLayer.style.background = "linear-gradient(135deg, rgba(255,255,255,0.10), rgba(255,255,255,0) 42%, rgba(255,255,255,0.03)), rgba(" + rgb + "," + p.tintOpacity + ")";
       if (rimLayer) rimLayer.style.opacity = String(p.rim);
       if (maps) {
         if (!svg) {

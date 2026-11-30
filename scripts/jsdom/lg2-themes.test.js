@@ -48,7 +48,7 @@ for (const page of pages) {
      i edge Vercela serwują stare pliki i „nic się nie zmieniło”. */
   for (const [nazwa, at] of [['lg-themes.css', themes], ['lg-engine.js', engine], ['lg-themes.js', scenes]]) {
     const ver = parseInt(html.slice(at).match(/\?v=(\d+)/)[1], 10);
-    assert.ok(ver >= 6, `${page}: ${nazwa} ma v=${ver} — za mało po zmianie treści`);
+    assert.ok(ver >= 7, `${page}: ${nazwa} ma v=${ver} — za mało po zmianie treści`);
   }
 }
 assert.ok(pages.length >= 25, 'liczba stron RejHuba się zmniejszyła');
@@ -103,6 +103,13 @@ assert.match(themesCss2, /html:not\(\.lg2-motion\) \.lg2-marquee-row/, 'lg-theme
 const potatoJs = read('js/potato.js');
 assert.match(potatoJs, /SLOW_FPS = 42/, 'potato.js: próg nadal 30 fps');
 assert.match(potatoJs, /WARMUP_MS = 4000/, 'potato.js: warmup nadal 8 s');
+/* Soczewka dla non-Chromium: klon sceny z dyspersją przez filter: url(). */
+assert.match(engineJs, /lg2-lens-src/, 'lg-engine.js: brak soczewki dla non-Chromium');
+assert.match(engineJs, /lensRegistry/, 'lg-engine.js: soczewki nie śledzą scrolla');
+assert.match(engineJs, /backgroundImage", "none"/, 'lg-engine.js: gradientowe welony nie są ściągane z tafli');
+assert.match(themesCss2, /--lg-v2-sheen: none/, 'lg-themes.css: welon lg-v2 nadal mleczny pod motywem');
+assert.match(themesCss2, /\.lg2-lens \{ overflow: hidden; z-index: -2; \}/, 'lg-themes.css: soczewka nie leży pod tintem');
+assert.match(themesCss2, /html\.rj-potato \.lg2-lens/, 'lg-themes.css: potato nie chowa soczewki');
 assert.match(engineJs, /rj-potato/, 'lg-engine.js: brak poszanowania trybu ziemniaka');
 assert.match(engineJs, /glassRegistry/, 'lg-themes.js: brak przeliczania tafli po zmianie klasy <html>');
 
