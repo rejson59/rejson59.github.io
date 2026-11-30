@@ -11,7 +11,7 @@
  * scripts/update-project-updates.py). Ręcznie edytuj TYLKO dopiski note.
  */
 window.PROJECT_UPDATES = {
-  "rejson59.github.io": { version: "v2026.11.28", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
+  "rejson59.github.io": { version: "v2026.11.29", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
   "Zayra-ai-asistant": { version: "v2026.11.28" },
   "mini-gry": { version: "v2026.11.27" },
   "FreshBlox": { version: "v2026.11.26" },
