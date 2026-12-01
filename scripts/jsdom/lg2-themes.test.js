@@ -48,7 +48,7 @@ for (const page of pages) {
      i edge Vercela serwują stare pliki i „nic się nie zmieniło”. */
   for (const [nazwa, at] of [['lg-themes.css', themes], ['lg-engine.js', engine], ['lg-themes.js', scenes]]) {
     const ver = parseInt(html.slice(at).match(/\?v=(\d+)/)[1], 10);
-    assert.ok(ver >= 9, `${page}: ${nazwa} ma v=${ver} — za mało po zmianie treści`);
+    assert.ok(ver >= 10, `${page}: ${nazwa} ma v=${ver} — za mało po zmianie treści`);
   }
 }
 assert.ok(pages.length >= 25, 'liczba stron RejHuba się zmniejszyła');
@@ -119,6 +119,11 @@ assert.match(engineJs, /backgroundImage", "none"/, 'lg-engine.js: gradientowe we
 assert.match(themesCss2, /--lg-v2-sheen: none/, 'lg-themes.css: welon lg-v2 nadal mleczny pod motywem');
 assert.match(themesCss2, /\.lg2-lens \{ overflow: hidden; z-index: -2; \}/, 'lg-themes.css: soczewka nie leży pod tintem');
 assert.match(themesCss2, /html\.rj-potato \.lg2-lens/, 'lg-themes.css: potato nie chowa soczewki');
+/* Runda dopieszczenia: piguła topbaru, rytm nav, boczne kolumny od 1400 px. */
+assert.match(themesCss2, /DOPIESZCZENIE UKŁADU/, 'lg-themes.css: brak sekcji dopieszczenia układu');
+assert.match(themesCss2, /\.rj-shared-inner \{/, 'lg-themes.css: brak piguły topbaru');
+assert.match(themesCss2, /@media \(max-width: 1399px\)/, 'lg-themes.css: boczne kolumny nachodzą na treść poniżej 1400 px');
+assert.match(themesCss2, /scroll-padding-top: 96px/, 'lg-themes.css: kotwice chowają się pod pływającym topbarem');
 assert.match(engineJs, /rj-potato/, 'lg-engine.js: brak poszanowania trybu ziemniaka');
 assert.match(engineJs, /glassRegistry/, 'lg-themes.js: brak przeliczania tafli po zmianie klasy <html>');
 

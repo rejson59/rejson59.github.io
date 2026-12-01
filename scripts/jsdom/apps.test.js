@@ -142,15 +142,19 @@ await check('kalendarz pokazuje cały miesiąc, a dodane zadanie zostaje w plani
 
   d.getElementById('plan-title').value = 'Kupić kawę';
   d.getElementById('plan-kind').value = 'task';
-  d.getElementById('plan-date').value = '2026-11-20';
+  const dzis = new Date();
+  const iso = dzis.toISOString().slice(0, 10);
+  const jutro = new Date(dzis.getTime() + 86400000).toISOString().slice(0, 10);
+  const nazwaDnia = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long' }).format(dzis);
+  d.getElementById('plan-date').value = iso;
   d.getElementById('plan-form').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
 
   const saved = JSON.parse(w.localStorage.getItem('rj_planner_v1'));
   assert.equal(saved.length, 1, 'zadanie nie trafiło do pamięci');
   assert.equal(saved[0].title, 'Kupić kawę');
   assert.equal(saved[0].kind, 'task');
-  assert.equal(saved[0].date, '2026-11-20');
-  assert.ok(d.querySelector('#plan-daytitle').textContent.includes('20 listopada'), 'nagłówek nie pokazuje wybranego dnia');
+  assert.equal(saved[0].date, iso);
+  assert.ok(d.querySelector('#plan-daytitle').textContent.includes(nazwaDnia), 'nagłówek nie pokazuje wybranego dnia');
   assert.ok(d.querySelectorAll('#plan-list .plan-item').length === 1, 'lista dnia nie pokazuje zadania');
 
   d.querySelector('#plan-list [data-toggle]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
@@ -162,9 +166,13 @@ await check('wyszukiwanie i usuwanie pozycji działają', async () => {
   const page = await boot('rejplanner.html');
   const w = page.window;
   const d = w.document;
+  const dzis = new Date();
+  const iso = dzis.toISOString().slice(0, 10);
+  const jutro = new Date(dzis.getTime() + 86400000).toISOString().slice(0, 10);
+  const nazwaDnia = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long' }).format(dzis);
   w.localStorage.setItem('rj_planner_v1', JSON.stringify([
-    { id: 'a', title: 'Dentysta', date: '2026-11-20', time: '12:30', kind: 'event', note: '' },
-    { id: 'b', title: 'Projekt', date: '2026-11-21', time: '', kind: 'task', note: '' }
+    { id: 'a', title: 'Dentysta', date: iso, time: '12:30', kind: 'event', note: '' },
+    { id: 'b', title: 'Projekt', date: jutro, time: '', kind: 'task', note: '' }
   ]));
   /* Ponowne uruchomienie skryptu wczytuje zapisany plan. */
   w.eval(read('js/rejplanner.js'));
@@ -176,7 +184,7 @@ await check('wyszukiwanie i usuwanie pozycji działają', async () => {
 
   search.value = '';
   search.dispatchEvent(new w.Event('input', { bubbles: true }));
-  d.querySelector('#plan-days [data-day="2026-11-20"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  d.querySelector('#plan-days [data-day="' + iso + '"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   d.querySelector('#plan-list [data-remove]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   assert.equal(JSON.parse(w.localStorage.getItem('rj_planner_v1')).length, 1, 'usuwanie nie działa');
   page.window.close();
