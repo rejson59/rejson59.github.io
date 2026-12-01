@@ -474,6 +474,32 @@ async function checkBehaviour() {
   assert.ok(zapamietane && Number.isFinite(zapamietane.x) && Number.isFinite(zapamietane.y), 'miejsce pigułki jest zapamiętane');
   assert.ok(zapamietane.y >= 8, 'pigułka nie wyjeżdża za górną krawędź ekranu');
 
+  /* Panel i dock muszą stanąć TAM, gdzie leży pigułka. Wcześniej swobodne
+     miejsce obowiązywało tylko dla stanu `idle`, więc po kliknięciu wyspa
+     wracała na środek (albo do wybranej krawędzi), a po zamknięciu panelu
+     wskakiwała z powrotem pod palec — czyli „otwiera się tu, zamyka tam”. */
+  const posX = island.style.getPropertyValue('--rj-x');
+  const posY = island.style.getPropertyValue('--rj-y');
+  /* Po odłożeniu pigułki przez 400 ms zjadamy pierwszy klik — czekamy,
+     żeby sprawdzić celowo późniejsze kliknięcie, nie ten wyjątek. */
+  await wait(450);
+  island.click();
+  await wait(20);
+  assert.equal(island.dataset.state, 'dock', 'klik rozwija dock');
+  assert.ok(island.classList.contains('is-free'), 'swobodne miejsce działa też w docku');
+  assert.equal(island.style.getPropertyValue('--rj-x'), posX, 'dock staje w miejscu pigułki (poziomo)');
+  assert.equal(island.style.getPropertyValue('--rj-y'), posY, 'dock staje w miejscu pigułki (pionowo)');
+
+  ui('.rj-dock-btn[data-open="theme"]').click();
+  await wait(20);
+  assert.equal(island.dataset.state, 'theme');
+  assert.ok(island.classList.contains('is-free'), 'panel ustawień też trzyma miejsce');
+  assert.equal(island.style.getPropertyValue('--rj-x'), posX, 'panel nie ucieka w bok');
+  ui('[data-close]').click();
+  await wait(20);
+  assert.equal(island.dataset.state, 'idle');
+  assert.equal(island.style.getPropertyValue('--rj-x'), posX, 'po zamknięciu wraca w to samo miejsce');
+
   /* Wybór z listy (lewo/środek/prawo) unieważnia przeciągnięcie. */
   await wait(450);
   island.click();

@@ -584,7 +584,7 @@
 }
 
 /* Przyklejenie do dołu: bez marginesu, dolne rogi proste, lżejszy cień. */
-#rj-island-root .rj-island.is-min {
+#rj-island-root .rj-island.is-min:not(.is-free) {
   bottom: env(safe-area-inset-bottom, 0px);
   border-bottom-left-radius: 0 !important;
   border-bottom-right-radius: 0 !important;
@@ -598,29 +598,23 @@
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 60%);
 }
 
-/* ---------- swobodne miejsce pigułki (po przeciągnięciu) ----------
+/* ---------- swobodne miejsce wyspy (po przeciągnięciu) ----------
 
-   Pigułka ląduje tam, gdzie ją upuszczono (`--rj-x` / `--rj-y` ustawia JS).
+   Wyspa ląduje tam, gdzie ją upuszczono (`--rj-x` / `--rj-y` ustawia JS)
+   i zostaje tam w KAŻDYM stanie: pigułka, schowany uchwyt, dock i panele.
+   Ustawienie obowiązywało wcześniej tylko dla pigułki, więc po kliknięciu
+   panel otwierał się w starym miejscu, a zamykał w nowym.
+
    `margin-left` musi być zerowany z `!important`, bo tak samo robią reguły
-   `.is-left` / `.is-right`. Panele (raport, czat, dock…) zostają na środku —
-   klasa `is-free` obowiązuje tylko dla pigułki i schowanego uchwytu. */
+   `.is-left` / `.is-right`. JS dosuwa pozycję do ekranu po każdej zmianie
+   rozmiaru (panel jest większy od pigułki). */
 
 #rj-island-root .rj-island.is-free {
-  margin-left: 0 !important;
-}
-
-#rj-island-root .rj-island.is-free[data-state="idle"] {
   left: var(--rj-x, 8px);
   top: var(--rj-y, 8px);
   right: auto;
   bottom: auto;
-}
-
-/* Schowany uchwyt dalej przylega do dolnej krawędzi, ale trzyma tę samą
-   stronę ekranu, na którą użytkownik przeciągnął pigułkę. */
-#rj-island-root .rj-island.is-free[data-state="min"] {
-  left: var(--rj-x, 8px);
-  right: auto;
+  margin-left: 0 !important;
 }
 
 /* Pigułkę chwyta się palcem albo kursorem. `touch-action: none` jest tu
