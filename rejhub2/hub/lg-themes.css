@@ -844,3 +844,112 @@ html.rj-potato .lg2-lens, html.rj-potato .lg2-orb { display: none !important; }
   .lg2-marquee-row, .lg2-blob, .lg2-photo, .lg2-orb, .lg2-lens { animation: none !important; }
   .lg2-press, .press, .lg2-btn { transition: none; }
 }
+
+/* ==========================================================================
+   DOPIESZCZENIE UKŁADU (runda „lepszy topbar i wszystko poukładane”)
+   Topbar: pływająca piguła ze szkła; nav: równy rytm; sekcje: wspólna
+   siatka odstępu; boczne kolumny dopiero od 1400 px, żeby nie nachodziły
+   na treść; stopka z oddechem.
+   ========================================================================== */
+
+/* --- topbar: przezroczysta taśma + piguła jako właściwy pasek --- */
+html[data-lg-theme] .rj-shared-header {
+  background: transparent !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+html[data-lg-theme] .rj-shared-header .rj-shared-inner {
+  min-height: 62px !important;
+  width: min(100% - 28px, 1240px);
+  margin: 12px auto 10px;
+  padding: 6px 8px !important;
+  border: 1px solid var(--ink);
+  border-radius: 20px;
+  background: color-mix(in oklab, var(--fg) 7%, transparent);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .26);
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+}
+html[data-lg-theme] { scroll-padding-top: 96px; }
+
+/* --- nav: jeden rytm elementów --- */
+html[data-lg-theme] .rj-shared-header .site-nav {
+  border: 0;
+  background: transparent;
+  gap: 2px;
+  padding: 0;
+}
+html[data-lg-theme] .rj-shared-header .site-nav a,
+html[data-lg-theme] .rj-shared-header .nav-more > summary,
+html[data-lg-theme] .rj-shared-header .lg2-theme-btn {
+  min-height: 38px;
+  padding: 8px 12px;
+  border-radius: 13px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  gap: 7px;
+}
+html[data-lg-theme] .rj-shared-header .site-nav a:hover,
+html[data-lg-theme] .rj-shared-header .nav-more > summary:hover,
+html[data-lg-theme] .rj-shared-header .lg2-theme-btn:hover {
+  background: var(--ink);
+  color: var(--fg);
+}
+html[data-lg-theme] .rj-shared-header .site-nav a[aria-current="page"],
+html[data-lg-theme] .rj-shared-header .site-nav a.is-active {
+  background: var(--ink);
+  color: var(--fg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+html[data-lg-theme] .rj-shared-header .ui-icon { width: 17px; height: 17px; opacity: .92; }
+html[data-lg-theme] .rj-shared-header .brand { gap: 9px; letter-spacing: -.02em; }
+html[data-lg-theme] .rj-shared-header .brand-mark {
+  border-radius: 12px;
+  border-color: var(--ink);
+  background: color-mix(in oklab, var(--accent) 24%, transparent);
+}
+html[data-lg-theme] .rj-shared-header .header-right { gap: 8px; }
+html[data-lg-theme] .rj-shared-header .rj-header-profile {
+  border-color: color-mix(in oklab, var(--accent) 55%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 18%, transparent), 0 6px 18px rgba(0, 0, 0, .25);
+}
+html[data-lg-theme] .rj-shared-header .nav-more-panel {
+  border: 1px solid var(--ink);
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--fg) 10%, transparent);
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+  padding: 10px;
+}
+
+/* --- rytm sekcji i siatek --- */
+html[data-lg-theme] .container { max-width: 1180px; }
+html[data-lg-theme] .rj-home-stats { margin-top: 2px; }
+html[data-lg-theme] .hero.container { margin-top: 16px; }
+html[data-lg-theme] .rjapps-strip,
+html[data-lg-theme] .rj-club,
+html[data-lg-theme] .origins,
+html[data-lg-theme] .projects { padding-block: 24px 30px; }
+html[data-lg-theme] .rjapp-grid { gap: 16px; }
+html[data-lg-theme] .rjapp-card,
+html[data-lg-theme] .rjapp-panel,
+html[data-lg-theme] .project-card { border-radius: 20px; }
+html[data-lg-theme] body main h2 { margin-bottom: 14px; }
+html[data-lg-theme] .footer-inner { padding-block: 44px 62px; }
+
+/* --- boczne kolumny dopiero od 1400 px (nic nie nachodzi na treść) --- */
+@media (max-width: 1399px) {
+  html[data-lg-theme] .rj-home .rj-club.rj-club--compact {
+    position: static;
+    width: auto;
+    max-height: none;
+  }
+  html[data-lg-theme] #rj-mobile-ads { display: none !important; }
+}
+@media (min-width: 1400px) {
+  html[data-lg-theme] .rj-home .rj-club.rj-club--compact { top: 86px; left: 16px; width: 190px; }
+  html[data-lg-theme] #rj-mobile-ads { top: 86px !important; right: 16px; }
+}

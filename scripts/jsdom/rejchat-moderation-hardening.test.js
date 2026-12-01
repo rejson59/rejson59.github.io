@@ -19,7 +19,7 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
   const blocked = photos.button({ id: '11111111-1111-1111-1111-111111111111', status: 'blocked', expires_at: '2026-12-01T00:00:00Z' });
   assert.match(blocked, /usunięte przez moderację/, 'zablokowane zdjęcie nie ma komunikatu');
   assert.doesNotMatch(blocked, /data-photo-id/, 'zablokowanego zdjęcia nie wolno dać do pobrania');
-  const ok = photos.button({ id: '22222222-2222-2222-2222-222222222222', status: 'ok', expires_at: '2026-12-01T00:00:00Z' });
+  const ok = photos.button({ id: '22222222-2222-2222-2222-222222222222', status: 'ok', expires_at: '2027-12-01T00:00:00Z' });
   assert.match(ok, /data-photo-id/, 'zdjęcie „ok” ma się dać otworzyć');
   const expired = photos.button({ id: '33333333-3333-3333-3333-333333333333', status: 'ok', expires_at: '2026-01-01T00:00:00Z' });
   assert.match(expired, /wygasło/, 'wygasłe zdjęcie bez komunikatu');
