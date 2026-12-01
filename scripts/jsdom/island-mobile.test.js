@@ -83,7 +83,10 @@ function checkSources() {
   assert.match(source, /COLLAPSE_KEY/, 'stan schowania jest zapamiętywany');
   assert.equal((source.match(/data-collapse/g) || []).length >= 2, true, 'strzałka w dół jest w idle i w docku');
   assert.match(source, /data-expand/, 'uchwyt rozwija wyspę');
-  assert.match(css, /\.rj-island\.is-min\s*\{[^}]*bottom:\s*env\(safe-area-inset-bottom/, 'schowana wyspa klei się do dolnej krawędzi');
+  /* `:not(.is-free)` jest opcjonalne: gdy wyspę przeciągnięto w inne miejsce,
+     uchwyt zostaje tam (tryb swobodny), a klasyczne klejenie do dołu obowiązuje
+     tylko poza nim. */
+  assert.match(css, /\.rj-island\.is-min(?::not\(\.is-free\))?\s*\{[^}]*bottom:\s*env\(safe-area-inset-bottom/, 'schowana wyspa klei się do dolnej krawędzi');
   assert.match(css, /\.rj-collapse\s*\{/, 'strzałka ma własny styl');
   assert.match(css, /\.rj-handle\s*\{/, 'uchwyt ma własny styl');
 

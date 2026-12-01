@@ -26,6 +26,9 @@
   var CORNER_KEY = "rj_island_corner_v1";
   /* Swobodne miejsce pigułki (po przeciągnięciu) — {x, y} w pikselach. */
   var POS_KEY = "rj_island_pos_v1";
+  /* Trwa przeciąganie? `writeBox` nie może wtedy nadpisywać pozycji z pamięci —
+     w trakcie gestu obowiązuje ta pod palcem, a nie ostatnio zapisana. */
+  var dragging = false;
   /* Układ wyspy i drobne zachowania — wszystkie zapamiętywane w przeglądarce. */
   var ORIENT_KEY = "rj_island_orientation_v1";
   var HAPTIC_KEY = "rj_island_haptics_v1";
@@ -526,9 +529,9 @@
     store(POS_KEY, "");
   }
 
-  function clampPos(pos) {
-    var w = (island && island.offsetWidth) || 172;
-    var h = (island && island.offsetHeight) || 46;
+  function clampPos(pos, szerokosc, wysokosc) {
+    var w = szerokosc || (island && island.offsetWidth) || (box && box.w) || 172;
+    var h = wysokosc || (island && island.offsetHeight) || (box && box.h) || 46;
     var vv = window.visualViewport;
     var vw = (vv && vv.width) || window.innerWidth || document.documentElement.clientWidth || 320;
     var vh = (vv && vv.height) || window.innerHeight || document.documentElement.clientHeight || 480;
@@ -540,7 +543,7 @@
   }
 
   /* Ustawia pozycję i zwraca ją po dosunięciu do ekranu (albo null). */
-  function positionFree(pos) {
+  function positionFree(pos, szerokosc, wysokosc) {
     if (!island) return null;
     if (!pos) {
       island.classList.remove("is-free");
@@ -548,7 +551,7 @@
       island.style.removeProperty("--rj-y");
       return null;
     }
-    var clamped = clampPos(pos);
+    var clamped = clampPos(pos, szerokosc, wysokosc);
     island.classList.add("is-free");
     island.classList.remove("is-left", "is-right");
     island.style.setProperty("--rj-x", clamped.x + "px");
@@ -560,12 +563,16 @@
     if (!island) return;
     var where = corner();
     var free = freePos();
-    /* Swobodne miejsce ma sens tylko dla samej pigułki i schowanego uchwytu;
-       panele zostają tam, gdzie były (środek ekranu). */
-    var wolnaPozycja = !!free && (state === "idle" || state === "min");
+    /* Swobodne miejsce obowiązuje w KAŻDYM stanie. Wcześniej dotyczyło tylko
+       pigułki i schowanego uchwytu, więc po przeciągnięciu wyspa rozwijała się
+       w starym miejscu (środek/prawa krawędź), a zamykała w nowym — panel
+       „uciekał” w inne miejsce niż pigułka. Teraz pigułka, dock i panele
+       trzymają się jednego, wybranego przez użytkownika miejsca; pozycja jest
+       dosuwana do ekranu przy każdej zmianie rozmiaru (panel jest większy). */
+    var wolnaPozycja = !!free;
     island.classList.toggle("is-free", wolnaPozycja);
     if (wolnaPozycja) positionFree(free);
-    else if (!free) positionFree(null);
+    else positionFree(null);
     island.classList.toggle("is-left", !wolnaPozycja && where === "left");
     island.classList.toggle("is-right", !wolnaPozycja && where === "right");
     /* Pionowa wyspa trzyma się krawędzi — na środku wyglądałaby jak słupek
@@ -641,6 +648,11 @@
     /* Przyklejona do boku nie jest wyśrodkowana — margines liczony od lewej
        krawędzi byłby przesunięciem o połowę szerokości. */
     island.style.marginLeft = corner() === "center" ? (-w / 2).toFixed(2) + "px" : "0px";
+    /* Pigułka, dock i panel mają różne wymiary — po każdej zmianie rozmiaru
+       sprawdzamy, czy swobodne miejsce nadal mieści się na ekranie. Wymiary
+       podajemy wprost, żeby nie wymuszać synchronicznego przeliczania układu
+       w każdej klatce animacji. */
+    if (!dragging && island.classList.contains("is-free")) positionFree(freePos(), w, h);
   }
 
   function resetBox() {
@@ -754,7 +766,7 @@
         syncAdsOffset();
         /* Po zmianie rozmiaru okna swobodne miejsce może wypaść za ekran. */
         var zapamietane = freePos();
-        if (zapamietane && (state === "idle" || state === "min")) positionFree(zapamietane);
+        if (zapamietane) positionFree(zapamietane);
         springTo(state);
       } catch (e) { /* trudno */ }
     });
@@ -2882,10 +2894,8 @@
     "#rj-island-root .rj-unquiet-text small{color:rgba(214,228,248,.62);font:600 10px/1 ui-monospace,monospace}" +
     "#rj-island-root .rj-island.is-left{left:10px;margin-left:0!important}" +
     "#rj-island-root .rj-island.is-right{left:auto;right:10px;margin-left:0!important}" +
-    "#rj-island-root .rj-island.is-free{margin-left:0!important}" +
-    "#rj-island-root .rj-island.is-free[data-state='idle']{left:var(--rj-x,8px);" +
-    "top:var(--rj-y,8px);right:auto;bottom:auto}" +
-    "#rj-island-root .rj-island.is-free[data-state='min']{left:var(--rj-x,8px);right:auto}" +
+    "#rj-island-root .rj-island.is-free{left:var(--rj-x,8px);top:var(--rj-y,8px);" +
+    "right:auto;bottom:auto;margin-left:0!important}" +
     "#rj-island-root .rj-island[data-state='idle']{cursor:grab;touch-action:none}" +
     "#rj-island-root .rj-corner{display:flex;gap:4px;width:100%}" +
     "#rj-island-root .rj-corner button{flex:1 1 0;padding:7px 6px;border-radius:9px;" +
@@ -3377,6 +3387,7 @@
           return;
         }
         drag.moved = true;
+        dragging = true;
         if (gesture) {
           clearTimeout(gesture._timer);
           gesture = null;
@@ -3393,6 +3404,7 @@
       if (event && drag.id !== undefined && event.pointerId !== undefined && event.pointerId !== drag.id) return;
       var current = drag;
       drag = null;
+      dragging = false;
       if (!current.moved) return;
       island.classList.remove("is-dragging");
       if (current.last) saveFreePos(current.last);
