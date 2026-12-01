@@ -8,7 +8,16 @@
 # typu „island.css v15 a island.js v16” albo „stare ?v= w asercji” wychodziły
 # dopiero przy ręcznym `npm test`. Ten workflow zamyka tę lukę.
 #
-# Czas: ~2–3 min (najwięcej zajmuje instalacja jsdom).
+# Od 2026-12-01:
+#   • przed testami startuje serwer podglądu (`scripts/preview-server.py`),
+#     więc sekcje E2E naprawdę się wykonują — wcześniej same się wyłączały
+#     i CI było zielone mimo nietkniętego loadera na prawdziwej stronie;
+#   • runner (`scripts/jsdom/run-tests.mjs`) bierze WSZYSTKIE `*.test.js`,
+#     więc nowy test nie może już zostać zapomniany (7 plików nigdy nie
+#     było uruchamianych, bo nikt nie dopisał ich do łańcucha `&&`);
+#   • osobny job `statyczne` sprawdza składnię całego JS, lint SQL
+#     i zgodność obu kopii powłoki `hub/`.
+#
 # Uruchomienie ręczne: Actions → „Testy (jsdom)” → Run workflow.
 
 name: Testy (jsdom)
@@ -30,10 +39,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  statyczne:
+    name: składnia + SQL + powłoka
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Pobierz repozytorium
+        uses: actions/checkout@v4
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Składnia całego JavaScriptu
+        run: node scripts/check-syntax.mjs
+
+      - name: Lint migracji SQL
+        run: node scripts/lint-sql.mjs
+
+      - name: Obie kopie powłoki hub/ są identyczne
+        run: node scripts/sync-hub.mjs --check
+
   jsdom:
     name: npm test
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Pobierz repozytorium
@@ -44,35 +76,30 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
-          cache-dependency-path: scripts/jsdom/package.json
+          cache-dependency-path: scripts/jsdom/package-lock.json
 
       - name: Zależności
         working-directory: scripts/jsdom
-        run: npm install --no-audit --no-fund
+        # `npm ci` z lockfile = dokładnie te same wersje co u autora testów.
+        run: npm ci --no-audit --no-fund
+
+      - name: Serwer podglądu (E2E jak na Vercelu)
+        run: |
+          python3 scripts/preview-server.py 8000 > /tmp/preview.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -fsS -o /dev/null http://127.0.0.1:8000/; then
+              echo "Serwer podglądu gotowy po ${i} próbach."
+              exit 0
+            fi
+            sleep 0.5
+          done
+          echo "::error title=Serwer podglądu::nie wystartował na :8000"
+          cat /tmp/preview.log
+          exit 1
 
       - name: Testy (każdy plik osobno, zbieramy wszystkie błędy)
         working-directory: scripts/jsdom
-        run: |
-          # `npm test` to łańcuch `&&` — pada pierwszy plik i reszta się nie
-          # uruchamia. Tu lecimy po kolei i zbieramy WSZYSTKIE niepowodzenia,
-          # więc jeden commit pokazuje pełną listę do naprawy.
-          node -e '
-            const p = require("./package.json");
-            const files = p.scripts.test.split("&&").map(s => s.trim().replace(/^node /, ""));
-            const { spawnSync } = require("child_process");
-            const padly = [];
-            for (const f of files) {
-              const r = spawnSync(process.execPath, [f], { stdio: "inherit" });
-              if (r.status !== 0) padly.push(f);
-            }
-            if (padly.length) {
-              console.log("\n=== PADŁY " + padly.length + " z " + files.length + " ===");
-              for (const f of padly) console.log("  ✘ " + f);
-              for (const f of padly) console.log("::error title=Test nie przeszedł::" + f);
-              process.exit(1);
-            }
-            console.log("\n=== WSZYSTKIE " + files.length + " PLIKÓW OK ===");
-          '
+        run: node run-tests.mjs
 
       - name: Podsumowanie niepowodzenia
         if: failure()
@@ -84,4 +111,4 @@ jobs:
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "Najczęstsze przyczyny: rozjazd \`?v=\` między HTML a testem," >> "$GITHUB_STEP_SUMMARY"
           echo "niezgodna wersja \`island.js\` / \`island.css\` na podstronie," >> "$GITHUB_STEP_SUMMARY"
-          echo "albo brak wpisu nowego pliku w \`package.json\`." >> "$GITHUB_STEP_SUMMARY"
+          echo "albo rozjechane kopie \`hub/\` i \`rejhub2/hub/\` (\`npm run sync:hub\`)." >> "$GITHUB_STEP_SUMMARY"

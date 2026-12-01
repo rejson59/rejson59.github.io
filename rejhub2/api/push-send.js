@@ -2,7 +2,8 @@
  * RejHub 2.0 — wysyłka powiadomień push.
  *
  * Wywołanie: POST /api/push-send z nagłówkiem `x-push-key` równym
- * process.env.PUSH_SEND_SECRET (albo GET z ?key=... dla harmonogramu).
+ * process.env.PUSH_SEND_SECRET. Sekret NIE jest przyjmowany w adresie
+ * (`?key=…`) — query string trafia do logów i nagłówka Referer.
  *
  * Co robi:
  *  1. bierze z bazy kolejkę `push_outbox` (wpisy tworzone triggerami),
@@ -64,27 +65,25 @@ function header(request, name) {
   return String(headers[lower] || headers[name] || "");
 }
 
-function queryParam(request, name) {
-  if (request.query && typeof request.query[name] === "string") return request.query[name];
-  try {
-    const url = new URL(request.url || "", "https://rejhub.vercel.app");
-    return url.searchParams.get(name) || "";
-  } catch (error) {
-    return "";
-  }
-}
+/* Sekret czytamy wyłącznie z nagłówka `x-push-key`. Adres (`?key=…`) był
+   obsługiwany „dla harmonogramu”, ale query string trafia do logów Vercela,
+   do nagłówka Referer i do analityki — czyli sekret wyciekał przy każdym
+   wywołaniu. Harmonogram (jeśli kiedyś powstanie) ma wysyłać nagłówek.
 
-/* Sekret może pochodzić z env albo z bazy (push_auth) — oba muszą być zgodne.
-   Dzięki temu zmiana klucza w panelu nie wymaga ponownego wdrożenia. */
+   Kolejność: najpierw `PUSH_SEND_SECRET` z env. Dopiero gdy go nie ma —
+   `push_auth` w bazie (żeby rotacja klucza w panelu nie wymagała wdrożenia).
+   Wcześniej nieudany klucz zawsze dobijał się do bazy, co dawało darmowy
+   wzmacniacz każdemu, kto zgadywał sekret. */
 async function authorized(request) {
-  const given = header(request, "x-push-key") || queryParam(request, "key");
+  const given = header(request, "x-push-key");
   if (!given) return false;
 
   const secret = process.env.PUSH_SEND_SECRET;
   if (secret) {
     const a = Buffer.from(given);
     const b = Buffer.from(secret);
-    if (a.length === b.length && crypto.timingSafeEqual(a, b)) return true;
+    const same = a.length === b.length && crypto.timingSafeEqual(a, b);
+    return same;
   }
 
   const anon = process.env.SUPABASE_ANON_KEY;
@@ -255,7 +254,7 @@ export default async function handler(request, response) {
 
   if (!(await authorized(request))) {
     /* Sam znacznik, bez wartości: ułatwia diagnozę, nie ujawnia sekretu. */
-    const received = Boolean(header(request, "x-push-key") || queryParam(request, "key"));
+    const received = Boolean(header(request, "x-push-key"));
     return response.status(401).json({ ok: false, error: "Brak dostępu.", received });
   }
   if (!SERVICE_KEY) {

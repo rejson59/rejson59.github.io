@@ -14,6 +14,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM, VirtualConsole } = require('jsdom');
+const { openPage } = require('./page-fixture');
 
 const root = path.resolve(__dirname, '../..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
@@ -220,35 +221,30 @@ assert.equal(typeof window.RJLiquidGlassThemes.autoGlass, 'function', 'sceny: br
   /* ---------- 5. prawdziwa strona główna z serwera ----------
      Jak w loader.test.js (sekcja H): bez serwera na :8000 pomijamy.
      Tu dopiero widać, czy sekcje z przykładu naprawdę budują się w stronie. */
-  let dom2 = null;
-  try {
-    dom2 = await JSDOM.fromURL('http://127.0.0.1:8000/index.html', {
-      runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, virtualConsole: vc
-    });
-  } catch (e) {
+  /* Harnes wspólny z loader.test.js (`page-fixture.js`): tylko lokalne
+     zasoby (zero ruchu do internetu), zaślepki API, których jsdom nie ma,
+     i czekanie na STAN strony zamiast na upływ czasu. Wcześniej ten test
+     ładował stronę z `resources: 'usable'` i po sztywnych opóźnieniach
+     sprawdzał scenę — w pełnym przebiegu (CI, 87 plików) trafiał czasem
+     przed zbudowanie warstw i pękał losowo na „scena tła jest pusta”. */
+  let dom2 = await openPage('/index.html', { virtualConsole: vc });
+  if (!dom2) {
     console.log('  (sekcja E2E pominięta — brak serwera na :8000; uruchom `python3 scripts/preview-server.py`)');
-  }
-  /* Kolejka zasobów jsdom bywa kapryśna przy ~40 skryptach — jeśli za
-     pierwszym razem defer-y nie zdążą, powtarzamy cały załadunek raz. */
-  async function zaladuj(url) {
-    const d = await JSDOM.fromURL(url, {
-      runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, virtualConsole: vc
-    });
-    const w = d.window;
-    await new Promise((r) => {
-      const stop = setTimeout(r, 20000);
-      if (w.document.readyState === 'complete') { clearTimeout(stop); r(); return; }
-      w.addEventListener('load', () => { clearTimeout(stop); r(); }, { once: true });
-    });
-    await new Promise((r) => setTimeout(r, 400));
-    for (let i = 0; i < 40 && (!w.RJLiquidGlass2 || !w.RJLiquidGlassThemes); i++) {
-      await new Promise((r) => setTimeout(r, 250));
-    }
-    return d;
-  }
-  if (dom2 && !dom2.window.RJLiquidGlass2) {
-    dom2.window.close();
-    dom2 = await zaladuj('http://127.0.0.1:8000/index.html');
+  } else {
+    const czekaj = async (predykat, ms = 25000) => {
+      const doKiedy = Date.now() + ms;
+      while (Date.now() < doKiedy) {
+        if (predykat()) return true;
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      return false;
+    };
+    const okno = dom2.window;
+    await czekaj(() => okno.document.readyState === 'complete');
+    await czekaj(() => okno.RJLiquidGlass2 && okno.RJLiquidGlassThemes);
+    await czekaj(() => okno.document.querySelector('.lg2-scene-backdrop .lg2-scene-layer'));
+    await czekaj(() => okno.document.querySelector('[data-lg2]'));
+    await czekaj(() => okno.document.querySelector('.lg2-theme-btn'));
   }
   if (dom2) {
     const w2 = dom2.window;

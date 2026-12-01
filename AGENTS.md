@@ -48,10 +48,31 @@ Nie usuwaj ich przy edycji stron.
   działająca demonstracja przycisku jest pod `/konto-demo`, nie jest OAuth/OIDC.
 - Hasła, klucze `service_role` i inne sekrety — NIGDY w repo (wyjątek: jawny klucz anon oraz
   klucz publikowania agenta — patrz niżej, celowo jawne).
-- Po zmianach w JS uruchom `node --check <plik>`. Linki wewnętrzne prowadzimy
-  bez końcówki `.html` (Vercel ma `cleanUrls`). Wszystko, co trafia do RejHub 2.0,
-  umieszczamy w `rejhub2/`, a współdzielone skrypty i arkusze w `js/` i `css/`.
-- Migracje bazy: katalog `supabase/` (kopie SQL dla dokumentacji; stosowane przez konektor Supabase).
+- Linki wewnętrzne prowadzimy bez końcówki `.html` (Vercel ma `cleanUrls`).
+  Wszystko, co trafia do RejHub 2.0, umieszczamy w `rejhub2/`, a współdzielone
+  skrypty i arkusze w `js/` i `css/`.
+- Migracje bazy: katalog `supabase/` (dziennik zmian; kolejność = nazwy plików).
+  Nowy plik: `supabase/RRRR-MM-DD_krotki-opis.sql`. Każda funkcja
+  `security definer` musi mieć `set search_path` — pilnuje tego `npm run lint:sql`.
+
+### Zanim wypchniesz zmiany (obowiązkowe, ~4 min)
+
+```bash
+npm run kontrola   # składnia całego JS + lint SQL + zgodność hub/ + 87 plików testów
+```
+
+E2E (prawdziwa strona w jsdom) wymaga serwera podglądu: `npm run podglad`
+w drugim terminalu — bez niego sekcje E2E wypisują „pominięte”. CI startuje
+ten serwer zawsze, więc zielony build lokalny ≠ zielony build w GitHub Actions,
+jeśli pominiesz ten krok.
+
+- **Powłoka `hub/` istnieje w dwóch kopiach** (`hub/` dla GitHub Pages i
+  `rejhub2/hub/` dla Vercela). Po edycji jednej: `npm run sync:hub`.
+- **Klucz podpisujący APK jest jeszcze w repo** (`mobile/keystore/`) — stan
+  przejściowy z planem rotacji w `docs/wdrozenie.md`. Nie dokładaj tam nowych
+  sekretów; klucz z sekretów GitHuba ma pierwszeństwo.
+- Podręcznik wdrożenia i lista świadomych zaległości: `docs/wdrozenie.md`.
+  Spis dokumentacji: `docs/README.md`.
 
 ## 2. Konto „Agent AI Rejsona" na Społeczności
 

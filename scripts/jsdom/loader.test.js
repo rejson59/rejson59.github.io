@@ -14,6 +14,7 @@
 const fs = require("fs");
 const path = require("path");
 const { JSDOM } = require("jsdom");
+const { openPage } = require("./page-fixture");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const HTML = fs.readFileSync(path.join(ROOT, "rejhub2/index.html"), "utf8");
@@ -377,27 +378,42 @@ function mk(html, evalBoot, evalLoader) {
 
   console.log("\n=== H. E2E: PRAWDZIWA STRONA Z SERWERA ===");
   {
-    let dom;
-    try {
-      dom = await JSDOM.fromURL("http://127.0.0.1:8000/index.html", {
-        runScripts: "dangerously", resources: "usable", pretendToBeVisual: true
-      });
-    } catch (e) {
-      console.log("  (pominięte — brak serwera na :8000; uruchom `python3 -m http.server 8000`)");
-      dom = null;
-    }
-    if (dom) {
-      const w = dom.window, doc = w.document;
+    /* Serwer podglądu udaje Vercela (root = rejhub2/): `python3 scripts/preview-server.py`.
+
+       Strona wczytuje ~40 plików przez HTTP, więc skrypty ruszają po kilku
+       sekundach. Próbkujemy OD ZEROWEJ SEKUNDY i przestajemy, gdy nakładka
+       zniknie. Gdy jsdom nie zdąży w ogóle uruchomić skryptów (kolejka
+       zasobów potrafi się zaciąć przy tylu plikach), robimy JEDNĄ powtórkę
+       na świeżym oknie — inaczej wynik zależał od szczęścia, a nie od kodu. */
+    const zebrany = async () => {
+      const dom = await openPage("/index.html");
+      if (!dom) return null;
+      const doc = dom.window.document;
       const ov = doc.getElementById("rj-page-loader");
       const fill = doc.querySelector(".rj-progress-fill");
-      check("markup paska w DOM", !!doc.querySelector(".rj-progress") && !!fill);
-      check("kontroler wystawiony", !!(w.RJProgress && w.RJProgress.set));
-
       const seen = [];
-      const timer = setInterval(() => seen.push({ v: scale(fill), hidden: ov.classList.contains("is-hidden") }), 100);
-      await wait(3600);
-      clearInterval(timer);
+      const deadline = Date.now() + 25000;
+      while (Date.now() < deadline) {
+        seen.push({ v: scale(fill), hidden: ov.classList.contains("is-hidden") });
+        if (seen[seen.length - 1].hidden) break;
+        await wait(100);
+      }
+      return { dom, ov, fill, seen };
+    };
 
+    let wynik = await zebrany();
+    if (!wynik) {
+      console.log("  (pominięte — brak serwera na :8000; uruchom `python3 scripts/preview-server.py`)");
+    } else {
+      if (!wynik.dom.window.RJProgress) {
+        console.log("  (kolejka zasobów jsdom nie wystartowała — powtarzam załadunek raz)");
+        wynik.dom.window.close();
+        wynik = await zebrany();
+      }
+      const { dom, ov, seen } = wynik;
+      const w = dom.window, doc = w.document;
+      check("markup paska w DOM", !!doc.querySelector(".rj-progress") && !!doc.querySelector(".rj-progress-fill"));
+      check("kontroler wystawiony", !!(w.RJProgress && w.RJProgress.set));
       const hiddenAt = seen.findIndex((s) => s.hidden);
       const cycle = (hiddenAt > -1 ? seen.slice(0, hiddenAt + 1) : seen).map((s) => s.v);
       console.log("   przebieg:", seen.map((s) => s.v.toFixed(2)).join(" "));
@@ -411,6 +427,7 @@ function mk(html, evalBoot, evalLoader) {
       check("nakładka zdjęta z układu", ov.style.display === "none", "display=" + (ov.style.display || "brak"));
       check("pasek pełny przed schowaniem", hiddenAt > -1 && seen[hiddenAt].v > 0.98);
       check("loader.js załadowany", !!(w.RJLoader && w.RJLoader.scan));
+      try { dom.window.close(); } catch (error) { /* okno już zamknięte */ }
     }
   }
 

@@ -386,6 +386,9 @@ await check('logowanie ma limit prób i sprawdza pochodzenie żądania', async (
   assert.ok(api.includes('forbidden_origin'), 'brak sprawdzenia Origin');
   assert.ok(api.includes('noteFailure'), 'nieudane próby nie są liczone');
   assert.ok(api.includes('clearFailures'), 'udane logowanie nie czyści licznika');
+  /* Wylogowanie zmienia stan sesji, więc musi przejść tę samą kontrolę
+     pochodzenia co logowanie — inaczej obca strona kończy sesję w tle. */
+  assert.match(api, /method === "DELETE"[\s\S]{0,200}sameOrigin/, 'DELETE /api/session bez sprawdzenia Origin');
 });
 
 await check('powiadomienia mają test i jasny komunikat dla iPhone', async () => {
