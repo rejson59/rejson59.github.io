@@ -17,7 +17,27 @@
 
 'use strict';
 
+const net = require('node:net');
 const { JSDOM, ResourceLoader, VirtualConsole } = require('jsdom');
+
+/* Czy serwer podglądu w ogóle nasłuchuje? Sprawdzamy gołym TCP, a nie
+   `fetch`: globalny fetch (undici) potrafi wywalić proces asercją
+   `assert(!this.paused)` w swoim parserze, gdy odpowiedź zostanie
+   przerwana w połowie (zdarzało się w CI przy zamykaniu okna). Do samego
+   „czy port odpowiada” wystarczy połączenie i jego zamknięcie. */
+function serwerDziala(port, ms = 1500) {
+  return new Promise((resolve) => {
+    const gniazdo = net.connect({ port: Number(port), host: '127.0.0.1' });
+    const koniec = (wynik) => {
+      gniazdo.removeAllListeners();
+      gniazdo.destroy();
+      resolve(wynik);
+    };
+    gniazdo.once('connect', () => koniec(true));
+    gniazdo.once('error', () => koniec(false));
+    gniazdo.setTimeout(ms, () => koniec(false));
+  });
+}
 
 /* Tylko własny serwer podglądu — zero ruchu do internetu. */
 class LocalOnlyLoader extends ResourceLoader {
@@ -85,8 +105,7 @@ async function openPage(path = '/index.html', options = {}) {
   if (!options.virtualConsole) virtualConsole.on('jsdomError', () => {});
 
   try {
-    const probe = await fetch(base + '/');
-    if (!probe.ok) return null;
+    if (!(await serwerDziala(port))) return null;
   } catch (error) {
     return null;
   }
