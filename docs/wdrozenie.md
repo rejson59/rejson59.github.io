@@ -53,6 +53,12 @@ Po edycji jednej kopii: `npm run sync:hub`.
 Zasada: **nowy sekret to nowa zmienna w Vercelu, nie nowy plik w repo.**
 Wzór nazw i opisów jest w `.env.example`.
 
+Stan na 2026-12-01 (sprawdzony w projekcie `rejhub`): wszystkie zmienne z tabeli
+poza `FIREBASE_SERVICE_ACCOUNT` **są już ustawione** dla `production` i `preview`
+(`REJHUB_SESSION_SECRET`, `SUPABASE_*`, `PUSH_SEND_SECRET`, `VAPID_*`).
+`FIREBASE_SERVICE_ACCOUNT` jest potrzebny tylko, jeśli powiadomienia mają iść
+także do aplikacji Android przez FCM — bez niego działa Web Push.
+
 ### Sekrety GitHuba (Settings → Secrets and variables → Actions)
 
 | Sekret | Do czego |
