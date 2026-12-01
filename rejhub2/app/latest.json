@@ -1,11 +1,11 @@
 {
-  "versionCode": 10,
-  "versionName": "1.0.10",
-  "published": "2026-11-13T23:21:23.693Z",
+  "versionCode": 11,
+  "versionName": "1.0.11",
+  "published": "2026-12-01T15:39:53.140Z",
   "size": 5870737,
-  "sha256": "bf2c82c40bfe0d6d66821c80f2e33b88f897834a930c107e09c767898c434de5",
+  "sha256": "288ff619333a4b57448720cf5dd2d4e7177549af032a2cb1dcaec96a63af55cd",
   "apk": "https://github.com/rejson59/rejson59.github.io/releases/latest/download/RejHub.apk",
   "download": "/app/RejHub.apk",
-  "page": "https://github.com/rejson59/rejson59.github.io/releases/tag/android-v1.0.10",
+  "page": "https://github.com/rejson59/rejson59.github.io/releases/tag/android-v1.0.11",
   "minAndroid": "7.0"
 }
