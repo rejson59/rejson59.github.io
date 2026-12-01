@@ -74,6 +74,16 @@ Na starszych stronach przekierowujących i awaryjnych ekranach podróży domek j
   58 × 96 px z logo i strzałką, a dock układa dziewięć przycisków jeden pod drugim. Pionowa wyspa
   automatycznie wybiera prawą krawędź (na środku zasłaniałaby treść), a przy niskim ekranie kolumna
   staje się przewijana, więc żaden przycisk nie znika.
+- **Przeciąganie pigułki.** Zamiast wybierać jedno z trzech miejsc (lewo/środek/prawo) pigułkę można
+  złapać i przenieść w dowolne miejsce ekranu — myszką pod dowolnym kątem, palcem od ruchu w bok
+  (pionowe przesunięcie po pigułce nadal chowa i rozwija wyspę). Upuszczone miejsce trafia do
+  `rj_island_pos_v1`, jest dosuwane do ekranu po zmianie rozmiaru okna (nigdy nie wyjeżdża za krawędź),
+  a świadomy wybór „lewo/środek/prawo” czyści je i wraca do przypięcia. Schowany uchwyt trzyma tę samą
+  stronę ekranu. Klasa `is-free` obowiązuje tylko pigułkę i uchwyt — panele (raport, czat, dock)
+  zostają na środku.
+- **Schowana wyspa zostaje schowana.** Klik w treść strony zamyka tylko OTWARTY panel; wcześniej
+  `close()` sprowadzał schowany uchwyt z powrotem do pigułki, więc chowanie działało do pierwszego
+  kliknięcia gdziekolwiek.
 - **Więcej ustawień:** pionowa wyspa, „Zaczynaj schowana”, wibracje (zapamiętywane w
   `rj_island_haptics_v1`), dotychczasowa pozycja lewo/środek/prawo, jasny motyw, animacje, cisza oraz
   „Przywróć domyślne”. Panel ustawień ma własne przewijanie i rośnie razem z treścią (`fit()`).

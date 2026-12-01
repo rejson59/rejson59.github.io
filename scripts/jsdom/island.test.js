@@ -425,6 +425,69 @@ async function checkBehaviour() {
   await wait(10);
   assert.equal(island.dataset.state, 'idle', 'Esc zamyka');
 
+  /* — schowana wyspa zostaje schowana, dopóki jej nie przywołasz —
+     Wcześniej każdy klik w treść strony wołał `close()`, a `close()` to
+     powrót do pigułki, więc schowanie działało do pierwszego kliknięcia
+     gdziekolwiek. Teraz klik obok zamyka tylko OTWARTY panel. */
+  assert.equal(island.dataset.state, 'idle', 'przed sprawdzeniem chowania jesteśmy w spoczynku');
+  ui('[data-collapse]').click();
+  await wait(20);
+  assert.equal(island.dataset.state, 'min', 'strzałka chowa wyspę do uchwytu');
+
+  d.querySelector('main h1').click();
+  d.body.click();
+  d.documentElement.click();
+  await wait(40);
+  assert.equal(island.dataset.state, 'min', 'klik w treść strony nie rozwija schowanej wyspy');
+
+  d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await wait(20);
+  assert.equal(island.dataset.state, 'min', 'Esc też nie rozwija schowanej wyspy');
+
+  ui('[data-expand]').click();
+  await wait(20);
+  assert.equal(island.dataset.state, 'idle', 'uchwyt przy dolnej krawędzi rozwija wyspę');
+
+  /* — przeciąganie pigułki: nowe miejsce i pamięć wyboru — */
+  const wskaznik = (typ, x, y) => island.dispatchEvent(new w.MouseEvent(typ, {
+    bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0
+  }));
+  wskaznik('pointerdown', 40, 300);
+  wskaznik('pointermove', 44, 302);
+  await wait(10);
+  assert.equal(island.classList.contains('is-dragging'), false, 'muśnięcie nie chwyta pigułki');
+
+  wskaznik('pointermove', 62, 306);
+  await wait(10);
+  assert.ok(island.classList.contains('is-dragging'), 'po 8 px ruchu pigułka idzie za palcem');
+  assert.ok(island.classList.contains('is-free'), 'pigułka przestaje wisieć na środku');
+  assert.match(island.style.getPropertyValue('--rj-x'), /^\d+px$/, 'pozioma pozycja jest zapisana w stylach');
+  assert.match(island.style.getPropertyValue('--rj-y'), /^\d+px$/, 'pionowa pozycja jest zapisana w stylach');
+
+  wskaznik('pointerup', 62, 306);
+  await wait(10);
+  island.click();
+  await wait(10);
+  assert.equal(island.dataset.state, 'idle', 'klik tuż po odłożeniu nie rozwija docku');
+
+  const zapamietane = JSON.parse(w.localStorage.getItem('rj_island_pos_v1'));
+  assert.ok(zapamietane && Number.isFinite(zapamietane.x) && Number.isFinite(zapamietane.y), 'miejsce pigułki jest zapamiętane');
+  assert.ok(zapamietane.y >= 8, 'pigułka nie wyjeżdża za górną krawędź ekranu');
+
+  /* Wybór z listy (lewo/środek/prawo) unieważnia przeciągnięcie. */
+  await wait(450);
+  island.click();
+  await wait(10);
+  ui('.rj-dock-btn[data-open="theme"]').click();
+  await wait(20);
+  ui('[data-corner="left"]').click();
+  await wait(20);
+  assert.equal(island.classList.contains('is-free'), false, 'wybór pozycji z listy kasuje przeciągnięcie');
+  assert.equal(w.localStorage.getItem('rj_island_pos_v1'), '', 'zapamiętane miejsce jest czyszczone');
+  assert.ok(island.classList.contains('is-left'), 'pigułka wraca do wybranej krawędzi');
+  ui('[data-close]').click();
+  await wait(10);
+
   assert.deepEqual(errors, [], 'brak błędów JS');
   dom.window.close();
 }
