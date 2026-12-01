@@ -48,6 +48,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 class Server(socketserver.ThreadingTCPServer):
     allow_reuse_address = True
     daemon_threads = True
+    # Testy otwierają kilkadziesiąt plików naraz (strona + ~40 skryptów
+    # i arkuszy). Domyślna kolejka żądań (5) potrafiła gubić połączenia —
+    # wtedy jsdom czekał na odpowiedź, której nigdy nie dostał, i sekcja E2E
+    # wyglądała na „stronę, która się nie wczytała”.
+    request_queue_size = 128
 
 
 if __name__ == "__main__":

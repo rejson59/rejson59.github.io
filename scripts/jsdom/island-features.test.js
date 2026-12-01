@@ -158,11 +158,14 @@ async function checkGestures() {
   await wait(120);
   assert.equal(island.dataset.state, 'idle', 'przesunięcie w górę rozwija wyspę');
 
-  /* ruch w bok nie robi nic (to nie gest wyspy) */
+  /* ruch w bok nie chowa wyspy — od teraz przeciąga pigułkę w inne miejsce */
   pointer(w, 'pointerdown', idle, { x: 200, y: 700 });
+  pointer(w, 'pointermove', idle, { x: 260, y: 706 });
   pointer(w, 'pointerup', idle, { x: 300, y: 704 });
   await wait(80);
   assert.equal(island.dataset.state, 'idle', 'przesunięcie w bok nie chowa wyspy');
+  assert.ok(island.classList.contains('is-free'), 'przesunięcie w bok przenosi pigułkę');
+  assert.ok(w.localStorage.getItem('rj_island_pos_v1'), 'nowe miejsce pigułki jest zapamiętane');
 
   /* długie przytrzymanie uchwytu = cisza na 30 min */
   w.RejIsland.collapse();

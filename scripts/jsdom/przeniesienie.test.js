@@ -134,7 +134,9 @@ check('brama nie blokuje zwykłych podstron', () => {
 });
 check('panel dalej wymaga sesji i wraca po zalogowaniu', () => {
   assert.match(middleware, /Response\.redirect\(login, 302\)/);
-  assert.match(middleware, /searchParams\.set\("next", pathname\)/);
+  /* Powrót po logowaniu zachowuje też parametry (?tab=…), inaczej panel
+     otwiera się na pierwszej zakładce zamiast tam, gdzie wszedł admin. */
+  assert.match(middleware, /searchParams\.set\("next", pathname \+ \(search \|\| ""\)\)/);
   assert.match(read('rejhub2/login.html'), /next = new URLSearchParams\(location\.search\)\.get\("next"\)/, 'logowanie musi wracać pod `next`');
 });
 check('strona „w budowie” zniknęła', () => {

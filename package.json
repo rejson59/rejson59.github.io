@@ -1,0 +1,18 @@
+{
+  "name": "rejhub",
+  "private": true,
+  "description": "RejHub — repozytorium treści: strona (rejhub2/, Vercel), przekierowania (GitHub Pages), aplikacja Android i migracje Supabase",
+  "scripts": {
+    "test": "node scripts/jsdom/run-tests.mjs",
+    "test:bail": "node scripts/jsdom/run-tests.mjs --bail",
+    "check": "node scripts/check-syntax.mjs",
+    "lint:sql": "node scripts/lint-sql.mjs",
+    "sync:hub": "node scripts/sync-hub.mjs",
+    "sync:hub:check": "node scripts/sync-hub.mjs --check",
+    "podglad": "python3 scripts/preview-server.py 8000",
+    "kontrola": "npm run check && npm run lint:sql && npm run sync:hub:check && npm test"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  }
+}

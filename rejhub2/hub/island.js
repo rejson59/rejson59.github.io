@@ -24,6 +24,8 @@
   var VOTER_KEY = "rejson_widgets_voter_id_v1";
   var COLLAPSE_KEY = "rj_island_collapsed_v1";
   var CORNER_KEY = "rj_island_corner_v1";
+  /* Swobodne miejsce pigułki (po przeciągnięciu) — {x, y} w pikselach. */
+  var POS_KEY = "rj_island_pos_v1";
   /* Układ wyspy i drobne zachowania — wszystkie zapamiętywane w przeglądarce. */
   var ORIENT_KEY = "rj_island_orientation_v1";
   var HAPTIC_KEY = "rj_island_haptics_v1";
@@ -497,11 +499,75 @@
     return vertical() ? "right" : "center";
   }
 
+  /* ---------- swobodna pozycja pigułki ----------
+     Do tej pory miejsce dało się wybrać tylko z listy: lewo / środek / prawo.
+     Teraz pigułkę można przeciągnąć w dowolne miejsce (palcem i myszką),
+     a wybór pamiętamy między wizytami. Zapamiętujemy `x, y` w pikselach
+     okna i przy każdym przywróceniu dosuwamy je do ekranu — inaczej po
+     zmianie rozmiaru okna pigułka wyjechałaby za krawędź. */
+  function freePos() {
+    var raw = store(POS_KEY);
+    if (!raw) return null;
+    try {
+      var parsed = JSON.parse(raw);
+      if (!parsed || !isFinite(parsed.x) || !isFinite(parsed.y)) return null;
+      return { x: Number(parsed.x), y: Number(parsed.y) };
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function saveFreePos(pos) {
+    if (!pos) return;
+    store(POS_KEY, JSON.stringify({ x: Math.round(pos.x), y: Math.round(pos.y) }));
+  }
+
+  function clearFreePos() {
+    store(POS_KEY, "");
+  }
+
+  function clampPos(pos) {
+    var w = (island && island.offsetWidth) || 172;
+    var h = (island && island.offsetHeight) || 46;
+    var vv = window.visualViewport;
+    var vw = (vv && vv.width) || window.innerWidth || document.documentElement.clientWidth || 320;
+    var vh = (vv && vv.height) || window.innerHeight || document.documentElement.clientHeight || 480;
+    var margines = 8;
+    return {
+      x: Math.min(Math.max(pos.x, margines), Math.max(margines, vw - w - margines)),
+      y: Math.min(Math.max(pos.y, margines), Math.max(margines, vh - h - margines))
+    };
+  }
+
+  /* Ustawia pozycję i zwraca ją po dosunięciu do ekranu (albo null). */
+  function positionFree(pos) {
+    if (!island) return null;
+    if (!pos) {
+      island.classList.remove("is-free");
+      island.style.removeProperty("--rj-x");
+      island.style.removeProperty("--rj-y");
+      return null;
+    }
+    var clamped = clampPos(pos);
+    island.classList.add("is-free");
+    island.classList.remove("is-left", "is-right");
+    island.style.setProperty("--rj-x", clamped.x + "px");
+    island.style.setProperty("--rj-y", clamped.y + "px");
+    return clamped;
+  }
+
   function applyCorner() {
     if (!island) return;
     var where = corner();
-    island.classList.toggle("is-left", where === "left");
-    island.classList.toggle("is-right", where === "right");
+    var free = freePos();
+    /* Swobodne miejsce ma sens tylko dla samej pigułki i schowanego uchwytu;
+       panele zostają tam, gdzie były (środek ekranu). */
+    var wolnaPozycja = !!free && (state === "idle" || state === "min");
+    island.classList.toggle("is-free", wolnaPozycja);
+    if (wolnaPozycja) positionFree(free);
+    else if (!free) positionFree(null);
+    island.classList.toggle("is-left", !wolnaPozycja && where === "left");
+    island.classList.toggle("is-right", !wolnaPozycja && where === "right");
     /* Pionowa wyspa trzyma się krawędzi — na środku wyglądałaby jak słupek
        postawiony na drodze do treści. */
     island.classList.toggle("is-vertical", vertical());
@@ -515,6 +581,9 @@
   function setCorner(where, silent) {
     if (where !== "left" && where !== "right" && where !== "center") return;
     if (vertical() && where === "center") where = "right";
+    /* Świadomy wybór z listy unieważnia wcześniejsze przeciągnięcie. */
+    clearFreePos();
+    positionFree(null);
     store(CORNER_KEY, where);
     applyCorner();
     resetBox();
@@ -683,6 +752,9 @@
       try {
         if (root) root.style.setProperty("--rj-kb", viewport().kb + "px");
         syncAdsOffset();
+        /* Po zmianie rozmiaru okna swobodne miejsce może wypaść za ekran. */
+        var zapamietane = freePos();
+        if (zapamietane && (state === "idle" || state === "min")) positionFree(zapamietane);
         springTo(state);
       } catch (e) { /* trudno */ }
     });
@@ -2810,6 +2882,11 @@
     "#rj-island-root .rj-unquiet-text small{color:rgba(214,228,248,.62);font:600 10px/1 ui-monospace,monospace}" +
     "#rj-island-root .rj-island.is-left{left:10px;margin-left:0!important}" +
     "#rj-island-root .rj-island.is-right{left:auto;right:10px;margin-left:0!important}" +
+    "#rj-island-root .rj-island.is-free{margin-left:0!important}" +
+    "#rj-island-root .rj-island.is-free[data-state='idle']{left:var(--rj-x,8px);" +
+    "top:var(--rj-y,8px);right:auto;bottom:auto}" +
+    "#rj-island-root .rj-island.is-free[data-state='min']{left:var(--rj-x,8px);right:auto}" +
+    "#rj-island-root .rj-island[data-state='idle']{cursor:grab;touch-action:none}" +
     "#rj-island-root .rj-corner{display:flex;gap:4px;width:100%}" +
     "#rj-island-root .rj-corner button{flex:1 1 0;padding:7px 6px;border-radius:9px;" +
     "border:1px solid rgba(255,255,255,.12);background:transparent;color:#eef5ff;" +
@@ -3124,16 +3201,26 @@
     }
 
     document.addEventListener("click", function (event) {
+      /* Zdarzenie bez elementu (syntetyczny klik na dokumencie, `target`
+         równy tekstowi) nie ma `closest` — bez tej osłony wyspa sypała
+         wyjątkiem na cudzym zdarzeniu. */
+      if (!event.target || typeof event.target.closest !== "function") return;
       /* Klik w „Zgłoś błąd / pomysł” przy projekcie ma otworzyć wyspę, a nie
          ją zamknąć — ten przycisk leży poza wyspą, więc musi być wyjątkiem. */
       if (islandTrigger(event)) return;
-      if (!clickInsideIsland(event) && state !== "idle") close();
+      /* Tylko OTWARTY panel zamykamy kliknięciem obok. Schowana wyspa
+         (`min`) i pigułka (`idle`) nie reagują na kliknięcia w treść strony —
+         wcześniej `close()` sprowadzał schowany uchwyt z powrotem do pigułki,
+         więc chowanie działało do pierwszego kliknięcia gdziekolwiek. */
+      if (clickInsideIsland(event)) return;
+      if (state === "idle" || state === "min") return;
+      close();
     });
 
     /* Skróty klawiszowe zostały usunięte — wyszukiwanie otwiera
        przycisk w docku. Zostaje tylko Esc, żeby dało się zamknąć panel. */
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && state !== "idle") close();
+      if (event.key === "Escape" && state !== "idle" && state !== "min") close();
     });
 
     /* ---------- mini czat: wysyłanie i odświeżanie w tle ---------- */
@@ -3241,6 +3328,87 @@
       if (gesture) clearTimeout(gesture._timer);
       gesture = null;
     }, { passive: true });
+
+    /* ---------- przeciąganie pigułki w dowolne miejsce ----------
+       Pigułka chodzi za palcem i kursorem, a upuszczone miejsce pamiętamy.
+       Przeciąganie zaczyna się po 8 px ruchu, więc zwykłe dotknięcie nadal
+       otwiera dock, a „Schowaj” nadal chowa. Po przeciągnięciu zjadamy
+       pierwszy klik — inaczej wyspa otwierałaby się przy samym odłożeniu. */
+    var drag = null;
+
+    function dragAllowed(target) {
+      if (!target || !target.closest) return false;
+      return !target.closest(
+        "input, textarea, select, [data-collapse], [data-close], .rj-handle-play, .rj-corner, .rj-switch-row, .rj-seg"
+      );
+    }
+
+    root.addEventListener("pointerdown", function (event) {
+      if (!island || state !== "idle") return;
+      if (event.button && event.button !== 0) return;
+      if (!dragAllowed(event.target)) return;
+      var rect = island.getBoundingClientRect();
+      drag = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        left: rect.left,
+        top: rect.top,
+        moved: false,
+        last: null
+      };
+    });
+
+    root.addEventListener("pointermove", function (event) {
+      if (!drag) return;
+      if (drag.id !== undefined && event.pointerId !== undefined && event.pointerId !== drag.id) return;
+      var dx = event.clientX - drag.x;
+      var dy = event.clientY - drag.y;
+      if (!drag.moved) {
+        var wBok = Math.abs(dx);
+        var wGore = Math.abs(dy);
+        if (wBok < 8 && wGore < 8) return;
+        /* Palec w pionie to nadal gest wyspy (w dół = schowaj, w górę =
+           rozwiń) — przeciąganie palcem zaczynamy dopiero od ruchu w bok.
+           Myszką można złapać pigułkę pod dowolnym kątem. */
+        var palec = event.pointerType === "touch" || event.pointerType === "pen";
+        if (palec && wGore >= wBok) {
+          drag = null;
+          return;
+        }
+        drag.moved = true;
+        if (gesture) {
+          clearTimeout(gesture._timer);
+          gesture = null;
+        }
+        island.classList.add("is-dragging");
+        try { island.setPointerCapture(event.pointerId); } catch (error) { /* stare Safari, jsdom */ }
+      }
+      drag.last = positionFree({ x: drag.left + dx, y: drag.top + dy });
+      if (event.cancelable) event.preventDefault();
+    }, { passive: false });
+
+    function endDrag(event) {
+      if (!drag) return;
+      if (event && drag.id !== undefined && event.pointerId !== undefined && event.pointerId !== drag.id) return;
+      var current = drag;
+      drag = null;
+      if (!current.moved) return;
+      island.classList.remove("is-dragging");
+      if (current.last) saveFreePos(current.last);
+      /* Klik po odłożeniu pigułki nie może jej rozwinąć. */
+      var zjedz = function (klik) {
+        klik.stopPropagation();
+        klik.preventDefault();
+      };
+      document.addEventListener("click", zjedz, true);
+      window.setTimeout(function () {
+        document.removeEventListener("click", zjedz, true);
+      }, 400);
+    }
+
+    root.addEventListener("pointerup", endDrag, { passive: true });
+    root.addEventListener("pointercancel", endDrag, { passive: true });
 
     /* ---------- sieć ---------- */
 

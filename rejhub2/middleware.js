@@ -130,7 +130,14 @@ function readCookie(request, name) {
     const index = part.indexOf("=");
     if (index === -1) continue;
     if (part.slice(0, index).trim() === name) {
-      return decodeURIComponent(part.slice(index + 1).trim());
+      const raw = part.slice(index + 1).trim();
+      /* Zepsute kodowanie (np. `rejhub_admin=%`) nie może wywalić bramy
+         błędem 500 — traktujemy takie ciasteczko jak brak sesji. */
+      try {
+        return decodeURIComponent(raw);
+      } catch (error) {
+        return "";
+      }
     }
   }
   return "";
@@ -205,8 +212,11 @@ export default async function middleware(request) {
     });
   }
 
-  /* Zalogowanie się i powrót do żądanej strony — bez błądzenia po stronie. */
+  /* Zalogowanie się i powrót do żądanej strony — bez błądzenia po stronie.
+     Zachowujemy też parametry (?tab=…), bo po logowaniu administrator ma
+     wrócić dokładnie tam, gdzie chciał wejść. Origin sprawdza `login.html`
+     (tylko własna domena), więc parametry nie mogą wyprowadzić na zewnątrz. */
   const login = new URL("/login", request.url);
-  login.searchParams.set("next", pathname);
+  login.searchParams.set("next", pathname + (search || ""));
   return Response.redirect(login, 302);
 }

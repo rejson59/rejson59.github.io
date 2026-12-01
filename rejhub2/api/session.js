@@ -14,8 +14,11 @@ import crypto from "node:crypto";
 const COOKIE_NAME = "rejhub_admin";
 /* Ochrona przed zgadywaniem hasła: 10 nieudanych prób z jednego adresu IP
    w ciągu 10 minut blokuje kolejne próby na 10 minut. Licznik jest w pamięci
-   instancji funkcji — w praktyce wystarcza, żeby odciąć proste boty, a nie
-   udaje pełnego rate-limitu po stronie bazy. */
+   instancji funkcji — wystarcza, żeby odciąć proste boty, ale NIE jest
+   pełnym limitem: inne instancje mają własne liczniki, a deploy je zeruje.
+   Twardy limit (na całą bazę) trzymają funkcje RPC `community_auth_*`
+   dla kont RejChata; dla panelu administracyjnego plan jest opisany
+   w `docs/wdrozenie.md` („Co jeszcze warto domknąć”). */
 const LIMIT = 10;
 const WINDOW_MS = 10 * 60 * 1000;
 const attempts = new Map();
@@ -44,7 +47,9 @@ function noteFailure(request) {
   const entry = attempts.get(key);
   if (!entry || entry.reset <= now) attempts.set(key, { count: 1, reset: now + WINDOW_MS });
   else entry.count += 1;
-  if (attempts.size > 5000) {
+  /* Czyszczenie przedrostków: bez tego mapa rośnie przez cały czas życia
+     instancji (każdy bot to nowy wpis, a wpisy wygasają dopiero po 10 min). */
+  if (attempts.size > 200) {
     for (const [ip, value] of attempts) {
       if (value.reset <= now) attempts.delete(ip);
     }
@@ -113,7 +118,14 @@ function sessionCookie(value, maxAge) {
 export default async function handler(request, response) {
   response.setHeader("Cache-Control", "no-store");
 
+  /* Wylogowanie też musi pochodzić z naszej strony — inaczej dowolna witryna
+     może wylogować administratora w tle (CSRF na sesji). Samo czyszczenie
+     ciasteczka nie wystarcza: bez tego sprawdzenia `<img src="/api/session">`
+     z obcej domeny kończył sesję. */
   if (request.method === "DELETE") {
+    if (!sameOrigin(request)) {
+      return response.status(403).json({ error: "forbidden_origin" });
+    }
     response.setHeader("Set-Cookie", [sessionCookie("", 0), hintCookie(0)]);
     return response.status(200).json({ ok: true });
   }

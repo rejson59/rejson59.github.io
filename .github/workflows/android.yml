@@ -161,17 +161,45 @@ jobs:
             echo "::notice title=Powiadomienia FCM::Brak mobile/android/app/google-services.json — APK powstanie bez FCM. Instrukcja w mobile/README.md."
           fi
 
+      - name: Klucz podpisujący wydanie
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          # Docelowo klucz podpisujący jest SEKRETEM (Settings → Secrets →
+          # Actions). Plik `mobile/keystore/rejhub-release.p12` leży jeszcze
+          # w repozytorium i każdy może nim podpisać „aktualizację” aplikacji —
+          # dopóki sekrety nie są ustawione, wydanie działa po staremu i tylko
+          # ostrzega. Jak dodać sekrety i obrócić klucz: docs/wdrozenie.md.
+          if [ -n "${KEYSTORE_BASE64}" ]; then
+            TARGET="$RUNNER_TEMP/rejhub-release.p12"
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$TARGET"
+            chmod 600 "$TARGET"
+            {
+              echo "RJ_KEYSTORE=$TARGET"
+              echo "RJ_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+              echo "RJ_KEY_ALIAS=${KEY_ALIAS:-rejhub}"
+              echo "RJ_KEY_PASSWORD=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+            } >> "$GITHUB_ENV"
+            echo "Podpisywanie: klucz z sekretów GitHuba."
+          else
+            echo "::warning title=Klucz podpisujący w repozytorium::Brak sekretu ANDROID_KEYSTORE_BASE64 — wydanie podpisano kluczem z repo (mobile/keystore). Dodaj sekrety i obróć klucz według docs/wdrozenie.md."
+            {
+              echo "RJ_KEYSTORE=${{ github.workspace }}/mobile/keystore/rejhub-release.p12"
+              echo "RJ_KEYSTORE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD || 'rejhub-android' }}"
+              echo "RJ_KEY_ALIAS=${{ secrets.ANDROID_KEY_ALIAS || 'rejhub' }}"
+              echo "RJ_KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD || 'rejhub-android' }}"
+            } >> "$GITHUB_ENV"
+            echo "Podpisywanie: klucz z repozytorium (do czasu ustawienia sekretów)."
+          fi
+
       - name: Zbuduj podpisany APK
         working-directory: mobile/android
         env:
           RJ_VERSION_CODE: ${{ steps.version.outputs.code }}
           RJ_VERSION_NAME: ${{ steps.version.outputs.name }}
-          # Klucz leży w repozytorium (mobile/keystore) — dzięki temu wydanie
-          # ma zawsze tę samą sygnaturę i działa bez sekretów GitHub.
-          RJ_KEYSTORE: ${{ github.workspace }}/mobile/keystore/rejhub-release.p12
-          RJ_KEYSTORE_PASSWORD: rejhub-android
-          RJ_KEY_ALIAS: rejhub
-          RJ_KEY_PASSWORD: rejhub-android
         run: |
           chmod +x gradlew
           # Log zostaje na dysku, żeby po nieudanym buildzie wypisać sedno błędu

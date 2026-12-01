@@ -1,0 +1,34 @@
+# © 2026 rejson59 — wszystkie prawa zastrzeżone / all rights reserved.
+
+# --- Zależności i artefakty budowania (nie do repo) ---
+node_modules/
+.gradle/
+build/
+dist/
+coverage/
+*.apk
+*.aab
+
+# Katalog główny nie ma zależności — prawdziwy lockfile jest w scripts/jsdom.
+/package-lock.json
+/node_modules/
+
+# --- Sekrety lokalne ---
+# Klucze i hasła trzymamy w sekretach GitHuba / Vercela, nie w plikach.
+.env
+.env.*
+!.env.example
+mobile/keystore/keystore.local.properties
+
+# --- System operacyjny i edytory ---
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+*.iml
+
+# --- Logi i pliki tymczasowe ---
+*.log
+npm-debug.log*

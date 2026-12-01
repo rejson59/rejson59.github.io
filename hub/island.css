@@ -598,6 +598,45 @@
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 60%);
 }
 
+/* ---------- swobodne miejsce pigułki (po przeciągnięciu) ----------
+
+   Pigułka ląduje tam, gdzie ją upuszczono (`--rj-x` / `--rj-y` ustawia JS).
+   `margin-left` musi być zerowany z `!important`, bo tak samo robią reguły
+   `.is-left` / `.is-right`. Panele (raport, czat, dock…) zostają na środku —
+   klasa `is-free` obowiązuje tylko dla pigułki i schowanego uchwytu. */
+
+#rj-island-root .rj-island.is-free {
+  margin-left: 0 !important;
+}
+
+#rj-island-root .rj-island.is-free[data-state="idle"] {
+  left: var(--rj-x, 8px);
+  top: var(--rj-y, 8px);
+  right: auto;
+  bottom: auto;
+}
+
+/* Schowany uchwyt dalej przylega do dolnej krawędzi, ale trzyma tę samą
+   stronę ekranu, na którą użytkownik przeciągnął pigułkę. */
+#rj-island-root .rj-island.is-free[data-state="min"] {
+  left: var(--rj-x, 8px);
+  right: auto;
+}
+
+/* Pigułkę chwyta się palcem albo kursorem. `touch-action: none` jest tu
+   świadome: pigułka nigdy nie była powierzchnią do przewijania (pionowe
+   przesunięcie na niej to gest schowania), a bez tego przeglądarka
+   przejmowałaby przeciąganie jako przewijanie strony. */
+#rj-island-root .rj-island[data-state="idle"] {
+  cursor: grab;
+  touch-action: none;
+}
+
+#rj-island-root .rj-island.is-dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
 /* ---------- dock ---------- */
 
 #rj-island-root .rj-view--dock {

@@ -105,6 +105,8 @@ check('wysyłka chroniona sekretem i kluczami VAPID', () => {
   assert.ok(api.includes('timingSafeEqual'), 'porównanie sekretu ma być odporne na timing');
   assert.ok(api.includes('push_subscriptions'), 'wysyłka ma czytać urządzenia z bazy');
   assert.ok(api.includes('push_outbox'), 'wysyłka ma czytać kolejkę');
+  /* Sekret tylko z nagłówka: `?key=` trafia do logów i nagłówka Referer. */
+  assert.ok(!api.includes('queryParam(request, "key")'), 'sekret wciąż przyjmowany z adresu (?key=)');
   const pkg = JSON.parse(read('rejhub2/package.json'));
   assert.ok(pkg.dependencies && pkg.dependencies['web-push'], 'brak biblioteki web-push');
 });

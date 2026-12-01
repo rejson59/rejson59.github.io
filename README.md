@@ -34,19 +34,27 @@ rejhub2/             # cały serwis RejHub 2.0 (deploy: Vercel, Root = rejhub2)
   aplikacje.html     # lista aplikacji RejHuba
   pobierz.html       # aplikacja Android (APK) + metadane wydania
   middleware.js      # brama: chroni tylko panel (/admin, /panel, /api, studio)
-  api/               # funkcje serwerowe (sesja administratora, powiadomienia)
-  hub/               # powłoka: wyspa, loader, tło, glass2
-js/                  # wspólne skrypty serwisu (serwowane też przez Vercel)
+  api/               # funkcje serwerowe (sesja administratora, powiadomienia, APK)
+  hub/               # powłoka: wyspa, loader, tło, glass2 (kopia — patrz hub/)
+hub/                 # ta sama powłoka dla GitHub Pages (`npm run sync:hub`)
+js/                  # wspólne skrypty serwisu (Vercel przepisuje je tutaj)
 css/                 # wspólne arkusze
+data/                # dane treści (np. RejClass)
+assets/              # grafiki, awatary, emoji
+vendor/              # gotowe biblioteki (pdf-lib, ffmpeg) ładowane z przeglądarki
 mobile/              # powłoka Android (Capacitor) + klucz podpisu
-supabase/            # migracje SQL i funkcje brzegowe
-scripts/jsdom/       # testy jsdom (`npm test`)
-docs/                # dokumentacja techniczna (m.in. nawigacja)
+supabase/            # SQL: dziennik zmian bazy (kolejność = nazwy plików)
+  tests/             # testy pgTAP (uruchamiane ręcznie, nie w CI)
+scripts/             # narzędzia: jsdom/, lint, sync powłoki, serwer podglądu
+docs/                # dokumentacja techniczna — zacznij od docs/README.md
+koordynator/         # plan i paczki zmian dla innych projektów
 ```
 
-Pozostałe katalogi (`OffChat/`, `RejSearch/`, …) to osobne projekty
-publikowane przez GitHub Pages — **nie są częścią RejHuba 2.0** i działają
-bez zmian.
+Projekty `OffChat`, `RejSearch`, `RejStream`… to **osobne repozytoria**,
+publikowane przez GitHub Pages jako strony projektowe pod
+`rejson59.github.io/<Projekt>/`. Dlatego działają, choć nie ma ich w tym
+repozytorium (i dlatego są w `sitemap.xml` starej domeny). **Nie są częścią
+RejHuba 2.0** i nie zmieniamy ich stąd.
 
 ## Nowa strona jest otwarta
 
@@ -67,9 +75,15 @@ Strona „w budowie” została usunięta; `/w-budowie` przekierowuje na stronę
 
 ```bash
 python3 -m http.server 8000        # podgląd katalogu repo (stare adresy → przekierowania)
-cd rejhub2 && npm run check        # składnia funkcji serwerowych i bramy
-cd scripts/jsdom && npm install && npm test
+python3 scripts/preview-server.py  # podgląd jak na Vercelu (root = rejhub2) na :8000
+
+cd scripts/jsdom && npm install    # zależności testów (jsdom)
+npm test                           # 87 plików testów; `npm test -- rejchat` = filtr
+npm run kontrola                   # składnia JS + lint SQL + zgodność hub/ + testy
 ```
+
+Podręcznik wdrożenia, sekrety i lista zaległości: **[docs/wdrozenie.md](docs/wdrozenie.md)**.
+Spis całej dokumentacji: **[docs/README.md](docs/README.md)**.
 
 ## Publikacja
 

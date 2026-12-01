@@ -93,6 +93,21 @@ const check = async (name, fn) => {
     assert.match(response.headers.get('location') || '', /\/login\?next=%2Fadmin$/);
   });
 
+  await check('powrót po logowaniu pamięta parametry panelu', async () => {
+    const response = await shield.default(new Request('https://rejhub.vercel.app/panel?tab=blokady&q=x'));
+    const location = decodeURIComponent(response.headers.get('location') || '');
+    assert.ok(location.includes('next=/panel?tab=blokady&q=x'), 'brama zgubiła parametry: ' + location);
+  });
+
+  await check('zepsute ciasteczko sesji nie wywala bramy (500 -> 302)', async () => {
+    const request = new Request('https://rejhub.vercel.app/admin', {
+      headers: { cookie: 'rejhub_admin=%E0%A4%A; inna=1' }
+    });
+    const response = await shield.default(request);
+    assert.ok(response, 'brak odpowiedzi');
+    assert.equal(response.status, 302, 'brama powinna przekierować, a nie rzucić błędem');
+  });
+
   await check('skaner dostaje 404 bez dotykania originu', async () => {
     const response = await shield.default(new Request('https://rejhub.vercel.app/.env'));
     assert.ok(response, 'brak odpowiedzi');
