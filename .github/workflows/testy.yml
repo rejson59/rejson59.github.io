@@ -33,6 +33,9 @@ on:
 
 permissions:
   contents: read
+  # Komentarz z powodem niepowodzenia na PR (bez tego nie widać, która
+  # asercja padła, gdy log joba jest ucięty).
+  pull-requests: write
 
 concurrency:
   group: tests-${{ github.ref }}
@@ -103,12 +106,35 @@ jobs:
 
       - name: Podsumowanie niepowodzenia
         if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          echo "### Testy nie przeszły ✘" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "W logu wyżej szukaj linii zaczynających się od \`✘\` —" >> "$GITHUB_STEP_SUMMARY"
-          echo "każda pokazuje nazwę sprawdzenia i powód." >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "Najczęstsze przyczyny: rozjazd \`?v=\` między HTML a testem," >> "$GITHUB_STEP_SUMMARY"
-          echo "niezgodna wersja \`island.js\` / \`island.css\` na podstronie," >> "$GITHUB_STEP_SUMMARY"
-          echo "albo rozjechane kopie \`hub/\` i \`rejhub2/hub/\` (\`npm run sync:hub\`)." >> "$GITHUB_STEP_SUMMARY"
+          SUMMARY=scripts/jsdom/test-output/summary.txt
+          {
+            echo "### Testy nie przeszły ✘"
+            echo ""
+            echo "W logu szukaj linii zaczynających się od \`✘\` — każda pokazuje"
+            echo "nazwę sprawdzenia i powód. Poniżej ostatnie linie każdego"
+            echo "nieudanego pliku (runner zapisuje je w \`test-output/\`)."
+            echo ""
+            if [ -f "$SUMMARY" ]; then cat "$SUMMARY"; fi
+            echo ""
+            echo "Najczęstsze przyczyny: rozjazd \`?v=\` między HTML a testem,"
+            echo "niezgodna wersja \`island.js\` / \`island.css\` na podstronie,"
+            echo "albo rozjechane kopie \`hub/\` i \`rejhub2/hub/\` (\`npm run sync:hub\`)."
+          } >> "$GITHUB_STEP_SUMMARY"
+          # Ten sam opis trafia do rozmowy PR — tam widać go także z API.
+          if [ -n "$PR_NUMBER" ] && [ -f "$SUMMARY" ]; then
+            gh pr comment "$PR_NUMBER" --body-file "$SUMMARY" || true
+          fi
+
+      - name: Wyniki testów (artefakt)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-output
+          path: scripts/jsdom/test-output
+          if-no-files-found: ignore
+          retention-days: 7
+

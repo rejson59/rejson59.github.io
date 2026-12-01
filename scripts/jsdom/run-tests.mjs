@@ -53,16 +53,36 @@ const started = Date.now();
 const failed = [];
 const missing = [];
 
+/* Wynik każdego pliku trzymamy też na dysku: w CI log bywa ucięty, a wtedy
+   nie wiadomo, która asercja padła. `test-output/summary.txt` ląduje
+   w podsumowaniu joba (i w komentarzu PR), więc nie trzeba otwierać logu. */
+const outDir = path.join(here, 'test-output');
+fs.rmSync(outDir, { recursive: true, force: true });
+fs.mkdirSync(outDir, { recursive: true });
+
+function ogon(tekst, linii = 40) {
+  const czyste = String(tekst || '').split('\n').filter((l) => l.trim());
+  return czyste.slice(-linii).join('\n');
+}
+
 console.log(`Testy jsdom: ${files.length} plików\n`);
 
 for (const file of files) {
   const begin = Date.now();
-  const result = spawnSync(process.execPath, [file], { cwd: here, stdio: 'inherit' });
+  const result = spawnSync(process.execPath, [file], { cwd: here, encoding: 'utf8' });
   const ms = Date.now() - begin;
+  const wyjscie = (result.stdout || '') + (result.stderr || '');
+
+  /* Ten sam tekst, który wcześniej leciał na żywo — teraz dodatkowo zapisany. */
+  if (wyjscie) process.stdout.write(wyjscie);
 
   if (result.error && result.error.code === 'ENOENT') missing.push(file);
-  if (result.status !== 0) failed.push({ file, ms, status: result.status });
-  else console.log(`   ↑ ${file} — OK (${ms} ms)\n`);
+  if (result.status !== 0) {
+    fs.writeFileSync(path.join(outDir, file.replace(/\.js$/, '') + '.log'), wyjscie, 'utf8');
+    failed.push({ file, ms, status: result.status, wyjscie });
+  } else {
+    console.log(`   ↑ ${file} — OK (${ms} ms)\n`);
+  }
   if (bail && failed.length) break;
 }
 
@@ -80,6 +100,14 @@ if (failed.length) {
   }
   /* Adnotacje widoczne w podsumowaniu GitHub Actions. */
   for (const item of failed) console.log(`::error title=Test nie przeszedł::${item.file}`);
+
+  const podsumowanie = [
+    `### Testy nie przeszły — ${failed.length} z ${files.length} plików (${total} s)`,
+    '',
+    ...failed.map((item) => `**${item.file}**\n\n\`\`\`\n${ogon(item.wyjscie)}\n\`\`\``)
+  ].join('\n\n');
+  fs.writeFileSync(path.join(outDir, 'summary.txt'), podsumowanie, 'utf8');
+  console.log(`\nSzczegóły: scripts/jsdom/test-output/summary.txt`);
   process.exit(1);
 }
 

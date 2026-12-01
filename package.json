@@ -11,5 +11,8 @@
     "sync:hub:check": "node scripts/sync-hub.mjs --check",
     "podglad": "python3 scripts/preview-server.py 8000",
     "kontrola": "npm run check && npm run lint:sql && npm run sync:hub:check && npm test"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
   }
 }
