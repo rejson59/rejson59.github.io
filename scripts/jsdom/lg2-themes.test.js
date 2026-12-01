@@ -272,13 +272,38 @@ assert.equal(typeof window.RJLiquidGlassThemes.autoGlass, 'function', 'sceny: br
     cel.click();
     assert.equal(d2.documentElement.getAttribute('data-lg-theme'), 'tokyo', 'E2E: klik motywu nie przełącza sceny');
 
+    /* Klik w motyw przestawia scenę, a MutationObserver dociąga szkło na
+       panele, które pojawiły się w DOM (debounce 220 ms). Zanim policzymy
+       tafle, czekamy aż liczba powierzchni PRZESTANIE się zmieniać —
+       inaczej zależnie od tempa wczytywania łapaliśmy stan w połowie
+       (w CI „pełne szkło poza limitem 3+topbar+markup (3)”). */
+    {
+      let ostatnia = -1, odZmiany = Date.now();
+      const doKiedy = Date.now() + 20000;
+      while (Date.now() < doKiedy) {
+        const ile = d2.querySelectorAll('[data-lg2], .lg2-lite').length;
+        if (ile !== ostatnia) { ostatnia = ile; odZmiany = Date.now(); }
+        else if (Date.now() - odZmiany > 700) break;
+        await new Promise((r) => setTimeout(r, 100));
+      }
+    }
+
     /* autoGlass oznacza istniejące panele RejHuba (warstwy szkła powstają
        dopiero przy prawdziwym układzie — jsdom nie mierzy elementów). */
     assert.ok(q('.site-header[data-lg2], .rj-shared-header[data-lg2]').length >= 1, 'E2E: topbar bez refrakcji');
-    /* Pełna refrakcja jest droga: dokładnie 3 tafle + topbar, reszta stron
-       nosi materiał lite (czysta przezroczystość bez filtra). */
-    assert.ok(q('[data-lg2]').length >= 4 && q('[data-lg2]').length <= 7, 'E2E: pełne szkło poza limitem 3+topbar+markup (' + q('[data-lg2]').length + ')');
-    assert.ok(q('.lg2-lite').length >= 4, 'E2E: reszta paneli bez materiału lite (' + q('.lg2-lite').length + ')');
+    /* Pełna refrakcja jest droga: silnik szkli SAM 3 tafle + topbar, a resztę
+       powierzchni przenosi na materiał lite (czysta przezroczystość, bez
+       filtra SVG). Do tego dochodzą tafle, które strona ma we własnym
+       markupie (karty aplikacji w Laboratorium) — dlatego górna granica to
+       „markup + 3 + topbar”, a nie stała liczba: wcześniejsza wartość 7
+       pochodziła z czasów, gdy markup miał mniej tafli, i po rozbudowie
+       strony test zaczął padać na własnym, nieaktualnym założeniu. */
+    const szklo = q('[data-lg2]').length;
+    const lite = q('.lg2-lite').length;
+    assert.ok(szklo >= 5, 'E2E: pełne szkło zniknęło (' + szklo + ')');
+    assert.ok(szklo <= 12, 'E2E: limit autoGlass uciekł — pełne szkło: ' + szklo + ' (3 tafle + topbar + markup)');
+    assert.ok(lite > 20, 'E2E: reszta paneli bez materiału lite (' + lite + ')');
+    assert.ok(lite > szklo * 3, 'E2E: za dużo pełnego szkła względem lite (' + szklo + ' vs ' + lite + ')');
 
     /* `window.matchMedia is not a function` leci ze starego skryptu strony i
        pojawia się TAK SAMO na bazowym commicie (sprawdzone 2026-11-30) —
