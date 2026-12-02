@@ -600,21 +600,31 @@
 
 /* ---------- swobodne miejsce wyspy (po przeciągnięciu) ----------
 
-   Wyspa ląduje tam, gdzie ją upuszczono (`--rj-x` / `--rj-y` ustawia JS)
-   i zostaje tam w KAŻDYM stanie: pigułka, schowany uchwyt, dock i panele.
-   Ustawienie obowiązywało wcześniej tylko dla pigułki, więc po kliknięciu
-   panel otwierał się w starym miejscu, a zamykał w nowym.
+   Wyspa stoi tam, gdzie ją upuszczono — w każdym stanie: pigułka, schowany
+   uchwyt, dock i panele. JS podaje GOTOWĄ skrzynkę (`--rj-l` / `--rj-t` /
+   `--rj-r` / `--rj-b`), wyliczoną raz na zmianę stanu z docelowych wymiarów.
+
+   Dlaczego nie wystarczy `left` + `top`: panel jest większy od pigułki,
+   a gdyby pozycję „dosuwać” w każdej klatce animacji rozmiaru, panel
+   przesuwałby się o dziesiątki pikseli w trakcie otwierania („skacze
+   i ucieka”). Dlatego trzymamy się krawędzi ekranu: przy prawej krawędzi
+   ustawiamy `right`, więc panel rośnie w lewo — w głąb ekranu.
 
    `margin-left` musi być zerowany z `!important`, bo tak samo robią reguły
-   `.is-left` / `.is-right`. JS dosuwa pozycję do ekranu po każdej zmianie
-   rozmiaru (panel jest większy od pigułki). */
+   `.is-left` / `.is-right`. */
 
 #rj-island-root .rj-island.is-free {
-  left: var(--rj-x, 8px);
-  top: var(--rj-y, 8px);
-  right: auto;
-  bottom: auto;
+  left: var(--rj-l, auto);
+  top: var(--rj-t, auto);
+  right: var(--rj-r, auto);
+  bottom: var(--rj-b, auto);
   margin-left: 0 !important;
+}
+
+/* Pigułka jest do chwytania także myszką — bez zaznaczania tekstu. */
+#rj-island-root .rj-island {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 /* Pigułkę chwyta się palcem albo kursorem. `touch-action: none` jest tu
