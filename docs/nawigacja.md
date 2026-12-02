@@ -77,10 +77,13 @@ Na starszych stronach przekierowujących i awaryjnych ekranach podróży domek j
 - **Przeciąganie pigułki.** Zamiast wybierać jedno z trzech miejsc (lewo/środek/prawo) pigułkę można
   złapać i przenieść w dowolne miejsce ekranu — myszką pod dowolnym kątem, palcem od ruchu w bok
   (pionowe przesunięcie po pigułce nadal chowa i rozwija wyspę). Upuszczone miejsce trafia do
-  `rj_island_pos_v1`, jest dosuwane do ekranu po zmianie rozmiaru okna (nigdy nie wyjeżdża za krawędź),
-  a świadomy wybór „lewo/środek/prawo” czyści je i wraca do przypięcia. Schowany uchwyt trzyma tę samą
-  stronę ekranu. Klasa `is-free` obowiązuje tylko pigułkę i uchwyt — panele (raport, czat, dock)
-  zostają na środku.
+  `rj_island_pos_v1`, a świadomy wybór „lewo/środek/prawo” je czyści i wraca do przypięcia.
+- **Pozycja liczona raz na stan.** Klasa `is-free` obowiązuje pigułkę, uchwyt, dock i wszystkie panele
+  — wyspa stoi w jednym miejscu, więc kliknięcie nie przenosi jej w inny róg ekranu. JS wylicza
+  **gotową skrzynkę** `--rj-l` / `--rj-t` / `--rj-r` / `--rj-b` z docelowych wymiarów danego stanu
+  i kotwiczy ją do tej krawędzi, która wypada bliżej (prawa połowa → `right`, dolna → `bottom`).
+  Dzięki temu panel rośnie w głąb ekranu i nie wyjeżdża za widok, a pozycja nie jest poprawiana
+  w każdej klatce animacji rozmiaru — wcześniej to właśnie powodowało, że panel „skakał i uciekał”.
 - **Schowana wyspa zostaje schowana.** Klik w treść strony zamyka tylko OTWARTY panel; wcześniej
   `close()` sprowadzał schowany uchwyt z powrotem do pigułki, więc chowanie działało do pierwszego
   kliknięcia gdziekolwiek.

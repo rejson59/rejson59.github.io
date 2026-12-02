@@ -452,6 +452,11 @@ async function checkBehaviour() {
   const wskaznik = (typ, x, y) => island.dispatchEvent(new w.MouseEvent(typ, {
     bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0
   }));
+  /* Skrzynka pozycji: cztery krawędzie, tak jak ustawia je JS. */
+  const skrzynka = () => ['--rj-l', '--rj-t', '--rj-r', '--rj-b']
+    .map((klucz) => klucz + ':' + (island.style.getPropertyValue(klucz) || 'auto'))
+    .join(' ');
+
   wskaznik('pointerdown', 40, 300);
   wskaznik('pointermove', 44, 302);
   await wait(10);
@@ -461,8 +466,8 @@ async function checkBehaviour() {
   await wait(10);
   assert.ok(island.classList.contains('is-dragging'), 'po 8 px ruchu pigułka idzie za palcem');
   assert.ok(island.classList.contains('is-free'), 'pigułka przestaje wisieć na środku');
-  assert.match(island.style.getPropertyValue('--rj-x'), /^\d+px$/, 'pozioma pozycja jest zapisana w stylach');
-  assert.match(island.style.getPropertyValue('--rj-y'), /^\d+px$/, 'pionowa pozycja jest zapisana w stylach');
+  assert.match(island.style.getPropertyValue('--rj-l'), /^\d+px$/, 'pozioma pozycja jest zapisana w stylach');
+  assert.match(island.style.getPropertyValue('--rj-t'), /^\d+px$/, 'pionowa pozycja jest zapisana w stylach');
 
   wskaznik('pointerup', 62, 306);
   await wait(10);
@@ -474,12 +479,11 @@ async function checkBehaviour() {
   assert.ok(zapamietane && Number.isFinite(zapamietane.x) && Number.isFinite(zapamietane.y), 'miejsce pigułki jest zapamiętane');
   assert.ok(zapamietane.y >= 8, 'pigułka nie wyjeżdża za górną krawędź ekranu');
 
-  /* Panel i dock muszą stanąć TAM, gdzie leży pigułka. Wcześniej swobodne
-     miejsce obowiązywało tylko dla stanu `idle`, więc po kliknięciu wyspa
-     wracała na środek (albo do wybranej krawędzi), a po zamknięciu panelu
-     wskakiwała z powrotem pod palec — czyli „otwiera się tu, zamyka tam”. */
-  const posX = island.style.getPropertyValue('--rj-x');
-  const posY = island.style.getPropertyValue('--rj-y');
+  /* Panel i dock muszą stanąć TAM, gdzie leży pigułka — i ani drgnąć w
+     trakcie animacji rozmiaru. Wcześniej pozycja była dosuwana do ekranu
+     w każdej klatce, więc rosnący panel przesuwał się o dziesiątki pikseli
+     („skacze i ucieka”). */
+  const pigułka = skrzynka();
   /* Po odłożeniu pigułki przez 400 ms zjadamy pierwszy klik — czekamy,
      żeby sprawdzić celowo późniejsze kliknięcie, nie ten wyjątek. */
   await wait(450);
@@ -487,18 +491,39 @@ async function checkBehaviour() {
   await wait(20);
   assert.equal(island.dataset.state, 'dock', 'klik rozwija dock');
   assert.ok(island.classList.contains('is-free'), 'swobodne miejsce działa też w docku');
-  assert.equal(island.style.getPropertyValue('--rj-x'), posX, 'dock staje w miejscu pigułki (poziomo)');
-  assert.equal(island.style.getPropertyValue('--rj-y'), posY, 'dock staje w miejscu pigułki (pionowo)');
+  const dock = skrzynka();
+  assert.equal(dock, pigułka, 'dock stoi dokładnie w miejscu pigułki');
 
   ui('.rj-dock-btn[data-open="theme"]').click();
   await wait(20);
   assert.equal(island.dataset.state, 'theme');
+  const panelZaraz = skrzynka();
   assert.ok(island.classList.contains('is-free'), 'panel ustawień też trzyma miejsce');
-  assert.equal(island.style.getPropertyValue('--rj-x'), posX, 'panel nie ucieka w bok');
+  await wait(400); /* sprężyna zdąży urosnąć panel */
+  assert.equal(skrzynka(), panelZaraz, 'panel nie przesuwa się w trakcie otwierania');
+
   ui('[data-close]').click();
-  await wait(20);
+  await wait(400);
   assert.equal(island.dataset.state, 'idle');
-  assert.equal(island.style.getPropertyValue('--rj-x'), posX, 'po zamknięciu wraca w to samo miejsce');
+  assert.equal(skrzynka(), pigułka, 'po zamknięciu wraca dokładnie w to samo miejsce');
+
+  /* Pigułka w prawej połowie ekranu: panel musi trzymać się prawej krawędzi,
+     żeby urósł w LEWO (w głąb ekranu), a nie wystawał poza widok. */
+  await wait(450);
+  /* jsdom nie mierzy układu (`getBoundingClientRect` = 0), więc pozycję
+     liczymy od zera: przesunięcie o 980 px ląduje pod prawą krawędzią
+     ekranu o szerokości 1024 px. */
+  wskaznik('pointerdown', 0, 0);
+  wskaznik('pointermove', 980, 44);
+  wskaznik('pointerup', 980, 44);
+  await wait(450);
+  assert.match(island.style.getPropertyValue('--rj-r'), /^\d+px$/, 'prawa krawędź jest kotwicą');
+  assert.equal(island.style.getPropertyValue('--rj-l'), 'auto', 'lewa krawędź nie jest ustawiana');
+  island.click();
+  await wait(20);
+  assert.equal(island.dataset.state, 'dock');
+  assert.match(island.style.getPropertyValue('--rj-r'), /^\d+px$/, 'dock trzyma prawą krawędź');
+  assert.equal(island.style.getPropertyValue('--rj-l'), 'auto', 'dock rośnie w lewo, nie za ekran');
 
   /* Wybór z listy (lewo/środek/prawo) unieważnia przeciągnięcie. */
   await wait(450);
