@@ -8,7 +8,7 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const pages = ['rejhub2/index.html','rejhub2/rejchat.html','rejhub2/profil.html','rejhub2/logowanie.html','rejhub2/partnerstwo.html','rejhub2/rejfile.html','rejhub2/admin.html','rejhub2/404.html','rejhub2/licencja.html','rejson-widgets/index.html'];
 for (const page of pages) {
   const document = new JSDOM(read(page)).window.document;
-  assert.ok(document.querySelector('link[href^="/css/liquid.css?v="]'), `${page}: wspólny arkusz`);
+  assert.ok(document.querySelector('link[href^="/hub/prime.css?v="]'), `${page}: wspólny arkusz`);
   assert.ok(document.body.className.includes('rj-'), `${page}: izolacja styli`);
   assert.ok(document.querySelector('main'), `${page}: treść główna`);
 }
@@ -48,5 +48,5 @@ assert.match(read('rejhub2/rejchat.html'), /href="\/co-nowego"/);
 assert.match(read('rejhub2/spolecznosc.html'), /location.replace\('\/rejchat'/);
 /* Menu nowego paska obsługuje js/shared-topbar.js — jego zachowanie pilnuje
    topbar.test.js. Tutaj zostaje sama warstwa szkła. */
-assert.match(read('css/liquid.css'), /\[hidden\]:not\(\[hidden="until-found"\]\)/);
+assert.match(read('hub/prime.css'), /\[hidden\]:not\(\[hidden="until-found"\]\)/);
 console.log('PASS: wspólny styl stron, struktura społeczności, nawigacja i ukrywanie elementów');

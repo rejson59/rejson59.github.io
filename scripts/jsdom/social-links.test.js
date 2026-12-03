@@ -23,7 +23,7 @@ for (const page of PAGES) {
   assert.ok(html.includes(TT), page + ': brak linku do TikToka');
   assert.ok(html.includes('class="social-links"'), page + ': brak sekcji społeczności');
   assert.ok(html.includes('@rejson59'), page + ': brak widocznego adresu @rejson59');
-  assert.ok(html.includes('/css/social-links.css?v=1'), page + ': brak arkusza społeczności');
+  assert.ok(/href="\/hub\/prime\.css\?v=\d+"/.test(html), page + ': brak arkusza REJ//ONE');
 }
 
 /* 2. Linki zewnętrzne otwierają się bezpiecznie w nowej karcie. */
@@ -40,12 +40,11 @@ for (const page of PAGES) {
   }
 }
 
-/* 3. Arkusz ładuje się przed końcową warstwą szkła — inaczej kaskada go zgubi. */
+/* 3. Styl społeczności mieszka w bazie REJ//ONE (prime.css) — ładowany blokowo, pierwszy. */
 for (const page of PAGES) {
   const html = read('rejhub2/' + page);
-  const social = html.indexOf('/css/social-links.css');
-  const glass = html.indexOf('/css/glass-last.css');
-  if (glass >= 0) assert.ok(social < glass, page + ': arkusz społeczności po warstwie szkła');
+  const prime = html.indexOf('/hub/prime.css');
+  assert.ok(prime >= 0, page + ': brak arkusza REJ//ONE');
 }
 
 /* 4. Sekcja stoi przy stopce, nie w środku treści. */
@@ -58,16 +57,14 @@ for (const page of PAGES) {
   assert.strictEqual((html.match(/class="social-links"/g) || []).length, 1, page + ': zdublowana sekcja społeczności');
 }
 
-/* 5. Styl: pigułki, focus, reduced motion, tryb jasny i telefon. */
+/* 5. Styl: układ, pigułki, focus i kroj monospace — w bazie REJ//ONE. */
 {
-  const css = read('css/social-links.css');
+  const css = read('hub/prime.css');
   assert.match(css, /\.social-links\s*\{[^}]*display:\s*flex/, 'brak układu sekcji');
   assert.match(css, /\.social-link\s*\{[^}]*border-radius:\s*999px/, 'linki nie są pigułkami');
   assert.match(css, /:focus-visible/, 'brak widocznego focusu');
   assert.match(css, /prefers-reduced-motion/, 'brak obsługi ograniczenia animacji');
-  assert.match(css, /html\[data-theme="light"\]/, 'brak wariantu jasnego');
-  assert.match(css, /@media \(max-width: 420px\)/, 'brak wariantu na wąski telefon');
-  assert.match(css, /\.social-handle\s*\{[^}]*font:[^;]*JetBrains Mono/, 'adres nie używa kroju monospace');
+  assert.match(css, /\.social-handle\s*\{[^}]*JetBrains Mono/, 'adres nie używa kroju monospace');
 }
 
 /* 6. Wyszukiwarki dostają te same profile z danych strukturalnych. */

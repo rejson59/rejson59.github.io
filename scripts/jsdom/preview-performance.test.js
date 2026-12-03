@@ -109,30 +109,22 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  assert.match(appSource,/RJLoader\.refresh/,'zamrożenie oddaje slot silnikowi');
 
  // 7. Nakładka ładowania: pełne krycie, bez pełnoekranowego rozmywania.
- const glass2=fs.readFileSync(path.join(__dirname,'../../rejhub2/hub/glass2.css'),'utf8');
- assert.equal(/body #rj-page-loader/.test(glass2),false,'glass2 nie nadpisuje już nakładki półprzezroczystą szybą');
- const hubCss=fs.readFileSync(path.join(__dirname,'../../rejhub2/hub/loader.css'),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
- const overlayBlock=hubCss.slice(hubCss.indexOf('#rj-page-loader {'),hubCss.indexOf('#rj-page-loader .rj-loader-box'));
+ const prime=fs.readFileSync(path.join(__dirname,'../../hub/prime.css'),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+ const hub=fs.readFileSync(path.join(__dirname,'../../rejhub2/hub/loader.css'),'utf8');
+ const overlayBlock=hub.slice(hub.indexOf('#rj-page-loader:not'), hub.indexOf('#rj-page-loader:not([data-legacy]) .rj-loader-box'));
  assert.ok(!/backdrop-filter/.test(overlayBlock),'nakładka nie rozmywa tła');
  assert.match(overlayBlock,/background:/,'nakładka ma pełne tło');
 
- // 8. Karty: statyczna tafla szkła zamiast backdrop-filter przy przewijaniu.
- assert.match(glass2,/url\("\/hub\/wallpaper-glass\.webp"\)/,'ciemna tafla szkła');
- assert.match(glass2,/wallpaper-glass-light\.webp/,'jasna tafla szkła');
- const cardBlock=glass2.slice(glass2.indexOf('body.rj-home .project-card,\nbody.rj-home .projects .project-card {'));
- assert.match(cardBlock.slice(0,900),/backdrop-filter: none !important/,'karty nie liczą już rozmycia tła');
- assert.match(cardBlock.slice(0,900),/url\("\/hub\/wallpaper-glass\.webp"\)/,'karty dostają gotową taflę');
- ['wallpaper-glass.webp','wallpaper-glass-light.webp'].forEach(f=>{
-  const size=fs.statSync(path.join(__dirname,'../../rejhub2/hub/'+f)).size;
-  assert.ok(size<14000,f+' musi być lekkie (jest '+size+' B)');
- });
+ // 8. Karty REJ//AURA — szkło celowe (backdrop-filter), karta malowana w prime.css.
+ assert.ok(/backdrop-filter/i.test(prime),"prime.css ma szkło (REJ//AURA)");
+ assert.match(prime,/\.card-inner \{/,'prime.css maluje kartę');
 
  // 9. Animacje poza kadrem są zatrzymywane, nie usuwane.
  const shell=fs.readFileSync(path.join(__dirname,'../../rejhub2/hub/hub-shell.js'),'utf8');
  assert.match(shell,/IntersectionObserver/,'powłoka obserwuje widoczność');
  assert.match(shell,/rj-anim-paused/,'powłoka zatrzymuje animacje poza kadrem');
  assert.match(shell,/MutationObserver/,'karty z API też są obejmowane');
- assert.match(glass2,/\.rj-anim-paused[\s\S]*?animation-play-state:\s*paused/,'CSS zatrzymuje animacje klasy rj-anim-paused');
+ assert.match(prime,/\.rj-anim-paused[\s\S]*?animation-play-state:\s*paused/,'CSS zatrzymuje animacje klasy rj-anim-paused');
 
- console.log('PASS: silnik szeregowy podglądów (max żywych, po kolei, spoczynek, zwalnianie), statyczna tafla szkła, nakładka i animacje poza kadrem');
+ console.log('PASS: silnik szeregowy podglądów (max żywych, po kolei, spoczynek, zwalnianie), nakładka i animacje poza kadrem');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -57,44 +57,33 @@
   <script defer src="/js/rejchat-profiles.js?v=3"></script>
   <script defer src="/js/shared-topbar.js?v=11"></script>
 
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="/css/style.css?v=2026-11-12-posters-1">
-  <link rel="stylesheet" href="/css/liquid.css?v=2026-10-19-1">
-  <link rel="stylesheet" href="/css/responsive.css?v=3">
-  <link rel="stylesheet" href="/css/co-nowego.css?v=1">
+      <link rel="stylesheet" href="/hub/prime.css?v=10">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/css/co-nowego.css?v=1">
 
   <link rel="stylesheet" href="/css/page-index.css?v=1" />
 
   <link rel="stylesheet" href="/css/side-ads.css?v=5">
-  <link rel="stylesheet" href="/css/mobile-ads.css?v=10">
-  <link rel="stylesheet" href="/css/shared-topbar.css?v=5">
+  <link rel="preload" href="/css/mobile-ads.css?v=10" as="style" data-rj-css>
+  <noscript><link rel="stylesheet" href="/css/mobile-ads.css?v=10"></noscript>
   <noscript><link rel="stylesheet" href="/css/shared-topbar-nojs.css?v=2"></noscript>
   <link rel="stylesheet" href="/css/rejchat-notifications.css?v=3">
-  <link rel="stylesheet" href="/hub/glass2.css?v=18">
-  <link rel="stylesheet" href="/hub/lg-glass.css?v=7">
-  <link rel="stylesheet" href="/hub/lg-panels.css?v=2">
-  <link rel="stylesheet" href="/css/glass-update.css?v=5">
-  <script src="/hub/lg-glass.js?v=8"></script>
-  <script src="/hub/lg-engine.js?v=10" defer></script>
-  <script src="/hub/lg-themes.js?v=10" defer></script>
-  <link rel="stylesheet" href="/hub/loader.css?v=4">
+  <link rel="stylesheet" href="/hub/loader.css?v=7">
   <link rel="stylesheet" href="/css/text-filter.css?v=1">
   <link rel="stylesheet" href="/css/push.css?v=2">
-  <link rel="stylesheet" href="/css/topbar-split.css?v=7">
   <link rel="stylesheet" href="/css/page-reveal.css?v=2">
-  <link rel="stylesheet" href="/hub/island.css?v=22">
-  <link rel="stylesheet" href="/css/scrollbar.css?v=1">
-  <link rel="stylesheet" href="/css/performance.css?v=2">
-  <link rel="stylesheet" href="/css/potato.css?v=1">
-  <link rel="stylesheet" href="/css/social-links.css?v=1">
-  <link rel="stylesheet" href="/css/glass-last.css?v=4">
-  <link rel="stylesheet" href="/hub/lg-v2.css?v=6">
-  <link rel="stylesheet" href="/hub/lg-themes.css?v=10">
+  <link rel="preload" href="/hub/island.css?v=22" as="style" data-rj-css>
+  <noscript><link rel="stylesheet" href="/hub/island.css?v=22"></noscript>
+  <link rel="preload" href="/css/potato.css?v=1" as="style" data-rj-css>
+  <noscript><link rel="stylesheet" href="/css/potato.css?v=1"></noscript>
   <!-- Tryb ziemniaka: ręczny wybór działa od pierwszego malowania. -->
   <script>try{if(localStorage.getItem('rj_potato')==='on')document.documentElement.classList.add('rj-potato')}catch(e){}</script>
   <script src="/js/potato.js?v=3" defer></script>
+  <script defer src="/js/css-lazy.js?v=1"></script>
+  <script defer src="/hub/prime.js?v=3"></script>
 </head>
 <body class="rj-changelog">
+  <noscript><style>#rj-page-loader{display:none!important}</style></noscript>
   <div id="rj-page-loader" aria-hidden="true">
     <div class="rj-loader-box">
       <div class="loader-mark mark-orbit">
@@ -154,7 +143,7 @@
   </header>
   <main id="tresc">
     <div class="container">
-      <section class="cn-hero" data-glass-lens>
+      <section class="cn-hero">
         <p class="cn-kicker">Dziennik zmian · RejHub</p>
         <h1>Co nowego?</h1>
         <p class="cn-lead">Krótka lista tego, co zmieniło się w RejHubie — stronie, czacie,
@@ -168,7 +157,7 @@
 
       <ol class="cn-list" aria-label="Lista zmian">
         <li class="cn-item">
-          <article class="cn-card" data-glass-lens>
+          <article class="cn-card">
             <div class="cn-meta"><time datetime="2026-11-25">25 listopada 2026</time><span class="cn-tag">Strona</span></div>
             <h2>Wszędzie ta sama, aktualna pigułka zgłoszeń</h2>
             <ul>
@@ -180,7 +169,7 @@
         </li>
 
         <li class="cn-item">
-          <article class="cn-card" data-glass-lens>
+          <article class="cn-card">
             <div class="cn-meta"><time datetime="2026-11-24">24 listopada 2026</time><span class="cn-tag">Bezpieczeństwo</span></div>
             <h2>Konto właściciela nie da się już podrobić</h2>
             <ul>
@@ -192,7 +181,7 @@
         </li>
 
         <li class="cn-item">
-          <article class="cn-card" data-glass-lens>
+          <article class="cn-card">
             <div class="cn-meta"><time datetime="2026-11-24">24 listopada 2026</time><span class="cn-tag">Strona</span></div>
             <h2>Szybciej, czytelniej i z porządnym podglądem linku</h2>
             <ul>
@@ -204,7 +193,7 @@
         </li>
 
         <li class="cn-item">
-          <article class="cn-card" data-glass-lens>
+          <article class="cn-card">
             <div class="cn-meta"><time datetime="2026-11-24">24 listopada 2026</time><span class="cn-tag">RejChat</span></div>
             <h2>RejChat zaprasza — nowe powitanie na górze rozmowy</h2>
             <ul>
@@ -216,7 +205,7 @@
         </li>
 
         <li class="cn-item">
-          <article class="cn-card" data-glass-lens>
+          <article class="cn-card">
             <div class="cn-meta"><time datetime="2026-11-17">17 listopada 2026</time><span class="cn-tag">Bezpieczeństwo</span></div>
             <h2>Strona mocno zamknięta na skanery</h2>
             <ul>
@@ -230,7 +219,7 @@
         </li>
 
         <li class="cn-item">
-          <article class="cn-card" data-glass-lens>
+          <article class="cn-card">
             <div class="cn-meta"><time datetime="2026-11-17">17 listopada 2026</time><span class="cn-tag">RejChat</span></div>
             <h2>Czat od zera — i nowa strona „Co nowego”</h2>
             <ul>
@@ -242,7 +231,7 @@
         </li>
 
         <li class="cn-item">
-          <article class="cn-card" data-glass-lens>
+          <article class="cn-card">
             <div class="cn-meta"><time datetime="2026-11-16">16 listopada 2026</time><span class="cn-tag">Wydajność</span></div>
             <h2>Lżejsze podglądy projektów</h2>
             <ul>
@@ -253,7 +242,7 @@
         </li>
 
         <li class="cn-item">
-          <article class="cn-card" data-glass-lens>
+          <article class="cn-card">
             <div class="cn-meta"><time datetime="2026-11-15">15 listopada 2026</time><span class="cn-tag">Narzędzia</span></div>
             <h2>Panel błędów i raporty</h2>
             <ul>
@@ -264,7 +253,7 @@
         </li>
 
         <li class="cn-item">
-          <article class="cn-card" data-glass-lens>
+          <article class="cn-card">
             <div class="cn-meta"><time datetime="2026-11-14">14 listopada 2026</time><span class="cn-tag">Moderacja</span></div>
             <h2>Spokojniejsza społeczność</h2>
             <ul>
@@ -275,7 +264,7 @@
         </li>
       </ol>
 
-      <section class="cn-note" data-glass-lens>
+      <section class="cn-note">
         <h2>Coś nie działa albo masz pomysł?</h2>
         <p>Błąd możesz zgłosić przyciskiem „Zgłoś” w wyspie RejAsystenta albo przez
           <a href="/partnerstwo">formularz kontaktowy</a>. Wpis w społeczności nie jest już potrzebny —
@@ -316,9 +305,7 @@
     })();
   </script>
   <script src="/hub/hub-shell.js?v=5" defer></script>
-  <script src="/js/glass-lens.js?v=2" defer></script>
-  <script src="/hub/loader.js?v=4" defer></script>
-  <script defer src="/hub/island.js?v=22" data-project="rejhub" data-project-name="RejHub"></script>
+<script defer src="/hub/island.js?v=22" data-project="rejhub" data-project-name="RejHub"></script>
   <nav class="social-links" aria-label="Profile rejson59 w mediach społecznościowych">
     <a class="social-link" href="https://www.instagram.com/rejson59/" target="_blank" rel="noopener noreferrer me" aria-label="Instagram rejson59 (@rejson59) — otwiera się w nowej karcie">
       <span class="social-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg></span>
@@ -336,11 +323,10 @@
   <script defer src="/js/text-filter.js?v=1"></script>
   <script defer src="/js/panic.js?v=4"></script>
   <script defer src="/js/page-index.js?v=1"></script>
-  <script defer src="/js/topbar-split.js?v=3"></script>
-  <script defer src="/js/page-reveal.js?v=6"></script>
-<script defer src="/js/scrollbar.js?v=1"></script>
-  <script defer src="/js/install-prompt.js?v=2"></script>
+<script defer src="/js/page-reveal.js?v=6"></script>
+<script defer src="/js/install-prompt.js?v=2"></script>
     <script defer src="/js/native-shell.js?v=2"></script>
   <script defer src="/js/app-update.js?v=3"></script>
+  <script src="/hub/loader.js?v=4" defer></script>
 </body>
 </html>

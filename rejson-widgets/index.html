@@ -36,8 +36,8 @@
     (function () {
       try {
         var saved = localStorage.getItem("theme");
-        if (saved === "light" || saved === "dark") {
-          document.documentElement.dataset.theme = saved;
+        if (/^(dark|light)$/.test(saved || "")) {
+          document.documentElement.setAttribute("data-theme", saved);
         }
       } catch (e) {}
     })();
@@ -45,18 +45,14 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/studio.css">
-  <link rel="stylesheet" href="/css/liquid.css?v=2026-10-19-1">
-  <link rel="stylesheet" href="/css/rejchat.css?v=1">
-  <script defer src="/js/rejchat-profiles.js?v=1"></script><script defer src="/js/rejchat-notifications.js?v=6"></script><script defer src="/js/premium.js?v=11"></script>
-  <link rel="stylesheet" href="/css/responsive.css?v=1">
-  <link rel="stylesheet" href="/css/shared-topbar.css?v=5">
-  <script defer src="/js/shared-topbar.js?v=10"></script>
+    <link rel="stylesheet" href="/hub/prime.css?v=10">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/rejson-widgets/css/studio.css">
+<script defer src="/js/rejchat-profiles.js?v=1"></script><script defer src="/js/rejchat-notifications.js?v=6"></script><script defer src="/js/premium.js?v=11"></script>
+<script defer src="/js/shared-topbar.js?v=10"></script>
   <noscript><link rel="stylesheet" href="/css/shared-topbar-nojs.css?v=2"></noscript>
   <link rel="stylesheet" href="/css/rejchat-notifications.css?v=2">
-  <link rel="stylesheet" href="/css/glass-update.css?v=5">
-<link rel="stylesheet" href="/css/scrollbar.css?v=1">
+    <script defer src="/hub/prime.js?v=3"></script>
 </head>
 <body class="rj-studio">
 
@@ -141,11 +137,10 @@
   </main>
 
   <script>window.REJSON_WIDGET_ALLOW_IFRAME = true;</script>
-  <script src="js/supabase-config.js"></script>
+  <script src="/rejson-widgets/js/supabase-config.js"></script>
   <script src="/js/media-capture.js?v=2"></script>
-  <script src="widget.js?v=14"></script>
-  <script src="js/studio.js"></script>
+  <script src="/rejson-widgets/widget.js?v=14"></script>
+  <script src="/rejson-widgets/js/studio.js"></script>
   <p class="license-line" role="contentinfo">© 2026 rejson59 — <strong>wszystkie prawa zastrzeżone</strong>. Kopiowanie, modyfikowanie i ponowne użycie bez pisemnej zgody są zabronione. <a href="/licencja">Licencja</a> · <a href="/ai.txt">ai.txt</a></p>
-<script defer src="/js/scrollbar.js?v=1"></script>
 </body>
 </html>

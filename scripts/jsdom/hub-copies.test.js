@@ -59,7 +59,7 @@ check('każdy plik ma identyczną treść', () => {
 });
 
 check('powłoka nie zgubiła kluczowych plików', () => {
-  for (const file of ['island.js', 'island.css', 'loader.js', 'glass2.css', 'hub-shell.js', 'lg-engine.js']) {
+  for (const file of ['island.js', 'island.css', 'loader.js', 'loader.css', 'prime.css', 'prime.js', 'hub-shell.js', 'brand-mark.svg']) {
     assert.ok(source.includes(file), 'brak hub/' + file);
   }
 });

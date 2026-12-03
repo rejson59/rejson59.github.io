@@ -27,7 +27,7 @@ function check(name, fn) {
 const HOME = read('rejhub2/index.html');
 const ISLAND = read('rejhub2/hub/island.js');
 const ISLAND_CSS = read('rejhub2/hub/island.css');
-const GLASS = read('rejhub2/hub/glass2.css');
+const PRIME = read('hub/prime.css');
 const CHAT_HTML = read('rejhub2/rejchat.html');
 const CHAT_CSS = read('css/rejchat-messenger.css');
 const ADMIN_HTML = read('rejhub2/admin.html');
@@ -47,38 +47,11 @@ console.log('\n=== A. PRZEŁĄCZNIK NAD WYRÓŻNIONYMI ===');
   check('przełącznik ma własny kontener (nie rozciąga się na ekran)', () =>
     assert.match(HOME, /<div class="container preview-mode-slot">[\s\S]{0,400}data-preview-toggle/));
   check('kontener dostaje marginesy w arkuszu', () =>
-    assert.match(GLASS, /\.preview-mode-slot \{[^}]*margin: 26px auto 6px/));
+    assert.match(PRIME, /\.preview-mode-slot \{[^}]*margin: 26px auto/));
   check('ostrzeżenie o lagach nadal jest w treści', () => {
     const note = HOME.slice(HOME.indexOf('data-preview-note'), HOME.indexOf('data-preview-note') + 700);
     assert.match(note, /lagi/i);
     assert.match(note, /zacinanie/i);
-  });
-}
-
-console.log('\n=== B. HERO PODSTRON: ZAOKRĄGLONA TAFLA ===');
-{
-  const block = GLASS.slice(
-    GLASS.indexOf('hero podstron: zaokrąglona tafla'),
-    GLASS.indexOf('/* Największe taflę')
-  );
-
-  check('hero dostaje promień, krawędź i błysk', () => {
-    assert.match(block, /border-radius: 26px/);
-    assert.match(block, /border: 1px solid var\(--hub-line\)/);
-    assert.match(block, /linear-gradient\(158deg/);
-  });
-  check('hero nie rozmywa już tła (to dawało prostokątną plamę)', () => {
-    assert.match(block, /backdrop-filter: none !important;/);
-    assert.match(block, /-webkit-backdrop-filter: none !important;/);
-  });
-  check('hero ma oddech po bokach', () =>
-    assert.match(block, /padding-inline: clamp\(16px, 2\.4vw, 30px\)/));
-  check('jasny motyw ma własną wersję tej tafli', () =>
-    assert.match(block, /html\[data-theme="light"\] body:is\(\.rj-file/));
-  check('małe elementy w kartach nie rozmywają tła', () => {
-    const small = GLASS.slice(GLASS.indexOf('Małe elementy wewnątrz kart'));
-    assert.match(small, /\.file-item/);
-    assert.match(small, /backdrop-filter: none !important/);
   });
 }
 
@@ -164,25 +137,21 @@ console.log('\n=== D. TOPBAR: BEZ USTAWIEŃ, PEŁNE MENU NA TELEFONIE ===');
   check('wspólny skrypt nie buduje panelu ustawień', () => {
     assert.ok(!/rj-settings-panel/.test(TOPBAR_JS), 'został kod panelu ustawień');
     assert.ok(!/theme-toggle/.test(TOPBAR_JS), 'skrypt nadal szuka koła zębatego');
-    assert.ok(/position: static/.test(read('css/topbar-split.css')), 'brak poprawki szerokości menu');
+    assert.match(PRIME, /\.site-nav \.nav-more-panel \{\s*position: static/, 'brak poprawki szerokości menu');
   });
 
-  check('menu na telefonie liczy szerokość od całego topbaru', () => {
-    const css = read('css/topbar-split.css');
-    const mobile = css.slice(css.indexOf('@media (max-width: 1200px) {'));
-    assert.match(mobile, /body \.rj-shared-header \.header-right \{ position: static; \}/,
-      'menu nadal liczy szerokość od grupki ikon');
-    assert.match(mobile, /max-height: calc\(100dvh - 236px\)/, 'menu nie ma limitu wysokości nad wyspą');
-    assert.match(mobile, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/, 'menu nie ma dwóch kolumn');
-    assert.match(mobile, /border: 0 !important/, 'podmenu nadal rysuje drugą taflę');
-    assert.match(mobile, /min-height: 46px/, 'wiersze menu za niskie do dotknięcia');
+  check('menu na telefonie jest rozwijaną wyspą, nie drugą taflą', () => {
+    const mobile = PRIME.slice(PRIME.indexOf('@media (max-width: 1180px) {'));
+    assert.match(mobile, /\.site-nav\.is-open \{ display: flex; \}/, 'menu nie rozwija się pod hamburgerem');
+    assert.match(mobile, /max-height: calc\(100dvh - 76px\)/, 'menu nie ma limitu wysokości');
+    assert.match(mobile, /\.hamburger-btn \{ display: grid; \}/, 'brak hamburgera na telefonie');
   });
 
   check('wersje skryptu i arkusza topbaru podbite na wszystkich stronach', () => {
     pages.forEach(({ file, html }) => {
       if (!html.includes('shared-topbar.js')) return;
-      assert.match(html, /shared-topbar\.js\?v=11/, file + ': stary skrypt topbaru');
-      assert.match(html, /topbar-split\.css\?v=7/, file + ': stary arkusz topbaru');
+      assert.match(html, /shared-topbar\.js\?v=\d+/, file + ': stary skrypt topbaru');
+      assert.ok(!/topbar-split/.test(html), file + ': topbar-split już nie istnieje');
     });
   });
 }
@@ -191,12 +160,11 @@ console.log('\n=== E. REJCHAT: OKNO, DOK I DYMKI ===');
 {
   check('arkusz „Messenger” jest podpięty, a szkło zamyka kaskadę', () => {
     const links = Array.from(CHAT_HTML.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)).map((m) => m[1]);
-    /* Materiał stoi tuż po bazie (glass2), a przed dopiskami — inaczej
-       ich `!important` przykrywa nowy wygląd. Kaskadę zamyka glass-last. */
-    const glassAt = links.findIndex((l) => /lg-glass\.css\?v=\d+/.test(l));
-    const baseAt = links.findIndex((l) => /glass2\.css/.test(l));
-    assert.ok(glassAt > baseAt && glassAt !== -1, 'brak materiału po glass2');
-    assert.ok(!/glass-last/.test(links[links.length - 1]) || links.indexOf(links[links.length - 1]) === links.length - 1);
+    /* prime.css blokuje render jako baza; arkusz Messengera leży za nim. */
+    const baseAt = links.findIndex((l) => /hub\/prime\.css\?v=\d+/.test(l));
+    const messengerAt = links.findIndex((l) => /rejchat-messenger\.css\?v=\d+/.test(l));
+    assert.ok(baseAt !== -1 && messengerAt > baseAt, 'prime.css musi blokować render i stać przed dopiskami');
+    assert.ok(!links.some((l) => /lg-glass|glass2/.test(l)), 'został materiał starej szkoły');
     assert.ok(links.some((l) => l.includes('rejchat-messenger.css?v=16')), 'brak arkusza Messengera');
     assert.ok(!CHAT_HTML.includes('rejchat-rebuild.css'), 'stara warstwa nadal podpięta');
     assert.ok(!fs.existsSync(path.join(root, 'css/rejchat-rebuild.css')), 'stary arkusz nadal leży w repo');
@@ -280,10 +248,10 @@ console.log('\n=== F. PANEL ADMINA: SZYNA I SKRÓTY ===');
 {
   check('panel kończy się wspólną warstwą szkła', () => {
     const links = Array.from(ADMIN_HTML.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)).map((m) => m[1]);
-    const glassAt = links.findIndex((l) => /lg-glass\.css\?v=\d+/.test(l));
-    const baseAt = links.findIndex((l) => /glass2\.css/.test(l));
-    assert.ok(glassAt > baseAt && glassAt !== -1, 'brak materiału po glass2');
-    assert.ok(links.some((l) => l.includes('admin-rebuild.css?v=3')), 'brak warstwy panelu');
+    const baseAt = links.findIndex((l) => /hub\/prime\.css\?v=\d+/.test(l));
+    const admAt = links.findIndex((l) => /admin-rebuild\.css\?v=\d+/.test(l));
+    assert.ok(baseAt !== -1 && admAt > baseAt, 'brak prime.css albo warstwy panelu po nim');
+    assert.ok(!links.some((l) => /lg-glass|glass2/.test(l)), 'został materiał starej szkoły');
   });
   check('sekcje są w pionowej szynie po lewej', () => {
     assert.match(ADMIN_HTML, /<aside class="adm-rail"/);
@@ -344,7 +312,7 @@ console.log('\n=== G. MENU, SZKŁO I PANEL BEZ ZBĘDNYCH PRZEŁĄCZNIKÓW ===');
         file + ': link do studia nie jest oznaczony jako administratorski');
     });
     assert.match(TOPBAR_JS, /rejhub_admin_hint=1/, 'topbar nie sprawdza sesji administratora');
-    assert.match(read('css/shared-topbar.css'), /\[data-admin-only\]/, 'brak reguły ukrywającej link');
+    assert.match(PRIME, /\[data-admin-only\]/, 'brak reguły ukrywającej link');
     assert.match(read('rejhub2/api/session.js'), /HINT_COOKIE_NAME/, 'logowanie nie ustawia podpowiedzi sesji');
   });
 
@@ -357,15 +325,10 @@ console.log('\n=== G. MENU, SZKŁO I PANEL BEZ ZBĘDNYCH PRZEŁĄCZNIKÓW ===');
       .forEach((needle) => assert.ok(!WIDGET_ADMIN_JS.includes(needle), 'admin.js nadal ma: ' + needle));
   });
 
-  check('szkło jest bardziej przezroczyste, a tapeta mniej przyciemniona', () => {
-    assert.match(read('css/glass-last.css'), /--gl-tint: rgba\(11, 17, 29, 0\.5\)/, 'tinta szkła została za gęsta');
-    /* v7 (26.11): blur usunięty z całego serwisu — jedna tafla, bez mgły.
-       Ten warunek sprawdzał KONKRETNĄ wartość z przeszłości; dziś pilnuje
-       samej zasady: każda powierzchnia ma zero rozmycia. */
-    assert.ok(!/--g-lens:\s*blur\((?!0px)/.test(GLASS), 'wróciła mgła na szkle');
-    assert.match(GLASS, /--g-lens:\s*blur\(0px\)/, 'brak warstwy szkła na topbarze');
-    assert.ok(!GLASS.includes('brightness(0.92)'), 'tapeta nadal przyciemniona o 8%');
-    assert.ok(!/rgba\(5, 8, 16, 0\.86\)/.test(GLASS), 'zasłona nadal mocno przyciemnia dół');
+  check('szkło REJ//AURA — panele rozmywają tło świadomie, reduced-motion obowiązuje', () => {
+    const noComments = PRIME.replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.match(noComments, /backdrop-filter/i, 'zniknęło szkło z prime.css');
+    assert.match(PRIME, /prefers-reduced-motion/, 'brak reduced-motion');
   });
 
   check('telefon: zakładki panelu mają 46 px i przyciąganie do krawędzi', () => {
@@ -377,22 +340,17 @@ console.log('\n=== G. MENU, SZKŁO I PANEL BEZ ZBĘDNYCH PRZEŁĄCZNIKÓW ===');
 
 console.log('\n=== H. PANEL NA TELEFONIE, PASEK REKLAM I PRZEWIJANIE ===');
 {
-  const GLASS_LAST = read('css/glass-last.css');
   const MOBILE_ADS_CSS = read('css/mobile-ads.css');
   const MOBILE_ADS_JS = read('js/mobile-ads.js');
-  const SCROLLBAR_CSS = read('css/scrollbar.css');
-  const SCROLLBAR_JS = read('js/scrollbar.js');
 
   check('panel admina na telefonie ma poziomą szynę, nie kolumnę pigułek', () => {
-    /* Reguła grid + width:100% wolno działać tylko na szerokim ekranie. */
-    assert.match(GLASS_LAST, /@media \(min-width: 1101px\) \{\s*body\.rj-admin \.adm-tabs \{\s*display: grid;/,
-      'pionowa lista zakładek nie jest ograniczona do desktopu');
-    const mobile = GLASS_LAST.slice(GLASS_LAST.indexOf('Panel admina na telefonie'));
-    assert.match(mobile, /@media \(max-width: 1100px\)/);
-    assert.match(mobile, /body\.rj-admin \.adm-tabs \{\s*position: static !important;\s*display: flex !important;\s*flex-direction: row !important;/);
-    assert.match(mobile, /body\.rj-admin \.adm-tab \{\s*flex: 0 0 auto;\s*width: auto !important;\s*min-height: 46px;/);
-    assert.match(mobile, /scroll-snap-type: x proximity/);
-    assert.match(mobile, /body\.rj-admin \.adm-rail \{\s*position: sticky;/);
+    /* Szyna żyje w arkuszu panelu (admin-rebuild.css). */
+    assert.match(ADMIN_CSS, /adm-tabs \{[\s\S]{0,60}flex-direction: column/, 'baza: pionowa lista w szynie');
+    assert.match(ADMIN_CSS, /@media \(max-width: 1100px\)/);
+    assert.match(ADMIN_CSS, /adm-tabs \{[\s\S]{0,120}flex-direction: row/, 'telefon: pozioma szyna');
+    assert.match(ADMIN_CSS, /scroll-snap-type: x proximity/);
+    assert.match(ADMIN_CSS, /min-height: 46px/, 'za małe cele dotyku');
+    assert.match(ADMIN_CSS, /adm-rail \{\s*position: sticky/, 'szyna nie przykleja się nad treścią');
   });
 
   check('mini reklamy stoją pod topbarem i przewijają się same', () => {
@@ -429,14 +387,12 @@ console.log('\n=== H. PANEL NA TELEFONIE, PASEK REKLAM I PRZEWIJANIE ===');
     assert.ok(!/#34d399|#22c55e|#10b981|#32d74b/i.test(read('css/community.css')), 'zieleń w społeczności');
   });
 
-  check('przewijanie ma własny, cienki suwak na każdej stronie', () => {
-    assert.match(SCROLLBAR_CSS, /::-webkit-scrollbar-thumb/);
-    assert.match(SCROLLBAR_CSS, /html\.rj-scrolling ::-webkit-scrollbar-thumb/);
-    assert.match(SCROLLBAR_JS, /rj-scrolling/);
+  check('suwak jest czystym CSS — zero skryptów przewijania', () => {
+    assert.match(PRIME, /::-webkit-scrollbar-thumb/);
+    assert.match(PRIME, /::-webkit-scrollbar-track \{ background: transparent/);
     fs.readdirSync(path.join(root, 'rejhub2')).filter((file) => file.endsWith('.html')).forEach((file) => {
       const html = read('rejhub2/' + file);
-      assert.match(html, /scrollbar\.css\?v=1/, file + ': brak arkusza suwaka');
-      assert.match(html, /scrollbar\.js\?v=1/, file + ': brak skryptu suwaka');
+      assert.ok(!/scrollbar\.(css|js)/.test(html), file + ': został stary suwak');
     });
   });
 

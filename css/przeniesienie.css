@@ -1,0 +1,357 @@
+/* © 2026 rejson59 — wszystkie prawa zastrzeżone / all rights reserved.
+   Licencja: /LICENSE, /licencja
+
+   Strony-przekierowania starej domeny (rejson59.github.io) na RejHub 2.0
+   (rejhub.vercel.app). Współdzielona warstwa wyglądu — generowane z
+   scripts/build-redirects.mjs, nie kopiować ręcznie między plikami. */
+
+:root {
+  color-scheme: dark;
+  --bg: #05070e;
+  --ink: #eef1fb;
+  --muted: #a6b0d2;
+  --faint: #6f7a9e;
+  --line: rgba(158, 186, 255, 0.16);
+  --line-strong: rgba(158, 186, 255, 0.34);
+  --card-hi: rgba(24, 30, 52, 0.9);
+  --card-lo: rgba(10, 13, 25, 0.94);
+  --chip: rgba(9, 13, 24, 0.62);
+  --accent-a: #8fb8ff;
+  --accent-b: #6f8dff;
+  --accent-c: #a879ff;
+  --glow: rgba(111, 141, 255, 0.34);
+  --live: #43e0a4;
+  --grad-brand: linear-gradient(135deg, var(--accent-a) 0%, var(--accent-b) 46%, var(--accent-c) 100%);
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Space Grotesk", var(--font-sans);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { height: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100%;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 32px 18px calc(28px + env(safe-area-inset-bottom));
+  font-family: var(--font-sans);
+  font-size: 16px;
+  color: var(--ink);
+  background:
+    radial-gradient(1100px 700px at 88% -18%, rgba(122, 92, 255, 0.32), transparent 55%),
+    radial-gradient(900px 620px at -14% 8%, rgba(64, 128, 255, 0.30), transparent 55%),
+    radial-gradient(1000px 760px at 50% 118%, rgba(46, 224, 190, 0.14), transparent 58%),
+    var(--bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+/* Delikatne pole gwiazd + siatka — tylko dekoracja, pod treścią. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 18%, rgba(255, 255, 255, 0.55) 50%, transparent 52%),
+    radial-gradient(1px 1px at 78% 12%, rgba(255, 255, 255, 0.4) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 32% 74%, rgba(255, 255, 255, 0.35) 50%, transparent 52%),
+    radial-gradient(1px 1px at 88% 62%, rgba(255, 255, 255, 0.45) 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 56% 8%, rgba(255, 255, 255, 0.3) 50%, transparent 52%),
+    radial-gradient(1px 1px at 8% 84%, rgba(255, 255, 255, 0.3) 50%, transparent 52%);
+  opacity: 0.9;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(148, 178, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 178, 255, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 40%, black 30%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 40%, black 30%, transparent 78%);
+}
+
+/* ---------- Karta ---------- */
+main.przeniesienie-card {
+  position: relative;
+  width: 100%;
+  max-width: 472px;
+  padding: 40px 34px 30px;
+  border-radius: 30px;
+  border: 1px solid transparent;
+  text-align: center;
+  background:
+    linear-gradient(168deg, var(--card-hi) 0%, var(--card-lo) 58%) padding-box,
+    linear-gradient(168deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.05) 34%, rgba(139, 172, 255, 0.22) 72%, rgba(168, 121, 255, 0.3) 100%) border-box;
+  box-shadow:
+    0 40px 80px -32px rgba(0, 0, 0, 0.85),
+    0 0 120px -40px var(--glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(26px) saturate(1.4);
+  backdrop-filter: blur(26px) saturate(1.4);
+}
+
+/* ---------- Znak RJ ---------- */
+.mark {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 22px;
+  border-radius: 22px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 27px;
+  letter-spacing: 0.05em;
+  color: #060a1a;
+  background: var(--grad-brand);
+  box-shadow:
+    0 14px 34px -10px var(--glow),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -8px 18px rgba(20, 30, 80, 0.45);
+  isolation: isolate;
+}
+.mark::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  z-index: -1;
+  border-radius: 28px;
+  border: 1px solid var(--line-strong);
+  opacity: 0.7;
+  animation: mark-breathe 3.2s ease-in-out infinite;
+}
+@keyframes mark-breathe {
+  0%, 100% { transform: scale(0.97); opacity: 0.45; }
+  50% { transform: scale(1.03); opacity: 0.9; }
+}
+
+/* ---------- Tekst ---------- */
+.eyebrow-line {
+  margin: 0 0 12px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+h1 {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: clamp(23px, 5.6vw, 29px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.grad {
+  background: var(--grad-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.lead {
+  margin: 0 auto 20px;
+  max-width: 44ch;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.62;
+}
+.lead strong { color: var(--ink); font-weight: 600; }
+
+/* ---------- Adres + kopiowanie ---------- */
+.adres-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 22px;
+}
+.adres {
+  display: inline-block;
+  max-width: 100%;
+  padding: 9px 14px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: var(--chip);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: #cfe0ff;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.copy-btn {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--chip);
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+.copy-btn:hover { color: var(--ink); border-color: var(--line-strong); transform: translateY(-1px); }
+.copy-btn:active { transform: scale(0.94); }
+.copy-btn .icon-check { display: none; }
+.copy-btn.is-copied { color: var(--live); border-color: rgba(67, 224, 164, 0.45); }
+.copy-btn.is-copied .icon-copy { display: none; }
+.copy-btn.is-copied .icon-check { display: block; }
+
+/* ---------- CTA ---------- */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: linear-gradient(172deg, #dfe9ff 0%, #b9cdf7 52%, #93abee 100%);
+  color: #0a0f22;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  box-shadow:
+    0 18px 38px -16px rgba(18, 32, 80, 0.9),
+    0 0 44px -12px var(--glow),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 0.18s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+.btn:hover { transform: translateY(-2px); filter: brightness(1.04); box-shadow: 0 24px 46px -16px rgba(18, 32, 80, 0.95), 0 0 60px -10px var(--glow), inset 0 1.5px 0 rgba(255, 255, 255, 0.9); }
+.btn:active { transform: translateY(0) scale(0.98); }
+
+/* ---------- Postęp + status ---------- */
+.progress {
+  position: relative;
+  height: 4px;
+  max-width: 200px;
+  margin: 20px auto 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(148, 178, 255, 0.14);
+}
+.progress::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--grad-brand);
+  transform-origin: 0 50%;
+  animation: progress-sweep 1.6s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+@keyframes progress-sweep {
+  0% { transform: translateX(-101%); }
+  55%, 100% { transform: translateX(0); }
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 0;
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+}
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--live);
+  box-shadow: 0 0 0 0 rgba(67, 224, 164, 0.5);
+  animation: dot-pulse 1.5s ease-out infinite;
+}
+@keyframes dot-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(67, 224, 164, 0.55); }
+  70% { box-shadow: 0 0 0 7px rgba(67, 224, 164, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(67, 224, 164, 0); }
+}
+
+:focus-visible { outline: 2px solid var(--accent-a); outline-offset: 3px; border-radius: 6px; }
+.btn:focus-visible, .copy-btn:focus-visible { outline-offset: 4px; border-radius: 999px; }
+.copy-btn:focus-visible { border-radius: 12px; }
+
+/* ---------- Stopka licencyjna ---------- */
+.license-line {
+  width: 100%;
+  max-width: 472px;
+  margin: 20px auto 0;
+  font-size: 11px;
+  line-height: 1.65;
+  text-align: center;
+  color: rgba(166, 176, 210, 0.75);
+}
+.license-line a { color: rgba(207, 224, 255, 0.9); text-decoration: none; border-bottom: 1px dotted rgba(207, 224, 255, 0.4); }
+.license-line a:hover { color: #ffffff; border-bottom-style: solid; }
+
+/* ---------- Motyw jasny ---------- */
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #eef1fb;
+    --ink: #131a2e;
+    --muted: #4d5878;
+    --faint: #8a94b5;
+    --line: rgba(52, 74, 138, 0.18);
+    --line-strong: rgba(52, 74, 138, 0.36);
+    --card-hi: rgba(255, 255, 255, 0.96);
+    --card-lo: rgba(238, 242, 255, 0.96);
+    --chip: rgba(255, 255, 255, 0.75);
+    --accent-a: #4a7dff;
+    --accent-b: #5a63f0;
+    --accent-c: #8a4cf0;
+    --glow: rgba(90, 99, 240, 0.28);
+    --live: #0d9d63;
+    --grad-brand: linear-gradient(135deg, var(--accent-a) 0%, var(--accent-b) 46%, var(--accent-c) 100%);
+  }
+  body {
+    background:
+      radial-gradient(1100px 700px at 88% -18%, rgba(150, 130, 255, 0.32), transparent 55%),
+      radial-gradient(900px 620px at -14% 8%, rgba(96, 150, 255, 0.32), transparent 55%),
+      radial-gradient(1000px 760px at 50% 118%, rgba(64, 224, 190, 0.2), transparent 58%),
+      var(--bg);
+  }
+  body::before { opacity: 0.35; filter: invert(1); }
+  body::after { background-image: linear-gradient(rgba(52, 74, 138, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(52, 74, 138, 0.07) 1px, transparent 1px); }
+  .btn {
+    background: var(--grad-brand);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.55);
+    text-shadow: 0 1px 2px rgba(10, 15, 40, 0.35);
+  }
+  .adres { color: #2c3a6e; }
+  .mark { color: #ffffff; box-shadow: 0 14px 34px -10px var(--glow), inset 0 1.5px 0 rgba(255, 255, 255, 0.5); }
+  .grad { -webkit-text-fill-color: transparent; }
+  .license-line { color: rgba(77, 88, 120, 0.8); }
+  .license-line a { color: #2c3a6e; border-bottom-color: rgba(44, 58, 110, 0.4); }
+}
+
+/* ---------- Ruch ograniczony ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .progress::before { transform: none; opacity: 0.85; }
+}

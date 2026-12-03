@@ -14,8 +14,17 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const HUB = read('rejhub2/hub/loader.js');
 const HUB_CSS = read('rejhub2/hub/loader.css');
+const PAGES = [];
+(function walk(dir) {
+  for (const name of fs.readdirSync(path.join(root, 'rejhub2', dir))) {
+    if (name === 'node_modules') continue;
+    const rel = dir ? dir + '/' + name : name;
+    if (name.endsWith('.html')) PAGES.push(rel);
+    else if (fs.statSync(path.join(root, 'rejhub2', rel)).isDirectory()) walk(rel);
+  }
+})('');
 const LEGACY = read('js/loader.js');
-const LEGACY_CSS = read('css/loader.css');
+const LEGACY_CSS = read('hub/loader.css');
 const REVEAL = read('js/page-reveal.js');
 
 function checkSources() {
@@ -23,8 +32,9 @@ function checkSources() {
   assert.match(LEGACY, /var MIN_SHOW_MS = 3000;/, 'js/loader.js musi trzymać 3 s');
   assert.match(LEGACY, /var FADE_MS = 320;/, 'js/loader.js musi znać czas zanikania');
   assert.match(HUB, /var MIN_MS = 3000;/, 'hub/loader.js musi trzymać 3 s');
-  assert.match(HUB, /var STAGE_MS = 1000;/, 'nowa animacja co sekundę');
-  assert.match(HUB, /var DIP_MS = 140;/, 'przygaszenie przy podmianie znacznika');
+  assert.ok(!/MARKS|pickRotation|startRotation|stageTimer|swapMark|STAGE_MS|DIP_MS/.test(HUB),
+    'rotacja znaczników musi zniknąć (jeden: orbit)');
+  assert.match(HUB, /mark-orbit/, 'znacznik orbit nie istnieje w skrypcie');
 
   /* --- pasek postępu na trzech stronach ze starym loaderem --- */
   ['index.html', 'rejchat.html'].forEach((file) => {
@@ -34,14 +44,25 @@ function checkSources() {
 
   /* --- nakładka: bez rozmywania, pełne krycie --- */
   /* komentarze precz — sprawdzamy tylko realne deklaracje */
-  const overlay = HUB_CSS.slice(HUB_CSS.indexOf('#rj-page-loader {'), HUB_CSS.indexOf('#rj-page-loader .rj-loader-box'))
+  /* Nakładka żyje w hub/loader.css — wspólny, blokujący arkusz 25 stron.
+     index/rejchat mają kopię inline (legacy js/loader.js); reszta stron nie ma
+     żadnego innego źródła, więc bez tej reguły nakładka byłaby niewidoczna-nie-stała. */
+  const overlay = HUB_CSS.slice(HUB_CSS.indexOf('#rj-page-loader:not'), HUB_CSS.indexOf('#rj-page-loader:not([data-legacy]) .rj-loader-box'))
     .replace(/\/\*[\s\S]*?\*\//g, '');
   assert.ok(!/backdrop-filter/.test(overlay), 'nakładka nie może rozmywać tła (to powodowało lagi)');
-  assert.match(overlay, /background:/, 'nakładka ma pełne tło');
-  assert.match(overlay, /transition: opacity 0\.32s/, 'czas zanikania musi być stały');
-
-  /* --- jeden właściciel stylów nakładki --- */
-  assert.ok(!/^#rj-page-loader\s*\{/m.test(LEGACY_CSS), 'css/loader.css nie może dublować nakładki');
+  assert.match(overlay, /background:\s*var\(--rj-loader-bg\)/, 'nakładka ma pełne tło');
+  assert.match(overlay, /transition: opacity \.34s/, 'czas zanikania musi być stały');
+  assert.match(HUB_CSS, /#rj-page-loader:not\(\[data-legacy\]\)\.is-hidden/, 'brak stanu ukrycia nakładki');
+  assert.match(HUB_CSS, /rj-loader-failsafe/, 'brak bezpiecznika bez JS');
+  assert.match(HUB_CSS, /\.rj-loader-word/, 'brak adresu marki');
+  assert.match(HUB_CSS, /\.rj-progress\.is-indeterminate|\.rj-progress-fill/, 'brak paska postępu');
+  assert.match(HUB_CSS, /prefers-reduced-motion/, 'ograniczony ruch nie zdejmuje animacji');
+  PAGES.forEach((file) => {
+    const page = read('rejhub2/' + file);
+    if (!page.includes('id="rj-page-loader"')) return;
+    assert.match(page, /#rj-page-loader\{display:none!important\}/,
+      file + ': bez JavaScriptu nakładka zostanie na zawsze');
+  });
 
   /* --- wejście strony startuje w klatce zanikania nakładki --- */
   assert.ok(!/LOADER_FADE_MS/.test(REVEAL), 'page-reveal nie może czekać dodatkowych 340 ms po loaderze');
@@ -55,30 +76,22 @@ function checkSources() {
       (index ? 'hub/loader.js' : 'js/loader.js') + ': bez RejReveal treść odsłania loader');
   });
 
-  /* --- znaczniki nie mogą nachodzić na logo (kropki/bounce/cyfry) --- */
-  const markBase = HUB_CSS.slice(0, HUB_CSS.indexOf('#rj-page-loader {'));
-  const centered = ['.mark-dots b,', '.mark-bounce b,', '.mark-bubbles b,'];
-  centered.forEach((sel) => {
-    assert.ok(markBase.includes(sel), 'brak selektora logo dla ' + sel);
+  /* --- znacznik: tylko orbit (jeden, płynna podmiana, reszta usunięta) --- */
+  ['.mark-dots', '.mark-bounce', '.mark-bubbles', '.mark-numbers', 'mark-dots', 'mark-bounce', 'mark-bubbles',
+   'mark-numbers', '@keyframes loader-bounce'].forEach((gone) => {
+    assert.ok(!HUB_CSS.includes(gone), 'stary znacznik wrócił: ' + gone);
+    assert.ok(!HUB.includes(gone) && !LEGACY.includes(gone), 'skrypt znacznika wrócił: ' + gone);
   });
-  const logoRule = markBase.slice(markBase.indexOf('.mark-dots b,\n.mark-bounce b,\n.mark-bubbles b,'), markBase.indexOf('.mark-dots span,'));
-  assert.match(logoRule, /left:\s*50%/, 'logo ma być wyśrodkowane, nie w lewym górnym rogu');
-  assert.match(logoRule, /margin-left:\s*-13px/, 'logo musi mieć własne poziome wyśrodkowanie');
-  const dotsRule = markBase.slice(markBase.indexOf('.mark-dots span,'), markBase.indexOf('.mark-dots span:nth-child(1)'));
-  assert.match(dotsRule, /top:\s*46px/, 'kropki muszą siedzieć pod logo, nie pod nim');
-  /* Kropki i kreski muszą mieć RÓŻNE pozycje w poziomie — inaczej leżą na
-     sobie (zgłoszenie: „pierwsza zawsze nachodzi na drugą”). */
-  const dots = markBase.slice(markBase.indexOf('.mark-dots span:nth-of-type(1)'), markBase.indexOf('.mark-bounce span {'));
-  assert.match(dots, /nth-of-type\(1\)[^}]*left: 12px/, 'pierwsza kropka po lewej');
-  assert.match(dots, /nth-of-type\(2\)[^}]*left: 28px/, 'druga kropka w środku');
-  assert.match(dots, /nth-of-type\(3\)[^}]*left: 44px/, 'trzecia kropka po prawej');
-
-  const bounce = HUB_CSS.slice(HUB_CSS.indexOf('@keyframes loader-bounce'), HUB_CSS.indexOf('@keyframes loader-bubbles'));
-  const up = Number((bounce.match(/50%\s*\{\s*transform:\s*translateY\(-(\d+)px\)/) || [])[1]);
-  assert.ok(up > 0 && up <= 8, 'podskok max 8 px — inaczej kropka wchodzi w logo (' + up + ')');
-
-  /* --- znacznik ma płynną podmianę --- */
+  assert.match(HUB_CSS, /\.mark-orbit/, 'znacznik orbit nie istnieje');
+  assert.match(HUB_CSS, /@keyframes loader-spin/, 'orbita nie ma ruchu');
+  [LEGACY, HUB].forEach((source, i) => {
+    assert.ok(source.includes('rj-page-loader'), (i ? 'hub/loader.js' : 'js/loader.js') + ' nie zna nakładki');
+  });
   assert.match(HUB_CSS, /\.loader-mark\s*\{[^}]*transition: opacity 0\.14s/, 'znacznik przygasa przy podmianie');
+  /* Logo HTML jest pierwszym dzieckiem znacznika — pozycje liczone od span:nth-of-type. */
+  const noComments = HUB_CSS.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.doesNotMatch(noComments, /span:nth-child/, 'pozycje nie mogą liczyć logo jako dziecka numer 1');
+  assert.match(noComments, /span:nth-of-type/, 'pozycje znacznika liczone przez nth-of-type');
 }
 
 const overlayMarkup =
@@ -93,9 +106,7 @@ const overlayMarkup =
 function fast(source) {
   return source
     .replace('var MIN_MS = 3000;', 'var MIN_MS = 250;')
-    .replace('var STAGE_MS = 1000;', 'var STAGE_MS = 60;')
     .replace('var FADE_MS = 320;', 'var FADE_MS = 40;')
-    .replace('var DIP_MS = 140;', 'var DIP_MS = 10;')
     .replace('setTimeout(hide, 9000);', 'setTimeout(hide, 3000);');
 }
 
@@ -114,30 +125,19 @@ async function checkRotation() {
   const w = dom.window;
   const d = w.document;
   const mark = d.querySelector('.loader-mark');
-  const seen = [];
-  const observer = new w.MutationObserver(() => {
-    const current = Array.from(mark.classList).find((name) => name.startsWith('mark-'));
-    if (!seen.includes(current)) seen.push(current);
-  });
-  observer.observe(mark, { attributes: true, attributeFilter: ['class'] });
-
-  /* 4 sekundy w skróconej skali = cztery zmiany animacji */
-  await wait(320);
-  observer.disconnect();
-
-  assert.equal(seen.length, 3, 'rotacja ma trzy różne animacje, bez powtórek: ' + seen.join(', '));
+  assert.ok(mark.classList.contains('mark-orbit'), 'znacznik na starcie to orbit');
   assert.equal(d.querySelectorAll('.loader-mark').length, 1, 'w DOM jest tylko jeden znacznik — animacje nie nachodzą');
 
-  /* nakładka chowa się po minimum, a treść odsłania dopiero po zaniknięciu */
+  /* nakładka chowa się po minimum (fast: 250 ms), a treść odsłania dopiero po zaniknięciu */
+  await wait(420);
   const overlay = d.getElementById('rj-page-loader');
   assert.ok(overlay.classList.contains('is-hidden'), 'nakładka schowana po minimum');
-  await wait(80);
+  await wait(120);
   assert.ok(!d.documentElement.classList.contains('rj-booting'), 'treść odsłonięta po zaniknięciu nakładki');
 
-  /* rotacja zatrzymana — nic nie animuje się po schowaniu */
-  const last = Array.from(mark.classList).find((name) => name.startsWith('mark-'));
+  /* znacznik zostaje orbit — nic nie podlega podmianie po schowaniu */
   await wait(200);
-  assert.equal(Array.from(mark.classList).find((name) => name.startsWith('mark-')), last, 'po schowaniu rotacja staje');
+  assert.ok(mark.classList.contains('mark-orbit'), 'po schowaniu znacznik nadal jest orbit');
 
   dom.window.close();
 }

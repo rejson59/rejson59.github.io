@@ -54,15 +54,11 @@ var PRIVATE_NAV = /^\/(?:api|login|logowanie|panel|admin|profil|konto-demo|w-bud
 var ASSET_EXT = /\.(?:css|m?js|json|map|svg|png|jpe?g|webp|avif|gif|ico|woff2?|ttf|otf)$/i;
 var FONT_HOSTS = { 'fonts.googleapis.com': 1, 'fonts.gstatic.com': 1 };
 
-/* Małe, niezmienne pliki pobierane od razu po instalacji. Tapety są potrzebne
-   do pierwszej klatki, a ikona do powiadomień — bez nich offline wygląda pusto. */
+/* Małe, niezmienne pliki pobierane od razu po instalacji. Tapety nie są już
+   częścią powłoki (REJ//ONE — zero tapet), więc precache trzyma same symbole. */
 var PRECACHE = [
   '/favicon.svg',
-  '/hub/brand-mark.svg',
-  '/hub/wallpaper-1280.webp',
-  '/hub/wallpaper-mobile.webp',
-  '/hub/wallpaper-glass.webp',
-  '/hub/wallpaper-glass-light.webp'
+  '/hub/brand-mark.svg'
 ];
 
 function noop() {}

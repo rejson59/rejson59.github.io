@@ -43,6 +43,49 @@
   var shown = document.getElementById("rj-przeniesienie-adres");
   if (shown) shown.textContent = "rejhub.vercel.app" + path;
 
+  /* Przycisk kopiowania adresu — wygoda, gdy przekierowanie nie rusza
+     (np. skrypt zablokowany agresywnym blokerem). Bez JS przycisk
+     jest po prostu martwy, więc chowamy go <noscript> w stylach. */
+  var copyBtn = document.getElementById("rj-przeniesienie-copy");
+  if (copyBtn) {
+    copyBtn.hidden = false;
+    var copyTimer = 0;
+    var baseLabel = copyBtn.getAttribute("aria-label") || "Kopiuj adres";
+
+    var markCopied = function () {
+      copyBtn.classList.add("is-copied");
+      copyBtn.setAttribute("aria-label", "Skopiowano adres");
+      window.clearTimeout(copyTimer);
+      copyTimer = window.setTimeout(function () {
+        copyBtn.classList.remove("is-copied");
+        copyBtn.setAttribute("aria-label", baseLabel);
+      }, 1800);
+    };
+
+    var legacyCopy = function (text) {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.top = "0";
+      area.style.left = "0";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand("copy"); markCopied(); } catch (error) { /* schowek niedostępny — nic się nie stanie */ }
+      document.body.removeChild(area);
+    };
+
+    copyBtn.addEventListener("click", function () {
+      var nav = window.navigator;
+      if (nav && nav.clipboard && typeof nav.clipboard.writeText === "function") {
+        nav.clipboard.writeText(target).then(markCopied, function () { legacyCopy(target); });
+      } else {
+        legacyCopy(target);
+      }
+    });
+  }
+
   /* `replace`, żeby „Wstecz” nie wracało na starą stronę i nie zapętlało
      przekierowania. */
   window.location.replace(target);

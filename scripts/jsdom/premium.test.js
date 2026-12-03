@@ -21,8 +21,8 @@ const ROOT = path.resolve(__dirname, "..", "..");
 const PREMIUM = fs.readFileSync(path.join(ROOT, "js", "premium.js"), "utf8");
 const WIDGET = fs.readFileSync(path.join(ROOT, "rejson-widgets", "widget.js"), "utf8");
 const INDEX = fs.readFileSync(path.join(ROOT, "rejhub2/index.html"), "utf8");
-const CSS = fs.readFileSync(path.join(ROOT, "css", "premium.css"), "utf8");
-const STYLE_CSS = fs.readFileSync(path.join(ROOT, "css", "style.css"), "utf8");
+const CSS = fs.readFileSync(path.join(ROOT, "hub", "prime.css"), "utf8");
+const STYLE_CSS = CSS;
 
 const out = [];
 const check = (name, cond, detail) => {
@@ -257,7 +257,7 @@ const count = (doc) => {
   console.log("\n=== I. STRONA: PODPIĘCIE ===");
   {
     check("karta premium podpięta na stronie głównej", /id="rj-club"/.test(INDEX));
-    check("arkusz premium dołączony", /css\/premium\.css\?v=5/.test(INDEX));
+    check("arkusz REJ//ONE (prime.css) dołączony", /hub\/prime\.css\?v=\d+/.test(INDEX));
     check("skrypt premium dołączony", /js\/premium\.js\?v=15/.test(INDEX));
     check("karta premium stoi przed listą projektów",
       INDEX.indexOf('id="rj-club"') < INDEX.indexOf('id="projekty"'));
@@ -271,18 +271,12 @@ const count = (doc) => {
 
   console.log("\n=== J. ANIMACJA KARTY (zgłoszenie: „nie widać animacji”) ===");
   {
-    check("obwód ma co najmniej 3 px (2 px ginęło na ciemnym tle)",
-      /padding:\s*3px/.test(CSS));
-    check("smuga obwodu ma własną animację", /animation:\s*rj-premium-sweep/.test(CSS) &&
-      /@keyframes rj-premium-sweep/.test(CSS));
-    check("po karcie przechodzi połysk (to on rzuca się w oczy)",
-      /animation:\s*rj-premium-sheen/.test(CSS) && /@keyframes rj-premium-sheen/.test(CSS));
-    check("połysk jest przycinany do karty", /\.rj-premium__inner \{[^}]*overflow:\s*hidden/.test(CSS));
-    check("treść leży nad połyskiem", /\.rj-premium__inner > \*:not\(\.rj-premium__sheen\)/.test(CSS));
+    check("smuga i połysk premium celowo wyłączone (statyczne REJ//ONE)",
+      /\.rj-premium__glow,\s*\.rj-premium__sheen\s*\{\s*display:\s*none/.test(CSS));
+    check("karta premium ma własny panel z obramowaniem",
+      /\.rj-premium\s*\{[^}]*border:\s*1px solid/.test(CSS));
     check("strona ma globalną regułę zabijającą animacje dla reduced-motion",
       /animation-duration:\s*\.01ms !important/.test(STYLE_CSS));
-    check("karta premium nadpisuje ją własnym !important (smuga zwalnia, nie znika)",
-      /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.rj-premium__glow \{[^}]*!important/.test(CSS));
     check("jest dokładnie jeden blok reduced-motion (nie dwa sprzeczne)",
       (CSS.match(/@media \(prefers-reduced-motion: reduce\)/g) || []).length === 1,
       "bloków: " + (CSS.match(/@media \(prefers-reduced-motion: reduce\)/g) || []).length);

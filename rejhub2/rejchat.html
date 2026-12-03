@@ -56,8 +56,8 @@
     (function () {
       try {
         var saved = localStorage.getItem("theme");
-        if (saved === "light" || saved === "dark") {
-          document.documentElement.dataset.theme = saved;
+        if (/^(dark|light)$/.test(saved || "")) {
+          document.documentElement.setAttribute("data-theme", saved);
         }
       } catch (e) { /* localStorage niedostępne — zostaje motyw ciemny */ }
     })();
@@ -278,18 +278,14 @@
 
   <link rel="preconnect" href="https://hzbqzfimtroixnldzjeq.supabase.co" crossorigin>
 
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="/css/style.css?v=2026-11-12-posters-1">
-  <link rel="stylesheet" href="/css/liquid.css?v=2026-10-19-1">
-  <link rel="stylesheet" href="/css/responsive.css?v=3">
-  <link rel="stylesheet" href="css/community.css?v=2026-11-12-nogreen">
+      <link rel="stylesheet" href="/hub/prime.css?v=10">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/css/community.css?v=2026-11-12-nogreen">
 
-  <link rel="stylesheet" href="css/loader.css?v=11" media="all">
   <script src="/js/motion-unlock.js?v=1"></script>
   <script src="/js/shell-cache.js?v=1" defer></script>
-  <script defer src="js/loader.js?v=22"></script>
-  <noscript><link rel="stylesheet" href="css/loader.css?v=11"></noscript>
-  <script defer src="js/error-reporter.js?v=3"></script>
+  <script defer src="/js/loader.js?v=22"></script>
+  <script defer src="/js/error-reporter.js?v=3"></script>
   <script defer src="/js/liquid-nav.js?v=1"></script>
 
   <link rel="stylesheet" href="/css/rejchat.css?v=8">
@@ -321,35 +317,25 @@
   <link rel="stylesheet" href="/css/rejchat-translate.css?v=3">
 
   <link rel="stylesheet" href="/css/side-ads.css?v=5">
-  <link rel="stylesheet" href="/css/mobile-ads.css?v=10">
-  <link rel="stylesheet" href="/css/shared-topbar.css?v=5">
+  <link rel="preload" href="/css/mobile-ads.css?v=10" as="style" data-rj-css>
+  <noscript><link rel="stylesheet" href="/css/mobile-ads.css?v=10"></noscript>
   <noscript><link rel="stylesheet" href="/css/shared-topbar-nojs.css?v=2"></noscript>
   <link rel="stylesheet" href="/css/rejchat-notifications.css?v=3">
-  <link rel="stylesheet" href="/hub/glass2.css?v=18">
-  <link rel="stylesheet" href="/hub/lg-glass.css?v=7">
-  <link rel="stylesheet" href="/hub/lg-panels.css?v=2">
-  <link rel="stylesheet" href="/css/glass-update.css?v=5">
-  <script src="/hub/lg-glass.js?v=8"></script>
-  <script src="/hub/lg-engine.js?v=10" defer></script>
-  <script src="/hub/lg-themes.js?v=10" defer></script>
-  <link rel="stylesheet" href="/hub/loader.css?v=4">
+  <link rel="stylesheet" href="/hub/loader.css?v=7">
   <link rel="stylesheet" href="/css/text-filter.css?v=1">
   <link rel="stylesheet" href="/css/push.css?v=2">
-  <link rel="stylesheet" href="/css/topbar-split.css?v=7">
   <link rel="stylesheet" href="/css/page-reveal.css?v=2">
-  <link rel="stylesheet" href="/hub/island.css?v=22">
-  <link rel="stylesheet" href="/css/scrollbar.css?v=1">
-  <link rel="stylesheet" href="/css/performance.css?v=2">
-  <link rel="stylesheet" href="/css/potato.css?v=1">
+  <link rel="preload" href="/hub/island.css?v=22" as="style" data-rj-css>
+  <noscript><link rel="stylesheet" href="/hub/island.css?v=22"></noscript>
+  <link rel="preload" href="/css/potato.css?v=1" as="style" data-rj-css>
+  <noscript><link rel="stylesheet" href="/css/potato.css?v=1"></noscript>
   <link rel="stylesheet" href="/css/rejchat-viewport.css?v=4">
   <link rel="stylesheet" href="/css/rejchat-shell.css?v=1">
-  <link rel="stylesheet" href="/css/social-links.css?v=1">
-  <link rel="stylesheet" href="/css/glass-last.css?v=4">
-  <link rel="stylesheet" href="/hub/lg-v2.css?v=6">
-  <link rel="stylesheet" href="/hub/lg-themes.css?v=10">
   <!-- Tryb ziemniaka: ręczny wybór działa od pierwszego malowania. -->
   <script>try{if(localStorage.getItem('rj_potato')==='on')document.documentElement.classList.add('rj-potato')}catch(e){}</script>
   <script src="/js/potato.js?v=3" defer></script>
+  <script defer src="/js/css-lazy.js?v=1"></script>
+  <script defer src="/hub/prime.js?v=3"></script>
 </head>
 <body class="rj-community community-page">
     <div id="rj-page-loader" data-legacy="1" aria-hidden="true">
@@ -778,14 +764,14 @@
   </footer>
 
   <script defer src="/js/rj-net.js?v=2"></script>
-  <script defer src="js/view-tracker.js?v=13"></script>
+  <script defer src="/js/view-tracker.js?v=13"></script>
   <script defer src="/js/rejchat-profiles.js?v=3"></script>
   <script defer src="/js/rejchat-photos.js?v=3"></script>
   <script defer src="/js/rejchat-scroll.js?v=3"></script>
   <script defer src="/js/rejchat-emoji.js?v=2"></script>
   <script defer src="/js/rejchat-message-ui.js?v=4"></script>
   <script defer src="/js/rejchat-translate.js?v=3"></script>
-  <script defer src="js/community.js?v=2026-11-24-owner"></script>
+  <script defer src="/js/community.js?v=2026-11-24-owner"></script>
   <script defer src="/js/rejchat.js?v=11"></script>
   <script defer src="/js/rejchat-reactions.js?v=7"></script>
   <script defer src="/js/rejchat-details.js?v=3"></script>
@@ -801,9 +787,7 @@
   <noscript><div class="rj-mobile-ads-spacer" aria-hidden="true"></div><aside id="rj-mobile-ads" aria-label="Mini reklamy i promocje"><span class="rj-mobile-ads-label">mini reklamy</span><div class="rj-mobile-ads-frame"><div class="rj-mobile-ads-items" tabindex="0" aria-label="Mini reklamy i promocje (przewijane)"><a class="rj-mobile-ad rj-mobile-ad--chat" href="/rejchat"><span class="rj-mobile-ad-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="rj-mobile-ad-copy"><span class="rj-mobile-ad-title">RejChat · pogadaj</span><span class="rj-mobile-ad-desc">Czat na żywo ze społecznością</span></span></a><a class="rj-mobile-ad rj-mobile-ad--site" href="/uslugi"><span class="rj-mobile-ad-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01M8 14h8"/></svg></span><span class="rj-mobile-ad-copy"><span class="rj-mobile-ad-title">Masz pomysł na stronę?</span><span class="rj-mobile-ad-desc">Zamów stronę lub projekt</span></span></a><a class="rj-mobile-ad rj-mobile-ad--offer" href="/partnerstwo#propozycja"><span class="rj-mobile-ad-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10 11-5v14L4 14zM4 10v4m3.5 1 1.5 4h3l-1-3.3M18 9l2-2m-2 5h3m-3 3 2 2"/></svg></span><span class="rj-mobile-ad-copy"><span class="rj-mobile-ad-title">Podziel się czymś</span><span class="rj-mobile-ad-desc">Partnerstwo i współpraca</span></span></a><a class="rj-mobile-ad rj-mobile-ad--house" href="/rejfile"><span class="rj-mobile-ad-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v13H6z"/><path d="M14 3v5h4M12 16V10m-2 2 2-2 2 2"/></svg></span><span class="rj-mobile-ad-copy"><span class="rj-mobile-ad-title">RejFile · wyślij plik</span><span class="rj-mobile-ad-desc">Duże pliki i szybkie linki</span></span></a></div></div><span class="rj-mobile-ads-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></aside></noscript>
 <dialog id="rc-message-dialog" class="rc-message-dialog" aria-labelledby="rc-message-title"><div class="rc-dialog-head"><div><small>SZCZEGÓŁY WIADOMOŚCI</small><h2 id="rc-message-title">Odczyty i reakcje</h2></div><button type="button" id="rc-dialog-close" aria-label="Zamknij">✕</button></div><p class="rc-dialog-note">Odczyt oznacza, że wiadomość była widoczna na ekranie — nie jest dowodem, że ktoś przeczytał jej treść.</p><div id="rc-message-details" role="status" aria-live="polite"></div></dialog>
   <script src="/hub/hub-shell.js?v=5" defer></script>
-  <script src="/js/glass-lens.js?v=2" defer></script>
-  <script src="/hub/loader.js?v=4" defer></script>
-  <nav class="social-links" aria-label="Profile rejson59 w mediach społecznościowych">
+<nav class="social-links" aria-label="Profile rejson59 w mediach społecznościowych">
     <a class="social-link" href="https://www.instagram.com/rejson59/" target="_blank" rel="noopener noreferrer me" aria-label="Instagram rejson59 (@rejson59) — otwiera się w nowej karcie">
       <span class="social-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg></span>
       <span class="social-name">Instagram</span>
@@ -822,10 +806,8 @@
   <script defer src="/js/push.js?v=4"></script>
   <script defer src="/js/rejchat-media-toggle.js?v=1"></script>
   <script defer src="/js/page-index.js?v=1"></script>
-  <script defer src="/js/topbar-split.js?v=3"></script>
-  <script defer src="/js/page-reveal.js?v=6"></script>
-<script defer src="/js/scrollbar.js?v=1"></script>
-  <script defer src="/js/install-prompt.js?v=2"></script>
+<script defer src="/js/page-reveal.js?v=6"></script>
+<script defer src="/js/install-prompt.js?v=2"></script>
   <script defer src="/js/chat-viewport.js?v=2"></script>
     <script defer src="/js/native-shell.js?v=2"></script>
   <script defer src="/js/app-update.js?v=3"></script>

@@ -3011,13 +3011,6 @@
       sheet.rel = "stylesheet";
       sheet.href = stylesheetUrl();
       shadow.appendChild(sheet);
-      /* Ten sam materiał, co na stronie: obramowanie, refleks i — gdy
-         przeglądarka potrafi — ugięcie krawędzi. Arkusz jest wspólny, żeby
-         wyspa nie miała własnej, rozjeżdżającej się recepty na szkło. */
-      var glassSheet = document.createElement("link");
-      glassSheet.rel = "stylesheet";
-      glassSheet.href = stylesheetUrl().replace(/island\.css(\?.*)?$/, "lg-glass.css") + "?v=1";
-      shadow.appendChild(glassSheet);
     }
 
     root = document.createElement("div");

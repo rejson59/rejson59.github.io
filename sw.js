@@ -157,7 +157,7 @@ self.addEventListener("fetch", function (event) {
               var safeSlug = slug.replace(/[^A-Za-z0-9._-]/g, "");
               var inject = "";
               if (html.indexOf("view-tracker.js") === -1) {
-                inject += '\n<script src="/js/view-tracker.js?v=9" defer></script>';
+                inject += '\n<script src="/js/view-tracker.js?v=13" defer></script>';
               }
               // Sam komentarz z przykładem nie oznacza, że skrypt istnieje.
               var scriptHtml = html.replace(/<!--[\s\S]*?-->/g, "");
@@ -175,13 +175,8 @@ self.addEventListener("fetch", function (event) {
                 inject += '\n<script src="/js/media-capture.js?v=2" defer></script>';
               }
               if (!hasIslandScript) {
-                inject += '\n<script src="/hub/island.js?v=19" data-project="' + safeSlug + '" data-project-name="' + safeSlug + '" data-hub-base="https://rejhub.vercel.app" defer></script>';
-                inject += '\n<link rel="stylesheet" href="/hub/island.css?v=19">';
-              /* Wyspa bez materiału wyglądałaby na obcą: dock miałby stary
-                 wygląd, a strona projektu nowy. Ta sama recepta co na
-                 RejHubie — jeden plik, jedno miejsce. */
-              inject += '\n<link rel="stylesheet" href="/hub/lg-glass.css?v=5">';
-              inject += '\n<script src="/hub/lg-glass.js?v=5" defer></script>';
+                inject += '\n<script src="/hub/island.js?v=22" data-project="' + safeSlug + '" data-project-name="' + safeSlug + '" data-hub-base="https://rejhub.vercel.app" defer></script>';
+                inject += '\n<link rel="stylesheet" href="/hub/island.css?v=22">';
               }
               /* Ten sam projekt mógł wcześniej odwiedzić RejHub, gdzie
                  hub-shell wyrejestrował workera. Skoro strona właśnie
@@ -193,7 +188,7 @@ self.addEventListener("fetch", function (event) {
               // z podróży rakietą. Nigdy nie dotyczy iframe.
               var portalHead = /^\/[A-Za-z0-9._-]+\//.test(url.pathname) &&
                 /<head\b[^>]*>/i.test(html) && /<\/head\s*>/i.test(html) && !/<script\b[^>]*\bsrc\s*=\s*(["'])[^"']*portal-arrival\.js(?:\?[^"']*)?\1/i.test(scriptHtml)
-                ? '<link rel="stylesheet" href="/css/portal.css?v=17" data-rj-portal-style><script src="/js/portal-arrival.js?v=16"></script>' : "";
+                ? '<link rel="stylesheet" href="/css/portal.css?v=18" data-rj-portal-style><script src="/js/portal-arrival.js?v=16"></script>' : "";
               // Zachowujemy politykę CSP projektu, ale wstawiamy wyjście przed
               // blokującymi skryptami, o ile jest już za wszystkimi meta CSP.
               /* Strony, które mają jeszcze wpisany stary widget, tracą ten

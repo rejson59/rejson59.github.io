@@ -339,7 +339,16 @@ const ok = (body, headers) => new Response(body, { status: 200, headers: Object.
     install({ waitUntil: (promise) => waited.push(promise) });
     await Promise.all(waited);
     const assets = worker.stores.get('rj-shell-assets-v4');
-    check('precache zapisany', () => assert.ok(assets && assets.size >= 4, 'plików: ' + (assets ? assets.size : 0)));
+    check('precache zapisany', () => assert.ok(assets && assets.size >= 2, 'plików: ' + (assets ? assets.size : 0)));
+    /* Powłoka precachuje same symbole (zero tapet) — każdy wpis musi istnieć na Vercelu. */
+    const precache = (swSource.match(/var PRECACHE = \[([\s\S]*?)\]/) || [])[1]
+      .split(',').map((s) => s.replace(/['\s]/g, '')).filter(Boolean);
+    precache.forEach((url) => {
+      check('precache: ' + url + ' istnieje', () => assert.ok(fs.existsSync(path.join(root, 'rejhub2', url))));
+    });
+    check('precache bez tapet i bez arkuszy (wersje się zmieniają — psułyby kaskadę)', () => {
+      assert.ok(!precache.some((u) => /wallpaper|\.css|prime|island|loader/i.test(u)), precache.join(','));
+    });
   }
 
   /* 10. Aktywacja: stare wersje cache znikają, obce cache zostają. */

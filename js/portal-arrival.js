@@ -109,7 +109,7 @@
   if (!sheet || !sheet.sheet) return;
   var version = 0; try { version = Number(new URL(sheet.href, location.href).searchParams.get('v')) || 0; } catch (e) {}
   if (version >= 17) { mount(); return; }
-  var fresh = document.createElement('link'); fresh.rel = 'stylesheet'; fresh.href = '/css/portal.css?v=17';
+  var fresh = document.createElement('link'); fresh.rel = 'stylesheet'; fresh.href = '/css/portal.css?v=18';
   fresh.addEventListener('load', mount, {once:true});
   (document.head || document.documentElement).appendChild(fresh);
 })();
