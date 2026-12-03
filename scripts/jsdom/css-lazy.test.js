@@ -57,11 +57,11 @@ check("nie używamy inline onload (CSP by go zablokował)", () => {
 });
 
 check("arkusz, który stylizuje karty na pierwszym ekranie, NIE jest odroczony", () => {
-  /* glass2.css maluje .project-card na starcie — odroczenie go powodowałoby
+  /* prime.css maluje całą stronę na starcie — odroczenie go powodowałoby
      przeskok wyglądu (FOUC). Ta asercja zapobiega „optymalizacji” na ślepo. */
-  const blocking = index.match(/<link[^>]+rel="stylesheet"[^>]+glass2\.css[^>]*>/);
-  assert.ok(blocking, "glass2.css musi blokować render");
-  return "glass2.css w ścieżce krytycznej";
+  const blocking = index.match(/<link[^>]+rel="stylesheet"[^>]+prime\.css[^>]*>/);
+  assert.ok(blocking, "prime.css musi blokować render");
+  return "prime.css w ścieżce krytycznej";
 });
 
 check("css-lazy.js podłącza arkusz dopiero po DOMContentLoaded", () => {

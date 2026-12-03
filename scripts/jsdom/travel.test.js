@@ -5,7 +5,7 @@ const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const home=new JSDOM(read('rejhub2/index.html')).window.document;
 const links=[...home.querySelectorAll('.showcase-item a[data-journey]')]; assert.equal(links.length,18);
 for(const a of links) { assert.match(a.href,/^https:\/\/rejson59\.github\.io\/[^/]+\/$/); assert.equal(a.target,'_blank'); assert.match(a.rel,/noopener/); assert.match(a.rel,/noreferrer/); }
-assert.ok(home.querySelector('[data-tilt]')); assert.ok(home.querySelector('script[src^="js/rocket-open.js"]'));
+assert.ok(home.querySelector('[data-tilt]')); assert.ok(home.querySelector('script[src^="/js/rocket-open.js"]'));
 assert.doesNotMatch(read('js/app.js'),/journeyUrl|\/podroz\/\?projekt/);
 assert.match(read('js/app.js'),/card-preview.*esc\(p.liveUrl\)/);
 assert.match(read('js/app.js'),/btn-live btn-journey btn-sm.*esc\(p.liveUrl\)/);
@@ -14,12 +14,12 @@ assert.match(read('js/app.js'),/btn-live btn-journey btn-sm.*esc\(p.liveUrl\)/);
    pigułka nie wróciła przez podmianę szablonu albo arkusza. */
 assert.equal(/btn-feedback/.test(read('js/app.js')), false, 'app.js nie tworzy starej pigułki');
 assert.equal(/btn-feedback/.test(read('rejhub2/index.html')), false, 'strona główna nie ma starej pigułki');
-assert.equal(/btn-feedback|feedback-pill-dot/.test(read('css/style.css')), false, 'arkusz nie ma stylów starej pigułki');
+assert.equal(/btn-feedback|feedback-pill-dot/.test(read('hub/prime.css')), false, 'arkusz nie ma stylów starej pigułki');
 /* Nowa strona 404 to zwykła strona błędu — podróż przez portal została tylko w /podroz i /portal. */
 assert.match(read('js/portal-legacy.js'),/location.replace\('\/podroz\/\?projekt=/);
 assert.match(read('rejhub2/podroz/index.html'),/travel-legacy\.js/);
 assert.match(read('sw.js'),/\(\?:portal\|podroz\)/);
-for(const color of ['#b9d3ff','#6aa6ff','#3f6fbe']) { assert.ok(read('css/loader.css').includes(color)); assert.ok(read('assets/travel-rocket.svg').includes(color)); }
+for(const color of ['#b9d3ff','#6aa6ff','#3f6fbe']) { assert.ok(read('assets/travel-rocket.svg').includes(color)); }
 
 const dom=new JSDOM('<article data-repo="Test"><a data-journey href="/Test/" target="_blank" rel="noopener noreferrer"><span>Test</span></a></article><article data-repo="External"><a id="external" data-journey href="https://example.org/" target="_blank">Zewnątrz</a></article>',{url:'https://rejson59.github.io/',runScripts:'outside-only',virtualConsole:new VirtualConsole()});
 let calls=0, store={private:'secret'}, dest='', child={sessionStorage:{clear:()=>{store={};},setItem:(k,v)=>store[k]=v},document:dom.window.document.implementation.createHTMLDocument(''),opener:{},location:{replace:(v)=>dest=v}};

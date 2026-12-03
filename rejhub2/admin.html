@@ -54,8 +54,8 @@
     (function () {
       try {
         var saved = localStorage.getItem("theme");
-        if (saved === "light" || saved === "dark") {
-          document.documentElement.dataset.theme = saved;
+        if (/^(dark|light)$/.test(saved || "")) {
+          document.documentElement.setAttribute("data-theme", saved);
         }
       } catch (e) {}
     })();
@@ -65,22 +65,19 @@
 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="/css/style.css?v=2026-11-12-posters-1">
-  <link rel="stylesheet" href="/css/liquid.css?v=2026-10-19-1">
-  <link rel="stylesheet" href="/css/responsive.css?v=3">
-  <link rel="stylesheet" href="rejson-widgets/css/studio.css?v=3">
+      <link rel="stylesheet" href="/hub/prime.css?v=10">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/rejson-widgets/css/studio.css?v=3">
 
-  <link rel="stylesheet" href="rejson-widgets/css/admin.css?v=2026-11-12-nogreen">
+  <link rel="stylesheet" href="/rejson-widgets/css/admin.css?v=2026-11-12-nogreen">
 
-  <link rel="stylesheet" href="css/admin-panel.css?v=2026-11-12-nogreen">
+  <link rel="stylesheet" href="/css/admin-panel.css?v=2026-11-12-nogreen">
 
-  <link rel="stylesheet" href="css/rejchat-moderation.css?v=5">
+  <link rel="stylesheet" href="/css/rejchat-moderation.css?v=5">
 
-  <link rel="stylesheet" href="css/admin-partner.css?v=1">
+  <link rel="stylesheet" href="/css/admin-partner.css?v=1">
 
-  <link rel="stylesheet" href="/css/rejchat.css?v=1">
-  <script src="/js/motion-unlock.js?v=1"></script>
+<script src="/js/motion-unlock.js?v=1"></script>
   <script src="/js/shell-cache.js?v=1" defer></script>
   <script defer src="/js/rj-net.js?v=2"></script>
   <script defer src="/js/rejchat-profiles.js?v=3"></script><script defer src="/js/rejchat-notifications.js?v=8"></script><script defer src="/js/premium.js?v=15"></script>
@@ -92,34 +89,24 @@
   <link rel="stylesheet" href="/css/admin-rebuild.css?v=3">
   <link rel="stylesheet" href="/css/admin-memes.css?v=1">
 
-  <link rel="stylesheet" href="/css/shared-topbar.css?v=5">
   <noscript><link rel="stylesheet" href="/css/shared-topbar-nojs.css?v=2"></noscript>
   <link rel="stylesheet" href="/css/rejchat-notifications.css?v=3">
-  <link rel="stylesheet" href="/hub/glass2.css?v=18">
-  <link rel="stylesheet" href="/hub/lg-glass.css?v=7">
-  <link rel="stylesheet" href="/hub/lg-panels.css?v=2">
-  <link rel="stylesheet" href="/css/glass-update.css?v=5">
-  <script src="/hub/lg-glass.js?v=8"></script>
-  <script src="/hub/lg-engine.js?v=10" defer></script>
-  <script src="/hub/lg-themes.js?v=10" defer></script>
-  <link rel="stylesheet" href="/hub/loader.css?v=4">
+  <link rel="stylesheet" href="/hub/loader.css?v=7">
   <link rel="stylesheet" href="/css/text-filter.css?v=1">
   <link rel="stylesheet" href="/css/push.css?v=2">
-  <link rel="stylesheet" href="/css/topbar-split.css?v=7">
   <link rel="stylesheet" href="/css/page-reveal.css?v=2">
-  <link rel="stylesheet" href="/hub/island.css?v=22">
-  <link rel="stylesheet" href="/css/scrollbar.css?v=1">
-  <link rel="stylesheet" href="/css/performance.css?v=2">
-  <link rel="stylesheet" href="/css/potato.css?v=1">
-  <link rel="stylesheet" href="/css/social-links.css?v=1">
-  <link rel="stylesheet" href="/css/glass-last.css?v=4">
-  <link rel="stylesheet" href="/hub/lg-v2.css?v=6">
-  <link rel="stylesheet" href="/hub/lg-themes.css?v=10">
+  <link rel="preload" href="/hub/island.css?v=22" as="style" data-rj-css>
+  <noscript><link rel="stylesheet" href="/hub/island.css?v=22"></noscript>
+  <link rel="preload" href="/css/potato.css?v=1" as="style" data-rj-css>
+  <noscript><link rel="stylesheet" href="/css/potato.css?v=1"></noscript>
   <!-- Tryb ziemniaka: ręczny wybór działa od pierwszego malowania. -->
   <script>try{if(localStorage.getItem('rj_potato')==='on')document.documentElement.classList.add('rj-potato')}catch(e){}</script>
   <script src="/js/potato.js?v=3" defer></script>
+  <script defer src="/js/css-lazy.js?v=1"></script>
+  <script defer src="/hub/prime.js?v=3"></script>
 </head>
 <body class="rj-admin">
+  <noscript><style>#rj-page-loader{display:none!important}</style></noscript>
   <div id="rj-page-loader" aria-hidden="true">
     <div class="rj-loader-box">
       <div class="loader-mark mark-orbit">
@@ -742,7 +729,6 @@
       </div>
     </section>
 
-
     <section id="tab-partnership" role="tabpanel" aria-label="Zapytania o partnerstwo" hidden>
       <div class="adm-section-head"><div><h2 class="adm-section-title">🤝 Zapytania o partnerstwo</h2><p class="adm-section-sub">Prywatne wiadomości z formularza. Odpowiadaj bezpośrednio na podany e-mail. Pokazujemy ostatnie 100 zapytań.</p></div><button class="btn btn-glass btn-sm" id="partner-admin-refresh" type="button">Odśwież</button></div>
       <div id="partner-admin-list" class="partner-admin-list" aria-live="polite">Otwórz zakładkę, aby wczytać wiadomości.</div>
@@ -783,8 +769,6 @@
       </div>
 
     </section>
-
-
 
     <section id="tab-memes" role="tabpanel" aria-label="Kolejka memów RejMeme" hidden>
       <div class="adm-section-head">
@@ -868,21 +852,20 @@
 
   <div class="toast-banner" id="admin-toast" hidden></div>
 
-  <script src="rejson-widgets/js/supabase-config.js"></script>
-  <script src="rejson-widgets/js/admin.js?v=4"></script>
-  <script src="js/view-tracker.js?v=13" defer></script>
-  <script src="js/error-reporter.js?v=3" defer></script>
-  <script src="js/admin-errors.js?v=1"></script>
-  <script src="js/admin-partner.js?v=1"></script>
-  <script src="js/admin-rejchat-moderation.js?v=9"></script>
-  <script src="js/admin-panel.js?v=2026-11-24-owner"></script>
+  <script src="/rejson-widgets/js/supabase-config.js"></script>
+  <script src="/rejson-widgets/js/admin.js?v=4"></script>
+  <script src="/js/view-tracker.js?v=13" defer></script>
+  <script src="/js/error-reporter.js?v=3" defer></script>
+  <script src="/js/admin-errors.js?v=1"></script>
+  <script src="/js/admin-partner.js?v=1"></script>
+  <script src="/js/admin-rejchat-moderation.js?v=9"></script>
+  <script src="/js/admin-panel.js?v=2026-11-24-owner"></script>
   <script defer src="/js/admin-memes.js?v=1"></script>
   <script defer src="/js/admin-server.js?v=2"></script>
   <script defer src="/js/media-capture.js?v=2"></script>
   <script defer src="/hub/island.js?v=22" data-project="rejhub" data-project-name="RejHub"></script>
   <script src="/hub/hub-shell.js?v=5" defer></script>
-  <script src="/hub/loader.js?v=4" defer></script>
-  <nav class="social-links" aria-label="Profile rejson59 w mediach społecznościowych">
+<nav class="social-links" aria-label="Profile rejson59 w mediach społecznościowych">
     <a class="social-link" href="https://www.instagram.com/rejson59/" target="_blank" rel="noopener noreferrer me" aria-label="Instagram rejson59 (@rejson59) — otwiera się w nowej karcie">
       <span class="social-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg></span>
       <span class="social-name">Instagram</span>
@@ -899,11 +882,10 @@
   <script defer src="/js/text-filter.js?v=1"></script>
   <script defer src="/js/panic.js?v=4"></script>
   <script defer src="/js/push.js?v=4"></script>
-  <script defer src="/js/topbar-split.js?v=3"></script>
-  <script defer src="/js/page-reveal.js?v=6"></script>
-<script defer src="/js/scrollbar.js?v=1"></script>
-  <script defer src="/js/install-prompt.js?v=2"></script>
+<script defer src="/js/page-reveal.js?v=6"></script>
+<script defer src="/js/install-prompt.js?v=2"></script>
     <script defer src="/js/native-shell.js?v=2"></script>
   <script defer src="/js/app-update.js?v=3"></script>
+  <script src="/hub/loader.js?v=4" defer></script>
 </body>
 </html>

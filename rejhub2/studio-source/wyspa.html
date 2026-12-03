@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pl" data-theme="dark">
 <head>
+  <script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light"){document.documentElement.setAttribute("data-theme",t)}}catch(e){}</script>
 <meta charset="utf-8">
   <meta name="copyright" content="© 2026 rejson59 — wszystkie prawa zastrzeżone / all rights reserved">
   <!-- PROTOTYP WEWNĘTRZNY — nie jest częścią publicznej strony. -->
@@ -524,7 +525,8 @@
       .view, .toast { transition-duration: .01ms; }
     }
   </style>
-<link rel="stylesheet" href="/css/scrollbar.css?v=1">
+  <link rel="stylesheet" href="/hub/prime.css?v=10">
+  <script defer src="/hub/prime.js?v=3"></script>
 </head>
 <body>
   <div class="proto" role="group" aria-label="Ustawienia prototypu">
@@ -1194,6 +1196,5 @@
   syncSwitches();
 })();
 </script>
-<script defer src="/js/scrollbar.js?v=1"></script>
 </body>
 </html>

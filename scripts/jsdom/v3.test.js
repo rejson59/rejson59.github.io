@@ -417,7 +417,9 @@ check('stany awaryjne naprawdę gaszą warstwy optyczne (specyficzność)', () =
 });
 
 check('strona używa nowego silnika, nie starego', () => {
-  assert.match(html, /src="\/v3\/lg3\.js\?v=\d+"/, 'strona nie ładuje lg3.js');
+  /* Adres względny: v3/ jest też stroną życia na GitHub Pages (root repo) —
+     bezwzględne "/v3/" trafiłoby poza tę podstronę. */
+  assert.match(html, /src="lg3\.js\?v=\d+"/, 'strona nie ładuje lg3.js');
   /* Sprawdzamy tylko <script src>, nie komentarze — komentarz może
      wyjaśniać, dlaczego stary silnik został zastąpiony. */
   assert.ok(!/<script[^>]+src="[^"]*lg-glass\.js/.test(html), 'został stary silnik lg-glass.js');

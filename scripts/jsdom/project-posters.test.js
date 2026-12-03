@@ -286,7 +286,7 @@ const posterOf = (doc) => doc.querySelector('.card-preview-poster');
     check('RejHub ładuje plakaty', () => assert.ok(posterAt !== -1, 'brak znacznika'));
     check('plakaty są przed silnikiem podglądów', () => assert.ok(posterAt !== -1 && posterAt < loaderAt));
 
-    const css = read('css/style.css');
+    const css = read('hub/prime.css');
     const block = /\.card-preview-poster\s*\{[^}]*\}/.exec(css);
     check('styl plakatu istnieje', () => assert.ok(block, 'brak reguły'));
     check('plakat leży pod ramką i nie łapie kliknięć', () => {

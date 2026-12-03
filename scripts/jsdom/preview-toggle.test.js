@@ -15,7 +15,7 @@ const root = path.join(__dirname, '../..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const HOME = read('rejhub2/index.html');
 const TOGGLE = read('js/preview-toggle.js');
-const CSS = read('rejhub2/hub/glass2.css');
+const CSS = read('hub/prime.css');
 
 let passed = 0;
 const failures = [];
@@ -182,95 +182,53 @@ function fakeLoader(initial, liveAllowed) {
     });
     check('skrypt przełącznika podpięty z wersją', () =>
       assert.match(HOME, /js\/preview-toggle\.js\?v=1/));
-    check('nowa wersja arkusza szkła', () =>
-      assert.match(HOME, /glass2\.css\?v=\d+/));
+    check('nowa wersja arkusza REJ//ONE', () =>
+      assert.match(HOME, /hub\/prime\.css\?v=\d+/));
   }
 
-  console.log('\n=== D. SZKŁO I „MIĘKKA REAKCJA” ===');
+  console.log('\n=== D. DOTYK, FOKUS I RUCH (REJ//ONE) ===');
   {
-    check('szkło przycisków nie liczy backdrop-filter (koszt GPU)', () => {
-      const start = CSS.indexOf('SZKŁO NA KAŻDYM PRZYCISKU');
-      const base = CSS.slice(start, start + 5200);
-      const baseBlock = base.slice(base.indexOf('border-radius: 999px;'), base.indexOf('/* Miękka reakcja'));
-      assert.ok(baseBlock.length > 100, 'brak bloku szkła');
-      /* Komentarze mówią o `backdrop-filter` — sprawdzamy same deklaracje. */
-      const declarations = baseBlock.replace(/\/\*[\s\S]*?\*\//g, '');
-      assert.ok(!/backdrop-filter/.test(declarations), 'przyciski rozmywają tło');
-    });
-    check('każdy goły przycisk dostaje szkło (selektor bazowy)', () => {
-      assert.match(CSS, /body :where\(button, \[role="button"\], a\.btn, \.chip\):where\(/);
-      assert.match(CSS, /linear-gradient\(158deg, rgba\(255, 255, 255, 0\.16\), rgba\(255, 255, 255, 0\.035\)\)/);
-      assert.match(CSS, /rgba\(8, 13, 25, 0\.34\)/);
-    });
-    check('selektor bazowy ma zerową specyficzność (:where), więc nie psuje własnych stylów', () => {
-      assert.ok(!/body :is\(button\)[^:]*\{/.test(CSS), 'użyto zbyt mocnego selektora');
-      assert.match(CSS, /:where\(\s*:not\(#rj-island-root \*, #rj-page-loader \*, \.rj-shared-header \*, \.card-preview \*\)\)/);
-    });
-    check('miękka reakcja: hover podnosi o 1 px', () =>
-      assert.match(CSS, /:where\(\s*:hover:not\(:disabled\)\)[\s\S]{0,200}?transform: translateY\(-1px\)/));
-    check('miękka reakcja: wciśnięcie kurczy i skraca czas', () => {
-      const block = CSS.slice(CSS.indexOf(':active:not(:disabled)'), CSS.indexOf(':active:not(:disabled)') + 400);
-      assert.match(block, /transform: translateY\(0\) scale\(0\.965\)/);
-      assert.match(block, /transition-duration: 0\.09s/);
-    });
-    check('krzywa sprężysta jak w Szklanym Studiu', () =>
-      assert.match(CSS, /cubic-bezier\(0\.22, 1, 0\.36, 1\)/));
-    check('animowane są tylko transform/box-shadow/filter (brak układu)', () => {
-      const block = CSS.slice(CSS.indexOf('transition:\n    transform 0.28s'), CSS.indexOf('transition:\n    transform 0.28s') + 420);
-      assert.ok(block.length > 40, 'brak bloku przejścia');
-      assert.ok(!/\b(width|height|top|left|margin|padding)\s/.test(block), 'przejście rusza układ strony');
-    });
-    check('wyspa i loader są wyłączone spod globalnego szkła', () =>
-      assert.match(CSS, /#rj-island-root \*, #rj-page-loader \*|#rj-island-root \*/));
-    check('niebieski kwadrat: wyłączony systemowy podświetlacz dotyku', () => {
-      assert.match(CSS, /-webkit-tap-highlight-color: transparent/);
-      const uses = (CSS.match(/-webkit-tap-highlight-color/g) || []).length;
-      assert.ok(uses >= 2, 'reguła jest tylko raz: ' + uses);
-    });
-    check('niebieski kwadrat: obwódka fokusu znika po kliknięciu', () =>
+    check('tap-highlight jest wyłączony globalnie', () =>
+      assert.match(CSS, /-webkit-tap-highlight-color: transparent/));
+    check('obwódka fokusu znika po kliknięciu myszą', () =>
       assert.match(CSS, /:focus:not\(:focus-visible\)\s*\{\s*outline: none;/));
-    check('dostępność: fokus klawiatury nadal widoczny', () =>
-      assert.match(CSS, /button, summary, input, textarea, select\):focus-visible\s*\{\s*outline: 2px solid/));
-    check('stan wyłączony nie udaje wciśnięcia', () =>
-      assert.match(CSS, /:where\(\s*:disabled, \[aria-disabled="true"\]\)\s*\{[\s\S]{0,120}?transform: none/));
-    check('ograniczony ruch: bez podskoków', () => {
+    check('fokus klawiatury nadal widoczny', () =>
+      assert.match(CSS, /:focus-visible\s*\{[\s\S]{0,80}outline: 2\.5px solid var\(--acc\)/));
+    check('arkusz ma szkło REJ//AURA (backdrop-filter)', () => {
+      const noComments = CSS.replace(/\/\*[\s\S]*?\*\//g, '');
+      assert.match(noComments, /backdrop-filter/i, 'zniknęło szkło');
+    });
+    check('ograniczony ruch wymusza spowolnienie wszystkiego', () => {
       const reduce = CSS.slice(CSS.indexOf('@media (prefers-reduced-motion: reduce)'));
-      assert.match(reduce.slice(0, 400), /transform: none/);
+      assert.match(reduce.slice(0, 500), /animation-duration:\s*\.01ms !important/);
     });
   }
 
   console.log('\n=== E. WYGLĄD PRZEŁĄCZNIKA ===');
   {
-    const block = CSS.slice(CSS.indexOf('.preview-mode {'), CSS.indexOf('.preview-mode {') + 600);
-    check('przełącznik jest szklany, nie goły', () => {
-      assert.match(block, /background: linear-gradient\(158deg/);
-      assert.match(block, /border: 1px solid var\(--hub-line\)/);
-      /* v7 (26.11): blur usunięty z całego serwisu — jedno szkło, bez mgły.
-         Test pilnuje, że przełącznik nadal MA warstwę szkła (nie jest goły),
-         a nie konkretnej wartości rozmycia z przeszłości. */
-      assert.match(block, /backdrop-filter: blur\(0px\) saturate\(/);
+    const block = CSS.slice(CSS.indexOf('.preview-mode {'), CSS.indexOf('.preview-mode {') + 400);
+    const glassList = CSS.slice(CSS.indexOf('.site-header,'), CSS.indexOf('/* ============ 3. TOPBAR'));
+    check('przełącznik ma własną szklaną powierzchnię, nie goły tekst', () => {
+      assert.match(glassList, /\.preview-mode/, '.preview-mode nie siedzi na liście szkła');
+      assert.match(block, /border: 1px solid var\(--line-strong\)/);
+      assert.match(block, /border-radius: var\(--r-card\)/);
     });
-    check('zaznaczony segment wygląda jak aktywna pigułka studia', () => {
+    check('zaznaczony segment ma pełny grad w akcentach (nie półśrodki)', () => {
       const press = CSS.slice(CSS.indexOf('.preview-mode-btn[aria-pressed="true"]'));
-      assert.match(press.slice(0, 260), /linear-gradient\(160deg, #f6faff, #cfdfff\)/);
-      assert.match(press.slice(0, 260), /color: #0a1122/);
+      assert.match(press.slice(0, 120), /background: var\(--acc-grad\)/);
+      assert.match(press.slice(0, 120), /color: var\(--on-acc\)/);
     });
-    check('tryb live podbarwia ostrzeżenie', () =>
-      assert.match(CSS, /\.preview-mode\[data-mode="live"\] \.preview-mode-note[\s\S]{0,120}?255, 215, 163/));
-    check('jasny motyw ma własne szkło przełącznika', () =>
-      assert.match(CSS, /html\[data-theme="light"\] \.preview-mode\s*\{/));
-    check('na telefonie opis stanu przechodzi do nowej linii', () => {
-      const mobile = CSS.slice(CSS.indexOf('@media (max-width: 640px)', CSS.indexOf('.preview-mode-state')));
-      assert.match(mobile.slice(0, 200), /\.preview-mode-state\s*\{[^}]*flex-basis: 100%/);
-    });
+    check('tryb live podbarwia ostrzeżenie na bursztyn', () =>
+      assert.match(CSS, /\.preview-mode\[data-mode="live"\] \.preview-mode-note strong[\s\S]{0,120}?#f59e0b/));
   }
 
   console.log('\n=== F. GLOBALNE SZKŁO PRZYCISKÓW ===');
   {
-    check('globalne szkło przycisków jest tylko w RejHubie', () => {
-      const legacyCss = read('css/style.css');
-      assert.ok(!legacyCss.includes('-webkit-tap-highlight-color'));
-      assert.ok(!/body :where\(button/.test(legacyCss));
+    check('stare globalne szkło przycisków nie wróciło', () => {
+      assert.ok(!/linear-gradient\(158deg, rgba\(255, 255, 255, 0\.16\)/.test(CSS),
+        'wróciły gradientowe pigułki na każdym przycisku');
+      assert.ok(!/body :where\(button, \[role="button"\], a\.btn, \.chip\)/.test(CSS),
+        'wrócił uniwersalny selektor szkła');
     });
   }
 

@@ -10,7 +10,9 @@
     "sync:hub": "node scripts/sync-hub.mjs",
     "sync:hub:check": "node scripts/sync-hub.mjs --check",
     "podglad": "python3 scripts/preview-server.py 8000",
-    "kontrola": "npm run check && npm run lint:sql && npm run sync:hub:check && npm test"
+    "kontrola": "npm run check && npm run lint:sql && npm run sync:hub:check && npm run redirects:check && npm test",
+    "build:redirects": "node scripts/build-redirects.mjs",
+    "redirects:check": "node scripts/build-redirects.mjs --check"
   },
   "dependencies": {
     "yaml": "^2.9.1"

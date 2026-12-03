@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl" data-theme="dark">
 <head>
+  <script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light"){document.documentElement.setAttribute("data-theme",t)}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RejHub 3.0 — szkło, które ugina obraz (prototyp)</title>
@@ -1150,6 +1151,8 @@ html.rj-potato [data-lg3].btn-primary::after {
 
 :focus-visible { outline: 2px solid #c9a5ff; outline-offset: 3px; border-radius: 4px; }
 </style>
+  <link rel="stylesheet" href="/hub/prime.css?v=10">
+  <script defer src="/hub/prime.js?v=3"></script>
 </head>
 <body>
 
@@ -1323,7 +1326,7 @@ html.rj-potato [data-lg3].btn-primary::after {
 <!-- Silnik szkła v3. Zastępuje hub/lg-glass.js, bo tamten ma odwrócony
      profil soczewki (ugina najsłabiej przy krawędzi) i nie wyrównuje
      tapety do okna — obraz „nie zgadzał się" z tłem i efekt ginął. -->
-<script src="/v3/lg3.js?v=4"></script>
+<script src="lg3.js?v=4"></script>
 <script>
 (function () {
   "use strict";

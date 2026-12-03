@@ -182,40 +182,23 @@ check('narzędzia nie są jedną długą kolumną', () => {
 });
 
 
-console.log('=== TOPBAR „DWIE TAFLĘ” ===');
-check('każda strona ze wspólnym topbarem ma nowy wariant', () => {
+console.log('=== TOPBAR REJ//ONE ===');
+check('każda strona ze wspólnym topbarem ma arkusz REJ//ONE', () => {
   pages.forEach((file) => {
     const html = read('rejhub2/' + file);
     if (!html.includes('rj-shared-header')) return;
-    assert.ok(/\/css\/topbar-split\.css\?v=\d+/.test(html), 'brak topbar-split.css w ' + file);
-    assert.ok(/\/js\/topbar-split\.js\?v=\d+/.test(html), 'brak topbar-split.js w ' + file);
+    assert.ok(/\/hub\/prime\.css\?v=\d+/.test(html), 'brak /hub/prime.css w ' + file);
+    assert.ok(/\/js\/shared-topbar\.js\?v=\d+/.test(html), 'brak shared-topbar.js w ' + file);
+    assert.ok(!/topbar-split/.test(html), file + ': topbar-split już nie istnieje');
   });
 });
 
-check('taflę są dwie, a po przewinięciu jedna', () => {
-  const css = read('css/topbar-split.css');
-  /* Jak w studiu: jedna szeroka kapsuła + mniejsza tafla z logo w środku. */
-  assert.ok(/\.rj-shared-header::before\s*\{[^}]*border-radius: inherit/s.test(css), 'kapsuła topbaru ma szkło');
-  assert.ok(css.includes('.rj-shared-header .brand::before'), 'logo ma własną mniejszą taflę');
-  assert.ok(css.includes('.is-merged .brand::before'), 'mniejsza tafla rozpływa się po scaleniu');
-  assert.ok(!css.includes('.header-right::before'), 'prawa strona nie jest osobną taflą — to był błąd');
-  assert.ok(css.includes('order: 1'), 'nawigacja wraca na środek kapsuły');
-});
-
-check('scalanie reaguje na przewijanie', () => {
-  const dom = new JSDOM('<!doctype html><html><body><header class="rj-shared-header"></header></body></html>', {
-    url: 'https://rejhub.vercel.app/', runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole
-  });
-  const w = dom.window;
-  w.eval(read('js/topbar-split.js'));
-  const header = w.document.querySelector('.rj-shared-header');
-  assert.equal(header.classList.contains('is-merged'), false, 'na starcie dwie taflę');
-  Object.defineProperty(w, 'pageYOffset', { value: 120, configurable: true });
-  w.RejTopbar.refresh();
-  assert.equal(header.classList.contains('is-merged'), true, 'po przewinięciu jedna tafla');
-  Object.defineProperty(w, 'pageYOffset', { value: 0, configurable: true });
-  w.RejTopbar.refresh();
-  assert.equal(header.classList.contains('is-merged'), false, 'po powrocie na górę znów dwie');
+check('topbar ma jeden wygląd w prime.css — kapsuła i hamburger', () => {
+  const css = read('hub/prime.css');
+  /* Jedna tafla topbaru (wspólna kapsuła), zero osobnych „mini-tafli” logo/prawej strony. */
+  assert.ok(!css.includes('.header-right::before'), 'prawa strona nie jest osobną taflą');
+  assert.match(css, /@media \(max-width: 1180px\)/, 'brak zamykania menu w hamburgerze');
+  assert.match(css, /\.hamburger-btn \{ display: grid; \}/, 'na telefonie nie ma hamburgera');
 });
 
 console.log('=== MENU I POWIADOMIENIA ===');
@@ -229,28 +212,22 @@ check('stary dzwonek zniknął — powiadomienia są w wyspie', () => {
   assert.ok(/script\[src\*="hub\/island\.js"\]/.test(premium), 'brak wykrycia wyspy w premium.js');
 });
 
-check('menu Więcej używa tego samego szkła co topbar', () => {
-  const css = read('rejhub2/hub/glass2.css');
-  const panel = css.slice(css.indexOf('body .rj-shared-header .nav-more-panel {'));
+check('menu „Więcej” to szklana tafla REJ//AURA — spójna z topbarem', () => {
+  const css = read('hub/prime.css');
+  const glassList = css.slice(css.indexOf('.site-header,'), css.indexOf('/* ============ 3. TOPBAR'));
+  assert.match(glassList, /\.nav-more-panel/, 'panel menu nie siedzi na liście szkła REJ//AURA');
+  const panel = css.slice(css.indexOf('.nav-more-panel {'));
   assert.ok(panel.length > 0, 'brak reguły panelu menu');
-  assert.match(panel, /background:[\s\S]*?rgba\(255, 255, 255, 0\.17\)[\s\S]*?rgba\(16, 24, 39, 0\.72\)/,
-    'panel musi mieć gradient i taflę topbaru');
-  /* v7 (26.11): blur zniknął z CAŁEGO serwisu — panel menu musi mieć
-     dokładnie ten sam materiał co topbar, czyli zero mgły. Test pilnuje
-     samej ZASADY (brak rozmycia), nie konkretnej wartości z przeszłości. */
-  assert.match(panel, /backdrop-filter:\s*blur\(0px\)/, 'panel menu musi mieć ten sam materiał co topbar (bez mgły)');
-  assert.ok(!/rgba\(24, 33, 52, 0\.84\)/.test(css), 'stara ciemniejsza tafla nie może wrócić');
+  assert.match(panel.slice(0, 700), /border:\s*1px solid var\(--line-strong\)/, 'panel menu ma ten sam obrys co topbar');
+  assert.match(panel.slice(0, 700), /border-radius:\s*var\(--r-card\)/, 'panel menu ma promień karty REJ//AURA');
 });
 
-check('menu mieści się na telefonie i przewija ostatnie pozycje', () => {
-  const css = read('rejhub2/hub/glass2.css');
-  const phone = css.slice(css.indexOf('/* Telefon: cała nawigacja to jedna tafla'));
+check('menu mieści się na telefonie i zwija do hamburgera', () => {
+  const css = read('hub/prime.css');
+  const phone = css.slice(css.indexOf('@media (max-width: 1180px) {'));
   assert.match(phone, /max-height:\s*calc\(100dvh - 76px\)/, 'menu musi ograniczyć wysokość do ekranu');
-  assert.match(phone, /overflow-y:\s*auto/, 'menu musi się przewijać');
-  assert.match(phone, /left:\s*0;\s*right:\s*0;\s*width:\s*auto/, 'menu ma wypełnić kolumnę');
-  assert.match(phone, /background:\s*transparent !important/, 'wnętrze nie może być drugą szklaną kartą');
-  assert.match(phone, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/,
-    'dodatkowe pozycje mają iść w dwóch kolumnach, żeby menu zmieściło się bez przewijania');
+  assert.match(phone, /overflow:\s*auto/, 'menu musi się przewijać');
+  assert.match(phone, /background:\s*transparent/, 'wnętrze nie może być drugą szklaną kartą');
   pages.forEach((file) => {
     const html = read('rejhub2/' + file);
     if (!html.includes('nav-more')) return;

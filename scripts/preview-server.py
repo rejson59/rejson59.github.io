@@ -8,12 +8,19 @@ katalog główny repo (patrz `rejhub2/vercel.json`). Zwykły
 wyglądał inaczej niż produkcja — a testy E2E (`loader.test.js`, sekcja H)
 wymagają serwera na :8000 z prawdziwą stroną główną.
 
+Dodatkowo, jak Vercel z `cleanUrls: true`:
+  * `/rejchat`       → `rejhub2/rejchat.html`
+  * `/dokument/xxx`  → `rejhub2/dokument/xxx.html`
+  * katalog bez index.html (np. `/rejchat/`) → strona 404 (nigdy lista plików)
+Wszystkie 404 pokazują `rejhub2/404.html`.
+
 Uruchomienie:  python3 scripts/preview-server.py [port]
 """
 import http.server
 import os
 import socketserver
 import sys
+import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "rejhub2")
@@ -22,19 +29,68 @@ PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
 # Te prefiksy Vercel przepisuje na katalog główny repo.
 FALLBACK = ("/css/", "/js/", "/assets/", "/data/", "/vendor/", "/rejson-widgets/")
 
+NOT_FOUND_PAGE = os.path.join(SITE, "404.html")
+
+
+def _safe_join(base, rel):
+    p = os.path.abspath(os.path.join(base, rel))
+    return p if p.startswith(os.path.abspath(base) + os.sep) or p == os.path.abspath(base) else None
+
+
+def resolve(path):
+    """Ścieżka URL → plik na dysku albo None (wtedy 404.html)."""
+    raw = path.split("?", 1)[0].split("#", 1)[0]
+    raw = urllib.parse.unquote(raw)
+    parts = []
+    for seg in raw.split("/"):
+        if seg in ("", "."):
+            continue
+        if seg == "..":
+            if parts:
+                parts.pop()
+            continue
+        parts.append(seg)
+    rel = "/".join(parts)
+
+    candidates = ["index.html"] if rel == "" else [rel, rel + ".html", rel + "/index.html"]
+    for cand in candidates:
+        p = _safe_join(SITE, cand)
+        if p and os.path.isfile(p):
+            return p
+    # Fallback do katalogu głównego repo (jak rewrites w Vercel).
+    url_rel = "/" + rel
+    if url_rel.startswith(FALLBACK):
+        for cand in (rel, rel + ".html"):
+            p = _safe_join(ROOT, cand)
+            if p and os.path.isfile(p):
+                return p
+    return None
+
 
 class Handler(http.server.SimpleHTTPRequestHandler):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=SITE, **kwargs)
-
     def translate_path(self, path):
-        target = super().translate_path(path)
-        if not os.path.exists(target) and path.startswith(FALLBACK):
-            clean = path.split("?", 1)[0].split("#", 1)[0].lstrip("/")
-            candidate = os.path.join(ROOT, clean)
-            if os.path.exists(candidate):
-                return candidate
-        return target
+        resolved = resolve(path)
+        # Brak pliku → zwróć nieistniejącą ścieżkę; do_GET odda wtedy 404.html
+        # przez override send_error.
+        return resolved if resolved is not None else os.path.join(SITE, ".preview-miss")
+
+    def list_directory(self, path):
+        self.send_error(404, "nie znaleziono")
+        return None
+
+    def send_error(self, code, message=None, explain=None):
+        if code == 404 and os.path.isfile(NOT_FOUND_PAGE):
+            with open(NOT_FOUND_PAGE, "rb") as fh:
+                body = fh.read()
+            self.send_response(404)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store, must-revalidate")
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
+            return
+        super().send_error(code, message, explain)
 
     def end_headers(self):
         # Podgląd w iframe: bez cache, żeby zmiany CSS/JS były widoczne od razu.
@@ -57,5 +113,5 @@ class Server(socketserver.ThreadingTCPServer):
 
 if __name__ == "__main__":
     with Server(("0.0.0.0", PORT), Handler) as httpd:
-        print(f"RejHub preview: http://0.0.0.0:{PORT}/ (root=rejhub2, fallback={', '.join(FALLBACK)})")
+        print(f"RejHub preview: http://0.0.0.0:{PORT}/ (root=rejhub2, cleanUrls, fallback={', '.join(FALLBACK)})")
         httpd.serve_forever()

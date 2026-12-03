@@ -22,7 +22,7 @@ const { JSDOM } = require("jsdom");
 const ROOT = path.resolve(__dirname, "..", "..");
 const APP_PATH = process.env.RJ_APP || path.join(ROOT, "js", "app.js");
 const APP = fs.readFileSync(APP_PATH, "utf8");
-const CSS_PATH = process.env.RJ_CSS || path.join(ROOT, "css", "style.css");
+const CSS_PATH = process.env.RJ_CSS || path.join(ROOT, "hub", "prime.css");
 const CSS = fs.readFileSync(CSS_PATH, "utf8");
 const INDEX = fs.readFileSync(path.join(ROOT, "rejhub2/index.html"), "utf8");
 
@@ -351,12 +351,12 @@ const angles = (transform) => {
     const css = CSS.replace(/\/\*[\s\S]*?\*\//g, "");   /* komentarze to nie kod */
 
     check("brak transform-style: preserve-3d w arkuszach", !/transform-style\s*:\s*preserve-3d/.test(css));
-    check("perspektywę daje rodzic (.project-card)", /\.profile-card,\s*\.project-card\s*\{\s*perspective:\s*1000px/.test(css));
+    check("brak rozwijania kart na warstwy (REJ//ONE — płaskie karty)", !/perspective\s*:\s*1000px/.test(css));
 
     const hoverPreview = /\.card-preview:hover\s*\{([^}]*)\}/.exec(css);
     check("podgląd nie ma własnego transformu na hover",
-      !!hoverPreview && !/transform\s*:/.test(hoverPreview[1]),
-      hoverPreview ? hoverPreview[1].trim().slice(0, 90) : "brak reguły");
+      !hoverPreview || !/transform\s*:/.test(hoverPreview[1]),
+      hoverPreview ? hoverPreview[1].trim().slice(0, 90) : "brak reguły — dobrze");
 
     /* .btn-live ma will-change od zawsze (to nie karta) — patrzymy tylko na karty */
     const karty = css.split("}").filter((blok) => /card-inner|card-preview-frame|profile-card/.test(blok));
@@ -364,8 +364,8 @@ const angles = (transform) => {
     check("will-change na kartach wyłącznie w klasie .is-tilting", zla.length === 0,
       zla.length ? zla.join(" || ").trim().slice(0, 120) : "ok");
 
-    check("bezpiecznik ukrywa połysk po wyłączeniu",
-      /html\.rj-tilt-off\s+\.card-sheen\s*\{\s*display\s*:\s*none/.test(css));
+    check("połysk karty jest wyłączony całkowicie (REJ//ONE)",
+      /\.card-sheen\s*\{[^}]*display:\s*none/.test(css));
   }
 
   console.log("\n=== I. PODPIĘCIE NA STRONIE ===");
@@ -376,7 +376,7 @@ const angles = (transform) => {
       /attachTilt\(card, inner, 5\)/.test(APP));
     check("karta profilu też ma efekt", /attachTilt\(profile, profile, 4\)/.test(APP));
     check("wersje podbite w rejhub2/index.html",
-      /js\/app\.js\?v=2026-\d\d-\d\d/.test(INDEX) && /css\/style\.css\?v=2026-\d\d-\d\d/.test(INDEX));
+      /js\/app\.js\?v=2026-\d\d-\d\d/.test(INDEX) && /hub\/prime\.css\?v=\d+/.test(INDEX));
     const bezKomentarzy = TILT.replace(/\/\*[\s\S]*?\*\//g, "");
     check("jedno miejsce mierzenia layoutu w bloku tiltu",
       (bezKomentarzy.match(/getBoundingClientRect/g) || []).length === 1,

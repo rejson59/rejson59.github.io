@@ -1,11 +1,22 @@
-/* Bez skryptów menu pozostaje dostępne w pełnym wierszu. */
-@media(max-width:1200px) {
-  body .rj-shared-header .rj-shared-inner { flex-wrap:wrap!important; padding:8px 0!important; }
-  body .rj-shared-header .header-right { flex:1 1 100%!important; width:100%; justify-content:stretch!important; }
-  body .rj-shared-header .mobile-account, body .rj-shared-header .hamburger-btn { display:none!important; }
-  body .rj-shared-header .site-nav { display:flex!important; position:static!important; width:100%!important; max-height:none; box-sizing:border-box; }
-}
-@media(max-width:1200px) {
- body .rj-shared-header .header-right { flex-wrap:wrap; gap:8px; }
- body .rj-shared-header .site-nav { flex:1 0 100%; }
+/* © 2026 rejson59 — wszystkie prawa zastrzeżone / all rights reserved.
+   Bez JavaScriptu: menu pozostaje dostępne, jako pełny wiersz pod topbarem.
+   (REJ//ONE — wersja 2026-12, pasująca do hub/prime.css.) */
+@media (max-width: 1180px) {
+  body .site-nav {
+    display: flex !important;
+    position: static !important;
+    z-index: auto !important;
+    width: auto !important;
+    max-height: none !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    padding: 8px 0 !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+  }
+  body .site-nav .nav-icon-link { flex-direction: column !important; padding: 6px !important; }
+  body .hamburger-btn { display: none !important; }
 }

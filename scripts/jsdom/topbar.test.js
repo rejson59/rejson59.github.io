@@ -25,12 +25,14 @@ const PAGES = [
 ];
 
 const HEADER_CSS = [
-  '/css/shared-topbar.css',
   '/css/shared-topbar-nojs.css',
   '/css/rejchat-notifications.css',
-  '/css/glass-update.css',
-  '/hub/glass2.css',
-  '/css/topbar-split.css'
+  '/hub/prime.css',
+  '/hub/loader.css',
+  '/css/text-filter.css',
+  '/css/push.css',
+  '/css/page-reveal.css',
+  '/hub/island.css'
 ];
 
 let passed = 0;
@@ -121,7 +123,7 @@ function headerOf(html) {
         assert.ok(html.includes('href="' + href), file + ': brak ' + href);
       });
       assert.match(html, /src="\/js\/shared-topbar\.js\?v=\d+"/, file + ': brak wspólnego skryptu');
-      assert.match(html, /src="\/js\/topbar-split\.js\?v=\d+"/, file + ': brak scalania po przewinięciu');
+      assert.ok(!/topbar-split/.test(html), file + ': topbar-split już nie istnieje');
     });
   });
 
@@ -224,24 +226,24 @@ function headerOf(html) {
   }
 
   console.log('\n=== C. SPRZĄTANIE ===');
-  check('wspólny skrypt nie kasuje API scalania topbaru', () => {
-    assert.ok(!/window\.RejTopbar\s*=\s*\{/.test(AJS), 'nadpisuje RejTopbar z topbar-split.js');
-  });
-  check('pasek ma reguły na zmieszczenie wszystkich aplikacji', () => {
-    const css = read('css/topbar-split.css');
-    assert.match(css, /@media \(min-width: 1201px\)/, 'brak kompaktowych odstępów');
-    assert.match(css, /@media \(min-width: 1201px\) and \(max-width: 1399px\)/, 'brak trybu samych ikon');
-    assert.match(css, /button\.nav-icon-link/, 'brak stylu przycisku asystenta');
+  const PRIME = read('hub/prime.css');
+  check('pasek ma reguły media na zwężanie i ikony same na laptopie', () => {
+    assert.match(PRIME, /\.nav-icon-link \{/, 'brak stylu ikon topbaru');
+    assert.match(PRIME, /@media \(max-width: 1180px\)/, 'brak zamykania menu w hamburgerze');
   });
 
-  check('wszystkie strony mają tę samą wersję arkusza szkła', () => {
-    const versions = new Set(PAGES.map((file) => (/glass2\.css\?v=(\d+)/.exec(read('rejhub2/' + file)) || [])[1]));
+  check('wszystkie strony mają tę samą wersję arkusza REJ//ONE', () => {
+    const versions = new Set(PAGES.map((file) => (/hub\/prime\.css\?v=(\d+)/.exec(read('rejhub2/' + file)) || [])[1]));
     assert.equal(versions.size, 1, 'różne wersje: ' + Array.from(versions).join(', '));
   });
-  check('arkusz topbaru jest ładowany przed arkuszem szkła', () => {
+  check('arkusz REJ//ONE jest ładowany przed resztą arkuszy lokalnych', () => {
     PAGES.forEach((file) => {
       const html = read('rejhub2/' + file);
-      assert.ok(html.indexOf('/css/shared-topbar.css') < html.indexOf('/hub/glass2.css'), file + ': zła kolejność arkuszy');
+      const head = html.slice(0, html.indexOf('</head>'));
+      const hrefs = [...head.matchAll(/<link[^>]*rel="stylesheet"[^>]*>/g)]
+        .map((match) => /href="([^"]+)"/.exec(match[0])[1])
+        .filter((href) => !/^https?:\/\//.test(href));
+      assert.equal(hrefs.indexOf(hrefs.find((h) => h.startsWith('/hub/prime.css'))), 0, file + ': prime.css nie jest pierwszy');
     });
   });
 
@@ -250,26 +252,16 @@ function headerOf(html) {
      aplikacji nie miało glass-update.css (brak --rju-vessel = pasek bez tła)
      i liquid.css (brak wspólnej warstwy szkła). */
   const SHELL_CSS = [
-    '/css/style.css',
-    '/css/liquid.css',
-    '/css/responsive.css',
     '/css/side-ads.css',
     '/css/mobile-ads.css',
-    '/css/shared-topbar.css',
     '/css/shared-topbar-nojs.css',
     '/css/rejchat-notifications.css',
-    '/hub/glass2.css',
-    '/hub/lg-glass.css',
-    '/hub/lg-panels.css',
-    '/css/glass-update.css',
+    '/hub/prime.css',
     '/hub/loader.css',
     '/css/text-filter.css',
     '/css/push.css',
-    '/css/topbar-split.css',
     '/css/page-reveal.css',
-    '/hub/island.css',
-    '/css/scrollbar.css',
-    '/css/glass-last.css'
+    '/hub/island.css'
   ];
 
   /* Panel administratora nie wyświetla reklam i nie ładuje ich arkuszy —

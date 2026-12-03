@@ -65,6 +65,9 @@ jobs:
       - name: Obie kopie powłoki hub/ są identyczne
         run: node scripts/sync-hub.mjs --check
 
+      - name: Strony-przekierowania zgodne z szablonem
+        run: node scripts/build-redirects.mjs --check
+
   jsdom:
     name: npm test
     runs-on: ubuntu-latest

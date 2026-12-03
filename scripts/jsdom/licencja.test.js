@@ -47,10 +47,6 @@ for (const file of pages) {
       : /widget\.js\?v=\d+/.test(html)));
   check('ruch odblokowany',
     () => assert.ok(html.includes('/js/motion-unlock.js?v=1')));
-  check('soczewka podpięta',
-    () => assert.ok(html.includes('/js/glass-lens.js')));
-  check('hero i karty mają data-glass-lens',
-    () => assert.ok(d.querySelectorAll('[data-glass-lens]').length >= 6));
   check('arkusz licencji w świeżej wersji',
     () => assert.match(html, /licencja\.css\?v=4/));
   check('nota licencyjna w stopce',

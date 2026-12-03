@@ -45,10 +45,10 @@ console.log('\n=== B. CZAT: WYSOKOŚĆ I PRZEWIJANIE ===');
 
 console.log('\n=== C. WYDAJNOŚĆ ===');
 {
-  check('soczewka SVG wyłączona na telefonie', /pointer: coarse/.test(read('js/glass-lens.js')));
-  check('mniejsze rozmycie na małym ekranie', /--gl-blur:\s*blur\(14px\)/.test(read('css/performance.css')));
+  const prime = read('hub/prime.css'); const primeNoComments = prime.replace(/\/\*[\s\S]*?\*\//g, '');
+  check('prime.css z szkłem i z content-visibility', /backdrop-filter/i.test(primeNoComments) && /content-visibility: auto/.test(prime));
+  check('tryb ziemniaka ma własny arkusz i jest podłączony', read('rejhub2/rejchat.html').includes('potato.css'));
   check('brak martwego kodu wpisów w skrypcie czatu', !/postsSignature|postMediaHTML|community_list_posts/.test(community));
-  check('arkusz wydajnościowy na stronie głównej', /performance\.css/.test(index));
 }
 
 console.log('\nWYNIK: '+checks+' sprawdzeń'+(process.exitCode?' ✘':' ✔'));
