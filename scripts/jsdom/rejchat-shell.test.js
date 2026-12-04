@@ -59,7 +59,7 @@ const posPrime = HTML.indexOf('hub/prime.css');
 const posAura = HTML.indexOf('rejchat-aura.css');
 assert.ok(posPrime !== -1 && posAura > posPrime, 'rejchat-aura.css musi ładować się po prime.css');
 assert.ok(/chat-viewport\.js\?v=2/.test(HTML), 'skrypt wymiarów w nowej wersji');
-assert.ok(/rejchat-aura\.css\?v=1/.test(HTML), 'arkusz AURA w HTML-u');
+assert.ok(/rejchat-aura\.css\?v=2/.test(HTML), 'arkusz AURA w HTML-u');
 
 /* ------------------------------------- 3. pomiar wysokości w prawdziwym JS --- */
 

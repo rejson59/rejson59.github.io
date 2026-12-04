@@ -280,7 +280,7 @@
 
       <link rel="stylesheet" href="/hub/prime.css?v=11">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="/css/rejchat-aura.css?v=1">
+<link rel="stylesheet" href="/css/rejchat-aura.css?v=2">
 
   <script src="/js/motion-unlock.js?v=1"></script>
   <script src="/js/shell-cache.js?v=1" defer></script>
@@ -622,12 +622,18 @@
     </section>
     <div class="comm-layout">
       <aside class="comm-sidebar" aria-label="Nawigacja RejChat">
+        <div class="rc-rail-brand">
+          <span class="rc-rail-mark" aria-hidden="true"><img src="/hub/brand-mark.svg?v=1" alt="" width="17" height="17"></span>
+          <span class="rc-rail-name"><strong>RejChat</strong><small>Społeczność</small></span>
+          <span class="rc-live-pill"><i aria-hidden="true"></i>NA ŻYWO</span>
+        </div>
         <div class="chat-channel-list" aria-label="Dostępne rozmowy">
           <span class="chat-channel-label">Rozmowy</span>
           <button type="button" id="channel-general" class="chat-channel is-active" aria-pressed="true" aria-controls="panel-chat"><span class="chat-channel-icon" aria-hidden="true">#</span><span><strong>Czat ogólny</strong><small>Porozmawiaj ze społecznością</small></span></button>
           <button type="button" id="channel-links" class="chat-channel" aria-pressed="false" aria-controls="panel-chat"><span class="chat-channel-icon" aria-hidden="true">↗</span><span><strong>Linki</strong><small>Odnośniki w jednym miejscu</small></span></button>
           <button type="button" id="channel-private" class="chat-channel" aria-pressed="false" aria-controls="panel-chat"><span class="chat-channel-icon" aria-hidden="true">✉</span><span><strong>Prywatne rozmowy</strong><small>Wiadomości między kontami</small></span><span id="dm-nav-unread" class="dm-unread" hidden></span></button>
         </div>
+        <div class="rc-side-rail-spacer" aria-hidden="true"></div>
         <a class="rc-side-link" href="/profil"><span aria-hidden="true">◍</span> Twój profil <b aria-hidden="true">↗</b></a>
         <button class="rc-side-link rc-side-link--logout" id="logout-btn" type="button" hidden><span aria-hidden="true">⏻</span> Wyloguj</button>
       </aside>

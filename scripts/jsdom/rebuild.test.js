@@ -165,7 +165,7 @@ console.log('\n=== E. REJCHAT: OKNO, DOK I DYMKI ===');
     const auraAt = links.findIndex((l) => /rejchat-aura\.css\?v=\d+/.test(l));
     assert.ok(baseAt !== -1 && auraAt > baseAt, 'prime.css musi blokować render i stać przed dopiskami');
     assert.ok(!links.some((l) => /lg-glass|glass2/.test(l)), 'został materiał starej szkoły');
-    assert.ok(links.some((l) => l.includes('rejchat-aura.css?v=1')), 'brak arkusza AURA');
+    assert.ok(links.some((l) => l.includes('rejchat-aura.css?v=2')), 'brak arkusza AURA');
     ['rejchat-messenger.css', 'rejchat-studio.css', 'rejchat-next.css', 'rejchat-flow.css',
      'rejchat-mobile.css', 'rejchat-viewport.css', 'rejchat-shell.css', 'community.css']
       .forEach((legacy) => assert.ok(!links.some((l) => l.includes(legacy)), 'został stary arkusz: ' + legacy));
@@ -187,16 +187,16 @@ console.log('\n=== E. REJCHAT: OKNO, DOK I DYMKI ===');
     assert.ok(!CHAT_HTML.includes('chat-navigation'), 'został stary blok „Co dziś wybierasz?”');
   });
   check('okno aplikacji: dok pokoi, rozmowa, panel informacji', () => {
-    assert.match(CHAT_CSS, /grid-template-columns: 96px minmax\(0, 1fr\) 268px;/);
+    assert.match(CHAT_CSS, /grid-template-columns: 236px minmax\(0, 1fr\) 300px;/);
     assert.match(CHAT_CSS, /height: var\(--rj-chat-h, clamp\(560px, calc\(100dvh - 176px\), 1120px\)\);/);
     assert.match(CHAT_CSS, /\.rj-community \.comm-layout \{[\s\S]{0,900}border-radius: var\(--r-xl\);/);
-    assert.match(CHAT_CSS, /\.chat-channel \{[\s\S]{0,700}flex-direction: column;/);
+    assert.match(CHAT_CSS, /\.chat-channel \{[\s\S]{0,700}flex-direction: row;/);
     assert.match(CHAT_CSS, /\.chat-channel\.is-active::before \{/);
   });
   check('wiadomości to dymki: nazwa i godzina w wierszu, treść pod nimi, własne po prawej', () => {
-    assert.match(CHAT_CSS, /\.chat-bubble \{[\s\S]{0,400}border-radius: 18px 18px 18px 6px;/);
+    assert.match(CHAT_CSS, /\.chat-bubble \{[\s\S]{0,400}border-radius: 18px;/);
     assert.match(CHAT_CSS, /\.rj-community \.chat-msg\.is-mine \{[\s\S]{0,200}flex-direction: row-reverse;/);
-    assert.match(CHAT_CSS, /\.chat-msg\.is-mine \.chat-bubble \{[\s\S]{0,400}border-radius: 18px 18px 6px 18px;/);
+    assert.match(CHAT_CSS, /\.chat-msg\.is-mine \.chat-bubble \{[\s\S]{0,400}border-radius: 18px;/);
     /* Dymek nie może mieć marginesu na nazwę — ta jest już w środku. */
     assert.match(CHAT_CSS, /\.chat-bubble \{[\s\S]{0,400}margin: 0;/);
     assert.match(CHAT_CSS, /\.chat-meta \{\n  display: flex;/);
@@ -210,7 +210,7 @@ console.log('\n=== E. REJCHAT: OKNO, DOK I DYMKI ===');
     assert.match(CHAT_CSS, /\.chat-msg\.is-grouped \.chat-bubble \{[\s\S]{0,120}margin-top: 0;/);
   });
   check('pole pisania to pigułka z okrągłym przyciskiem wysyłania', () => {
-    assert.match(CHAT_CSS, /\.comm-chat-form \{[\s\S]{0,600}border-radius: 26px;/);
+    assert.match(CHAT_CSS, /\.comm-chat-form \{[\s\S]{0,600}border-radius: 28px;/);
     assert.match(CHAT_CSS, /\.comm-chat-form:focus-within \{/);
     assert.match(CHAT_CSS, /#chat-send::after[\s\S]{0,200}content: "↑";/);
   });
