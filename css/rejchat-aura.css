@@ -1,26 +1,24 @@
 /* © 2026 rejson59 — wszystkie prawa zastrzeżone / all rights reserved.
    Licencja: /LICENSE, /licencja
    ==========================================================================
-   RejChat 4 — „AURA”.
+   RejChat 5 — „AURA / NOVA”.
    --------------------------------------------------------------------------
-   Przebudowa od zera w języku REJ//AURA (prime.css): szkło, jedna
-   poświata, zero resztek dawnych motywów. Ten arkusz jest jedynym
-   źródłem prawdy układu RejChatu — nie dokłada się do niego korekt,
-   tylko zmienia tę warstwę.
+   Całkowita przebudowa wyglądu czatu (zgłoszenie: „wygląda jak z lat
+   2000”). Język wizualny: aplikacja, nie strona — jedna tafla szkła,
+   lewa szyna z pokojami, kolumna rozmowy z tłem-siatką, dymki jak w
+   współczesnych komunikatorach, kompozytor jak dokowana pigułka.
+   Ten arkusz jest jedynym źródłem prawdy stylu RejChatu.
 
-   Założenia:
-     1. Szkło z prime.css (jedne powierzchnie, jeden akcent, dark+light
-        przez data-theme) — żadnych własnych kopii tokenów.
-     2. Okno aplikacji: dok kanałów | rozmowa w dymkach | panel informacji.
-        Skończona, zmierzona wysokość (js/chat-viewport.js → --rj-chat-h) —
-        nigdy „nieskończony” czat.
-     3. Przewija się wyłącznie lista wiadomości; reszta stoi w miejscu.
-     4. Zero zieleni i fioletu poza funkcjonalnymi stanami (live = z prime).
-     5. prefers-reduced-motion i tryb ziemniaka wygrywają wszystko.
+   Zasady:
+     1. Wszystkie kolory/efekty z tokenów prime.css — dark przez
+        data-theme, light automatycznie (color-mix z --panel/--ink).
+     2. Okno aplikacji: szyna pokojów | rozmowa | panel informacji.
+        Skończona, zmierzona wysokość (js/chat-viewport.js → --rj-chat-h).
+     3. Przewija się wyłącznie lista wiadomości.
+     4. prefers-reduced-motion i tryb ziemniaka wygrywają wszystko.
    ========================================================================== */
 
 /* ============ 1. STRONA ============ */
-/* Zora prime.css ma świecić także tu — zdzieramy odziedziczone skórki. */
 body.rj-community.community-page {
   background: transparent;
 }
@@ -28,16 +26,16 @@ body.rj-community.community-page {
 .rj-community .comm-main {
   max-width: 1380px;
   margin: 0 auto;
-  padding: 26px clamp(14px, 3vw, 28px) 54px;
+  padding: 18px clamp(12px, 2.4vw, 26px) 26px;
 }
 
-/* ============ 2. PASEK CZATU (typografia, nie karta) ============ */
+/* ============ 2. PASEK NAD APLIKACJĄ (typografia, nie karta) ============ */
 .rj-community .comm-hero {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 18px;
-  margin: 0 2px 14px;
+  margin: 0 4px 10px;
   padding: 0;
   text-align: left;
   background: none;
@@ -45,63 +43,75 @@ body.rj-community.community-page {
   box-shadow: none;
   backdrop-filter: none;
 }
-.rj-community .rc-hero-copy { display: flex; flex-direction: column; gap: 2px; }
+.rj-community .rc-hero-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
 .rj-community .rc-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 2px;
-  font: 600 10.5px/1 "JetBrains Mono", ui-monospace, monospace;
+  gap: 7px;
+  margin: 0;
+  font: 600 10px/1 "JetBrains Mono", ui-monospace, monospace;
   letter-spacing: .22em;
   text-transform: uppercase;
-  color: var(--acc);
+  color: var(--faint);
+  white-space: nowrap;
 }
 .rj-community .rc-live-dot {
   width: 7px; height: 7px; border-radius: 50%;
   background: var(--live);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--live) 80%, transparent);
-  animation: rc-live-pulse 2.4s ease-in-out infinite;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--live) 85%, transparent);
+  animation: rc-live-pulse 2.2s ease-in-out infinite;
 }
-@keyframes rc-live-pulse { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
+@keyframes rc-live-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 .rj-community .comm-hero h1 {
   margin: 0;
-  font: 700 clamp(30px, 4.6vw, 44px)/1.05 "Space Grotesk", "Inter", sans-serif;
-  letter-spacing: -0.03em;
-  background: var(--acc-grad-strong);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+  font: 600 clamp(19px, 2.4vw, 24px)/1.1 "Space Grotesk", "Inter", sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  white-space: nowrap;
 }
 .rj-community .rc-hero-sub {
-  margin: 4px 0 0;
-  max-width: 52ch;
+  margin: 0;
+  max-width: 46ch;
   color: var(--mut);
-  font-size: 13.5px;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.rj-community .rc-hero-right { flex: none; }
+.rj-community .rc-hero-right { flex: none; display: inline-flex; align-items: center; gap: 8px; }
+.rj-community .rc-hero-right .btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 11.5px;
+}
 
 /* ============ 3. OSTRZEŻENIE O WYCISZENIU ============ */
 .rj-community .rejchat-mute-notice {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 0 2px 12px;
+  margin: 0 2px 10px;
   padding: 10px 14px;
-  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
-  border-radius: var(--r-card);
-  background: color-mix(in srgb, var(--danger) 9%, transparent);
-  font-size: 12.5px;
+  border: 1px solid color-mix(in srgb, var(--danger) 42%, transparent);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  font-size: 12px;
 }
 .rj-community .rejchat-mute-notice[hidden] { display: none; }
-.rj-community .rejchat-mute-icon { font-size: 18px; }
+.rj-community .rejchat-mute-icon { font-size: 17px; }
 .rj-community .rejchat-mute-notice p { margin: 2px 0 0; color: var(--mut); }
 .rj-community .rejchat-mute-notice strong { color: var(--danger); }
 
 /* ============ 4. OKNO APLIKACJI ============ */
 .rj-community .comm-layout {
+  position: relative;
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) 268px;
+  grid-template-columns: 236px minmax(0, 1fr) 300px;
   grid-template-rows: minmax(0, 1fr);
   flex: 0 0 auto;
   height: var(--rj-chat-h, clamp(560px, calc(100dvh - 176px), 1120px));
@@ -110,111 +120,203 @@ body.rj-community.community-page {
   overflow: hidden;
   border: 1px solid var(--line-strong);
   border-radius: var(--r-xl);
-  background: linear-gradient(172deg, color-mix(in srgb, var(--panel) 88%, transparent) 0%, color-mix(in srgb, var(--bg-2) 88%, transparent) 100%);
+  background:
+    linear-gradient(168deg, color-mix(in srgb, var(--panel) 90%, transparent) 0%,
+                    color-mix(in srgb, var(--bg-2) 94%, transparent) 100%);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
-  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .10);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+/* Świecąca krawędź góra — znak „aplikacji”, nie zwykłej karty. */
+.rj-community .comm-layout::after {
+  content: "";
+  position: absolute;
+  z-index: 30;
+  top: 0; left: 12%; right: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--acc) 70%, transparent), transparent);
+  pointer-events: none;
 }
 /* Reklamy boczne stoją na zewnątrz okna — wtedy panel informacji się chowa. */
 .rj-community .rj-side-ads-enabled .rejchat-info { display: none; }
-.rj-community .rj-side-ads-enabled .comm-layout { grid-template-columns: 96px minmax(0, 1fr); }
+.rj-community .rj-side-ads-enabled .comm-layout { grid-template-columns: 236px minmax(0, 1fr); }
 
-/* ============ 5. DOK KANAŁÓW ============ */
+/* ============ 5. LEWA SZYNA / DOK POKOJÓW ============ */
 .rj-community .comm-sidebar {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  padding: 14px 8px 12px;
-  background: color-mix(in srgb, var(--panel-2) 55%, transparent);
+  gap: 4px;
+  min-height: 0;
+  padding: 14px 12px 12px;
   border-right: 1px solid var(--line);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--panel-2) 70%, transparent) 0%,
+                            color-mix(in srgb, var(--bg-2) 35%, transparent) 100%);
 }
+
+/* Znak RejChatu na górze szyny */
+.rj-community .rc-rail-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.rj-community .rc-rail-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+  background: var(--acc-grad-strong);
+  box-shadow: var(--glow-acc), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+.rj-community .rc-rail-mark img { width: 17px; height: 17px; }
+.rj-community .rc-rail-name { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.rj-community .rc-rail-name strong {
+  font: 600 13px/1.2 "Space Grotesk", "Inter", sans-serif;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.rj-community .rc-rail-name small {
+  font: 600 8.5px/1 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.rj-community .rc-live-pill {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--live) 35%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--live) 12%, transparent);
+  color: var(--live);
+  font: 600 8px/1 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: .14em;
+  white-space: nowrap;
+}
+.rj-community .rc-live-pill i {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--live);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--live) 80%, transparent);
+  animation: rc-live-pulse 1.8s ease-in-out infinite;
+}
+
 .rj-community .chat-channel-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
 }
 .rj-community .chat-channel-label {
-  margin: 0 6px 2px;
-  font: 600 9.5px/1 "JetBrains Mono", ui-monospace, monospace;
-  letter-spacing: .24em;
+  margin: 2px 10px 6px;
+  font: 600 9px/1 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: .26em;
   text-transform: uppercase;
   color: var(--faint);
 }
 .rj-community .chat-channel {
   position: relative;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 5px;
+  gap: 11px;
   width: 100%;
-  padding: 10px 4px 9px;
+  padding: 7px 10px;
   border: 1px solid transparent;
-  border-radius: 18px;
+  border-radius: 16px;
   background: transparent;
   color: var(--mut);
   cursor: pointer;
   font-family: inherit;
-  transition: background .25s var(--ease-out), border-color .25s var(--ease-out), color .25s var(--ease-out), transform .25s var(--spring);
+  text-align: left;
+  transition: background .22s var(--ease-out), border-color .22s var(--ease-out),
+              color .22s var(--ease-out), transform .22s var(--spring);
 }
 .rj-community .chat-channel:hover {
   background: var(--panel-2);
   border-color: var(--line);
   color: var(--ink);
-  transform: translateY(-1px);
 }
 .rj-community .chat-channel-icon {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 13px;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
   border: 1px solid var(--line);
-  background: var(--panel-2);
+  background: color-mix(in srgb, var(--panel-2) 85%, transparent);
   color: var(--acc-strong);
-  font: 600 17px/1 "JetBrains Mono", ui-monospace, monospace;
+  font: 600 15px/1 "JetBrains Mono", ui-monospace, monospace;
   transition: inherit;
 }
-.rj-community .chat-channel strong {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: .02em;
-  color: inherit;
+.rj-community .chat-channel > span:not(.chat-channel-icon):not(.dm-unread) {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
 }
-.rj-community .chat-channel small { display: none; }
+.rj-community .chat-channel strong {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: inherit;
+  white-space: nowrap;
+}
+.rj-community .chat-channel small {
+  display: block;
+  font-size: 9.5px;
+  color: var(--faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .rj-community .chat-channel.is-active {
-  color: var(--on-acc);
-  border-color: transparent;
-  background: var(--acc-grad);
-  box-shadow: var(--glow-acc), inset 0 1px 0 rgba(255, 255, 255, .55);
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--acc) 34%, transparent);
+  background: linear-gradient(135deg,
+              color-mix(in srgb, var(--acc) 20%, transparent) 0%,
+              color-mix(in srgb, var(--acc) 6%, transparent) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 8px 22px rgba(0, 0, 0, .28);
 }
 .rj-community .chat-channel.is-active::before {
   content: "";
   position: absolute;
-  left: -8px;
+  left: -12px;
   top: 50%;
   width: 3.5px;
-  height: 26px;
+  height: 30px;
   border-radius: 0 4px 4px 0;
   transform: translateY(-50%);
   background: var(--acc-grad);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--acc) 60%, transparent);
 }
 .rj-community .chat-channel.is-active .chat-channel-icon {
-  background: rgba(255, 255, 255, .22);
-  border-color: rgba(255, 255, 255, .35);
+  background: var(--acc-grad);
+  border-color: transparent;
   color: var(--on-acc);
+  box-shadow: var(--glow-acc);
 }
+.rj-community .chat-channel.is-active small { color: color-mix(in srgb, var(--ink) 62%, transparent); }
 .rj-community .dm-unread {
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
+  position: relative;
+  margin-left: auto;
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
   border-radius: 999px;
   background: var(--danger);
   color: #2b0b06;
-  font: 700 10px/18px "JetBrains Mono", ui-monospace, monospace;
+  font: 700 10px/20px "JetBrains Mono", ui-monospace, monospace;
   text-align: center;
 }
 .rj-community .dm-unread[hidden] { display: none; }
@@ -222,9 +324,8 @@ body.rj-community.community-page {
 .rj-community .rc-side-link {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: auto;
-  padding: 9px 10px;
+  gap: 9px;
+  padding: 8px 10px;
   border: 1px solid transparent;
   border-radius: 14px;
   color: var(--mut);
@@ -236,13 +337,13 @@ body.rj-community.community-page {
   font-family: inherit;
   transition: color .2s ease, border-color .2s ease, background .2s ease;
 }
-.rj-community .rc-side-link b { margin-left: auto; font-weight: 400; color: var(--faint); }
+.rj-community .rc-side-link b { margin-left: auto; font-weight: 400; color: var(--faint); font-size: 12px; }
 .rj-community .rc-side-link:hover { color: var(--ink); border-color: var(--line); background: var(--panel-2); }
+.rj-community .rc-side-rail-spacer { margin-top: auto; }
 .rj-community .rc-side-link--logout {
-  margin-top: 0;
-  color: color-mix(in srgb, var(--danger) 70%, var(--mut));
+  color: color-mix(in srgb, var(--danger) 62%, var(--mut));
 }
-.rj-community .rc-side-link--logout:hover { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
+.rj-community .rc-side-link--logout:hover { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 34%, transparent); }
 .rj-community .rc-side-link[hidden] { display: none; }
 
 /* ============ 6. KOLUMNA ROZMOWY ============ */
@@ -251,9 +352,12 @@ body.rj-community.community-page {
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  background:
-    radial-gradient(120% 60% at 50% -8%, color-mix(in srgb, var(--acc) 7%, transparent), transparent 55%),
-    var(--bg-2);
+  background-color: color-mix(in srgb, var(--bg-2) 70%, transparent);
+  background-image:
+    radial-gradient(120% 62% at 50% -12%, color-mix(in srgb, var(--acc) 11%, transparent), transparent 60%),
+    radial-gradient(circle, var(--dot) 1.15px, transparent 1.15px);
+  background-size: auto, 26px 26px;
+  background-position: 0 0, 13px 13px;
 }
 .rj-community #panel-chat { display: flex; flex: 1 1 0; min-height: 0; flex-direction: column; }
 .rj-community .comm-chat {
@@ -262,51 +366,54 @@ body.rj-community.community-page {
   flex: 1 1 0;
   min-height: 0;
   margin: 0;
+  position: relative;
 }
 .rj-community .comm-chat[hidden] { display: none; }
 
-/* Nagłówek pokoju */
+/* Nagłówek pokoju — szkło z rozmyciem, subtelna dolna linia akcentu */
 .rj-community .comm-chat-head {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 13px 18px;
+  padding: 11px 18px;
   border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--panel-2) 30%, transparent);
+  background: color-mix(in srgb, var(--panel-2) 38%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 .rj-community .chat-room-heading { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .rj-community .chat-room-mark {
   display: grid;
   place-items: center;
   flex: none;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: 12px;
   background: var(--acc-grad);
   color: var(--on-acc);
-  font: 700 19px/1 "JetBrains Mono", ui-monospace, monospace;
+  font: 700 18px/1 "JetBrains Mono", ui-monospace, monospace;
   box-shadow: var(--glow-acc), inset 0 1px 0 rgba(255, 255, 255, .5);
 }
 .rj-community .room-eyebrow {
   display: block;
-  font: 600 9px/1 "JetBrains Mono", ui-monospace, monospace;
-  letter-spacing: .2em;
+  font: 600 8px/1 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: .22em;
   color: var(--acc);
   margin-bottom: 3px;
 }
 .rj-community .comm-chat-head h2 {
   margin: 0;
-  font: 600 15px/1.2 "Space Grotesk", "Inter", sans-serif;
+  font: 600 14.5px/1.2 "Space Grotesk", "Inter", sans-serif;
   letter-spacing: -0.01em;
 }
 .rj-community .comm-chat-head p {
-  margin: 1px 0 0;
+  margin: 2px 0 0;
   font-size: 11px;
   color: var(--mut);
 }
-.rj-community .rc-room-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+.rj-community .rc-room-actions { display: flex; align-items: center; gap: 8px; flex: none; }
 .rj-community .comm-chat-hint {
   display: inline-flex;
   align-items: center;
@@ -314,30 +421,31 @@ body.rj-community.community-page {
   padding: 5px 11px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: var(--panel-2);
-  font-size: 10.5px;
+  background: color-mix(in srgb, var(--panel-2) 75%, transparent);
+  font-size: 10px;
   color: var(--mut);
   white-space: nowrap;
 }
 .rj-community .comm-chat-dot {
-  width: 7px; height: 7px; border-radius: 50%;
+  width: 6px; height: 6px; border-radius: 50%;
   background: var(--live);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--live) 75%, transparent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--live) 80%, transparent);
+  animation: rc-live-pulse 2s ease-in-out infinite;
 }
 .rj-community .rc-search-toggle {
   display: grid;
   place-items: center;
-  width: 32px; height: 32px;
+  width: 34px; height: 34px;
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: var(--panel-2);
+  background: color-mix(in srgb, var(--panel-2) 75%, transparent);
   color: var(--mut);
   cursor: pointer;
-  transition: color .2s ease, border-color .2s ease, background .2s ease;
+  transition: color .2s ease, border-color .2s ease, background .2s ease, transform .2s var(--spring);
 }
-.rj-community .rc-search-toggle svg { width: 16px; height: 16px; stroke: currentColor; }
-.rj-community .rc-search-toggle:hover,
-.rj-community .rc-search-toggle[aria-expanded="true"] { color: var(--ink); border-color: var(--line-strong); background: var(--panel-3); }
+.rj-community .rc-search-toggle svg { width: 15px; height: 15px; stroke: currentColor; }
+.rj-community .rc-search-toggle:hover { color: var(--ink); transform: translateY(-1px); border-color: var(--line-strong); }
+.rj-community .rc-search-toggle[aria-expanded="true"] { color: var(--on-acc); background: var(--acc-grad); border-color: transparent; }
 
 /* Panel wyszukiwania */
 .rj-community .rc-search-panel {
@@ -345,9 +453,9 @@ body.rj-community.community-page {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 16px;
+  padding: 9px 16px;
   border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--panel-2) 45%, transparent);
+  background: color-mix(in srgb, var(--panel-2) 42%, transparent);
 }
 .rj-community .rc-search-panel[hidden] { display: none; }
 .rj-community .rejchat-search {
@@ -371,12 +479,12 @@ body.rj-community.community-page {
 }
 .rj-community .rc-history-search {
   flex: none;
-  padding: 6px 12px;
-  border: 1px solid var(--line);
+  padding: 6px 13px;
+  border: 1px solid color-mix(in srgb, var(--acc) 40%, transparent);
   border-radius: 999px;
-  background: transparent;
+  background: color-mix(in srgb, var(--acc) 8%, transparent);
   color: var(--acc-strong);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
   cursor: pointer;
   transition: border-color .2s ease, background .2s ease;
@@ -390,11 +498,11 @@ body.rj-community.community-page {
   align-items: center;
   gap: 10px;
   margin: 10px 16px 0;
-  padding: 9px 12px;
-  border: 1px solid color-mix(in srgb, var(--acc) 35%, transparent);
+  padding: 9px 12px 9px 14px;
+  border: 1px solid color-mix(in srgb, var(--acc) 38%, transparent);
   border-left: 3px solid var(--acc);
   border-radius: 14px;
-  background: color-mix(in srgb, var(--acc) 8%, transparent);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--acc) 13%, transparent), color-mix(in srgb, var(--acc) 4%, transparent));
   font-size: 11.5px;
   color: var(--ink);
 }
@@ -413,41 +521,69 @@ body.rj-community.community-page {
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
 }
-.rj-community .comm-chat-list::-webkit-scrollbar { width: 9px; }
+.rj-community .comm-chat-list::-webkit-scrollbar { width: 8px; }
 .rj-community .comm-chat-list::-webkit-scrollbar-track { background: transparent; }
 .rj-community .comm-chat-list::-webkit-scrollbar-thumb {
   background: var(--line-strong);
   border-radius: 999px;
 }
+
+/* Pusty stan — ilustracja z CSS, nie goły tekst */
 .rj-community .comm-chat-empty {
   margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 34ch;
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12.5px;
+  line-height: 1.55;
   text-align: center;
+}
+.rj-community .comm-chat-empty::before {
+  content: "✦";
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 74px;
+  border-radius: 26px;
+  font-size: 30px;
+  color: var(--acc-strong);
+  background:
+    radial-gradient(120% 120% at 30% 20%, color-mix(in srgb, var(--acc) 30%, transparent), transparent 70%),
+    color-mix(in srgb, var(--panel-2) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--acc) 30%, transparent);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .12);
 }
 
 .rj-community .chat-msg {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
-  animation: rc-msg-in .22s var(--ease-out) both;
+  gap: 10px;
+  animation: rc-msg-in .26s var(--ease-out) both;
 }
 @keyframes rc-msg-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(10px) scale(.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 .rj-community .chat-msg.is-mine { flex-direction: row-reverse; }
+
+/* Awatary — squircle z gradientowym pigmentem */
 .rj-community .comm-avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 13px;
   display: grid;
   place-items: center;
   flex: none;
-  margin-top: 1px;
-  background: linear-gradient(140deg, color-mix(in srgb, var(--acc) 55%, #1b2f52), color-mix(in srgb, var(--acc) 25%, #0d1830));
+  margin-top: 2px;
+  background:
+    linear-gradient(155deg, color-mix(in srgb, var(--acc) 34%, #232c47) 0%,
+                            color-mix(in srgb, var(--acc) 10%, #161d33) 100%);
   border: 1px solid var(--line-strong);
-  color: #dff3ff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 4px 12px rgba(0, 0, 0, .3);
+  color: #e6f1ff;
   font-size: 13px;
   font-weight: 700;
   user-select: none;
@@ -456,26 +592,31 @@ body.rj-community.community-page {
 .rj-community .comm-avatar-bot img { overflow: hidden; }
 .rj-community .comm-avatar-bot img { width: 100%; height: 100%; object-fit: cover; }
 
+/* Dymek — pełny promień, zero ogonków z poprzedniej dekady */
 .rj-community .chat-bubble {
   position: relative;
   display: flex;
   margin: 0;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
-  max-width: min(72%, 620px);
-  padding: 8px 13px 9px;
-  border: 1px solid var(--line);
-  border-radius: 18px 18px 18px 6px;
-  background: var(--panel-3);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, .22);
+  max-width: min(74%, 640px);
+  padding: 9px 13px 10px;
+  border: 1px solid color-mix(in srgb, var(--line-strong) 55%, transparent);
+  border-radius: 18px;
+  background: linear-gradient(180deg,
+              color-mix(in srgb, var(--panel-3) 90%, transparent) 0%,
+              color-mix(in srgb, var(--panel-2) 90%, transparent) 100%);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .30), inset 0 1px 0 rgba(255, 255, 255, .06);
 }
 .rj-community .chat-msg.is-mine .chat-bubble {
   border-color: transparent;
-  border-radius: 18px 18px 6px 18px;
+  border-radius: 18px;
   background: var(--acc-grad);
   color: var(--on-acc);
-  box-shadow: var(--glow-acc), 0 2px 12px rgba(0, 0, 0, .3);
+  box-shadow: var(--glow-acc),
+              inset 0 1px 0 rgba(255, 255, 255, .55),
+              0 12px 28px rgba(0, 0, 0, .32);
 }
 
 .rj-community .chat-meta {
@@ -485,10 +626,10 @@ body.rj-community.community-page {
   min-width: 0;
 }
 .rj-community .chat-author {
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: .01em;
-  color: var(--ink);
+  letter-spacing: .03em;
+  color: var(--acc-strong);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -496,49 +637,50 @@ body.rj-community.community-page {
 .rj-community .chat-msg.is-mine .chat-author { color: var(--on-acc); }
 .rj-community .chat-time {
   margin-left: auto;
-  font: 500 9.5px/1 "JetBrains Mono", ui-monospace, monospace;
-  letter-spacing: .06em;
+  font: 500 9px/1 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: .05em;
   color: var(--faint);
   white-space: nowrap;
+  opacity: .85;
 }
-.rj-community .chat-msg.is-mine .chat-time { color: color-mix(in srgb, var(--on-acc) 70%, transparent); }
+.rj-community .chat-msg.is-mine .chat-time { color: color-mix(in srgb, var(--on-acc) 68%, transparent); }
 
 .rj-community .chat-text {
   margin: 0;
   font-size: 13.5px;
-  line-height: 1.55;
+  line-height: 1.56;
   word-break: break-word;
   white-space: pre-wrap;
 }
-.rj-community .chat-msg.is-mine .comm-link { color: var(--on-acc); }
+.rj-community .chat-msg.is-mine .comm-link { color: var(--on-acc); text-decoration: underline; }
 
 .rj-community .rejchat-reply-quote {
-  margin: 2px 0 4px;
-  padding: 4px 9px;
+  margin: 2px 0 3px;
+  padding: 4px 10px;
   border-left: 3px solid var(--acc);
-  border-radius: 8px;
-  background: var(--panel-2);
-  font-size: 11px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--panel-2) 85%, transparent);
+  font-size: 10.5px;
   color: var(--mut);
 }
 .rj-community .chat-msg.is-mine .rejchat-reply-quote {
-  background: rgba(0, 0, 0, .16);
+  background: rgba(0, 0, 0, .18);
   border-left-color: var(--on-acc);
-  color: color-mix(in srgb, var(--on-acc) 85%, transparent);
+  color: color-mix(in srgb, var(--on-acc) 88%, transparent);
 }
 
 .rj-community .rejchat-edited {
-  font-size: 9.5px;
+  font-size: 9px;
   color: var(--faint);
   font-style: italic;
 }
-.rj-community .chat-msg.is-mine .rejchat-edited { color: color-mix(in srgb, var(--on-acc) 65%, transparent); }
+.rj-community .chat-msg.is-mine .rejchat-edited { color: color-mix(in srgb, var(--on-acc) 62%, transparent); }
 
-/* Przycisk ✉ i pomocnicze akcje w dymku */
+/* ✉ szybki start prywatnej rozmowy — pływający przycisk przy dymku */
 .rj-community .chat-private-start {
   position: absolute;
-  top: 6px;
-  right: -12px;
+  top: 2px;
+  right: -13px;
   transform: translateY(-50%);
   display: grid;
   place-items: center;
@@ -548,19 +690,20 @@ body.rj-community.community-page {
   padding: 0;
   border: 1px solid var(--line-strong);
   border-radius: 50%;
-  background: var(--panel-2);
+  background: var(--panel);
   color: var(--mut);
   font-size: 11px;
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
-  transition: opacity .2s ease, color .2s ease, border-color .2s ease;
+  box-shadow: var(--shadow-soft);
+  transition: opacity .18s ease, color .18s ease, border-color .18s ease, transform .18s var(--spring);
 }
 .rj-community .chat-msg:hover .chat-private-start,
-.rj-community .chat-msg:focus-within .chat-private-start { opacity: 1; pointer-events: auto; }
+.rj-community .chat-msg:focus-within .chat-private-start { opacity: 1; pointer-events: auto; transform: translateY(-50%) scale(1.08); }
 .rj-community .chat-private-start:hover,
 .rj-community .chat-private-start:focus-visible { color: var(--acc-strong); border-color: var(--acc); }
-.rj-community .chat-msg.is-mine .chat-private-start { right: auto; left: -12px; }
+.rj-community .chat-msg.is-mine .chat-private-start { right: auto; left: -13px; }
 
 /* Menu „⋯” wiadomości */
 .rj-community .rc-message-menu { position: relative; margin-left: auto; flex: none; }
@@ -568,60 +711,62 @@ body.rj-community.community-page {
 .rj-community .rc-message-menu > summary {
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 25px;
+  height: 25px;
   border-radius: 50%;
   color: var(--faint);
   font-size: 14px;
   cursor: pointer;
   list-style: none;
-  transition: background .2s ease, color .2s ease;
+  transition: background .18s ease, color .18s ease;
 }
 .rj-community .rc-message-menu > summary::-webkit-details-marker { display: none; }
 .rj-community .rc-message-menu > summary:hover,
 .rj-community .rc-message-menu[open] > summary { background: var(--panel-2); color: var(--ink); }
 .rj-community .rc-message-menu[open] > summary { outline: 1px solid var(--line-strong); }
+.rj-community .chat-msg.is-mine .rc-message-menu > summary { color: color-mix(in srgb, var(--on-acc) 75%, transparent); }
+.rj-community .chat-msg.is-mine .rc-message-menu > summary:hover { background: rgba(0, 0, 0, .18); color: var(--on-acc); }
 .rj-community .rc-menu-items {
   position: absolute;
   z-index: 40;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   right: 0;
   display: flex;
   flex-direction: column;
-  min-width: 190px;
+  min-width: 198px;
   padding: 6px;
   border: 1px solid var(--line-strong);
   border-radius: 16px;
-  background: color-mix(in srgb, var(--bg-2) 92%, transparent);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  box-shadow: var(--shadow-soft);
-  animation: rc-msg-in .18s var(--ease-out) both;
+  background: color-mix(in srgb, var(--bg-2) 93%, transparent);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow);
+  animation: rc-msg-in .16s var(--ease-out) both;
 }
 .rj-community .rc-menu-items button {
   padding: 8px 12px;
   border: 0;
-  border-radius: 11px;
+  border-radius: 10px;
   background: transparent;
   color: var(--ink);
   font-size: 12px;
   font-weight: 500;
   text-align: left;
   cursor: pointer;
-  transition: background .15s ease, color .15s ease;
+  transition: background .14s ease, color .14s ease;
 }
 .rj-community .rc-menu-items button:hover { background: var(--acc-soft); color: var(--acc-strong); }
-.rj-community .rc-menu-items .chat-delete:hover { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+.rj-community .rc-menu-items .chat-delete:hover { background: color-mix(in srgb, var(--danger) 15%, transparent); color: var(--danger); }
 
 /* Grupowanie kolejnych wiadomości tej samej osoby */
 .rj-community .chat-msg.is-grouped .chat-author,
 .rj-community .chat-msg.is-grouped .chat-time { display: none; }
 .rj-community .chat-msg.is-grouped .chat-meta { display: contents; }
 .rj-community .chat-msg.is-grouped .comm-avatar { visibility: hidden; }
-.rj-community .chat-msg.is-grouped .chat-bubble { margin-top: 0; }
-.rj-community .chat-msg.is-grouped { margin-top: -6px; }
+.rj-community .chat-msg.is-grouped .chat-bubble { margin-top: 0; border-radius: 16px; }
+.rj-community .chat-msg.is-grouped { margin-top: -4px; }
 
-/* Podsumowanie reakcji */
+/* Reakcje — pigułki z licznikiem */
 .rj-community .rc-reaction-summary {
   display: inline-flex;
   flex-wrap: wrap;
@@ -633,16 +778,18 @@ body.rj-community.community-page {
 .rj-community .rc-reaction-summary [class*="reaction"] {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  min-height: 26px;
-  padding: 2px 8px;
+  gap: 5px;
+  min-height: 25px;
+  padding: 2px 9px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: var(--panel-2);
+  background: color-mix(in srgb, var(--panel-2) 80%, transparent);
   color: var(--ink);
   font-size: 11px;
   cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, transform .18s var(--spring);
 }
+.rj-community .rejchat-reaction:hover { transform: translateY(-1px); border-color: var(--line-strong); }
 .rj-community .rejchat-reaction[aria-pressed="true"] {
   border-color: color-mix(in srgb, var(--acc) 55%, transparent);
   background: var(--acc-soft);
@@ -655,7 +802,7 @@ body.rj-community.community-page {
 .rj-community .rejchat-photo-blocked {
   display: block;
   max-width: 100%;
-  border-radius: 12px;
+  border-radius: 14px;
   border: 1px solid var(--line);
   color: var(--faint);
   font-size: 11px;
@@ -665,26 +812,25 @@ body.rj-community.community-page {
 .rj-community .rejchat-photo-blocked img { max-width: 100%; border-radius: inherit; }
 
 /* Skok do najnowszych */
-.rj-community .comm-chat { position: relative; }
 .rj-community .chat-jump {
   position: absolute;
   z-index: 20;
-  bottom: 84px;
+  bottom: 92px;
   left: 50%;
-  transform: translate(-50%, 6px);
-  padding: 8px 16px;
+  transform: translate(-50%, 8px);
+  padding: 9px 17px;
   border: 0;
   border-radius: 999px;
   background: var(--acc-grad);
   color: var(--on-acc);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: .02em;
+  letter-spacing: .03em;
   cursor: pointer;
   box-shadow: var(--glow-acc);
   opacity: 0;
   pointer-events: none;
-  animation: rc-jump-in .3s var(--spring) forwards;
+  animation: rc-jump-in .28s var(--spring) forwards;
 }
 @keyframes rc-jump-in { to { opacity: 1; transform: translate(-50%, 0); } }
 .rj-community .chat-jump[hidden] { display: none; }
@@ -692,11 +838,11 @@ body.rj-community.community-page {
 /* Notatki robocze (RejSejf / RejFile) i kontekst edycji */
 .rj-community .rejchat-file-draft {
   flex: 0 0 auto;
-  margin: 8px 16px 0;
+  margin: 6px 14px 0;
   padding: 10px 14px;
-  border: 1px solid color-mix(in srgb, var(--acc) 35%, transparent);
-  border-radius: 16px;
-  background: var(--acc-soft);
+  border: 1px solid color-mix(in srgb, var(--acc) 36%, transparent);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--acc) 9%, transparent);
   font-size: 11.5px;
 }
 .rj-community .rejchat-file-draft p { margin: 3px 0 8px; color: var(--mut); }
@@ -706,12 +852,12 @@ body.rj-community.community-page {
   align-items: center;
   gap: 10px;
   flex: 0 0 auto;
-  margin: 8px 14px 0;
+  margin: 6px 14px 0;
   padding: 7px 12px;
   border-left: 3px solid var(--acc);
   border-radius: 10px;
-  background: var(--panel-2);
-  font: 500 11px/1.4 "JetBrains Mono", ui-monospace, monospace;
+  background: color-mix(in srgb, var(--panel-2) 85%, transparent);
+  font: 500 10.5px/1.45 "JetBrains Mono", ui-monospace, monospace;
   color: var(--mut);
 }
 .rj-community .rejchat-compose-context[hidden] { display: none; }
@@ -726,33 +872,34 @@ body.rj-community.community-page {
   cursor: pointer;
 }
 
-/* ============ 8. KOMPOZYTOR ============ */
+/* ============ 8. KOMPOZYTOR — dokowana pigułka ============ */
 .rj-community .comm-chat-form {
   display: flex;
+  align-items: flex-end;
+  gap: 8px;
   flex: 0 0 auto;
-  flex-direction: column;
-  gap: 6px;
-  margin: 10px 12px 10px;
-  padding: 10px 12px;
+  margin: 10px 14px 6px;
+  padding: 7px 7px 7px 18px;
   border: 1px solid var(--line-strong);
-  border-radius: 26px;
-  background: color-mix(in srgb, var(--panel) 78%, transparent);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, .07);
-  transition: border-color .25s ease, box-shadow .25s ease;
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, .08);
+  transition: border-color .22s ease, box-shadow .22s ease;
 }
 .rj-community .comm-chat-form:focus-within {
-  border-color: color-mix(in srgb, var(--acc) 60%, transparent);
-  box-shadow: var(--ring), var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, .09);
+  border-color: color-mix(in srgb, var(--acc) 62%, transparent);
+  box-shadow: var(--ring), var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, .10);
 }
 .rj-community .comm-chat-form[hidden] { display: none; }
 .rj-community .comm-chat-form .comm-input {
+  flex: 1 1 auto;
   display: block;
-  width: 100%;
-  min-height: 40px;
+  min-width: 0;
+  min-height: 42px;
   max-height: 180px;
-  padding: 6px 8px;
+  padding: 10px 2px;
   border: 0;
   background: transparent;
   color: var(--ink);
@@ -765,13 +912,14 @@ body.rj-community.community-page {
 .rj-community .comm-chat-form .comm-input::placeholder { color: var(--faint); }
 
 .rj-community .rc-compose-tools {
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
-.rj-community .rejchat-photo-picker[hidden],
+.rj-community .rejchat-photo-picker { display: flex; align-items: center; gap: 6px; }
+.rj-community .rejchat-photo-picker[hidden] { display: none; }
 .rj-community .rejchat-photo-picker input[type="file"] { display: none; }
-.rj-community .rejchat-photo-picker { display: flex; align-items: center; gap: 8px; }
 .rj-community .rejchat-photo-picker label[for] {
   display: grid;
   place-items: center;
@@ -782,9 +930,9 @@ body.rj-community.community-page {
   color: var(--mut);
   font-size: 17px;
   cursor: pointer;
-  transition: color .2s ease, border-color .2s ease, background .2s ease;
+  transition: color .2s ease, border-color .2s ease, background .2s ease, transform .2s var(--spring);
 }
-.rj-community .rejchat-photo-picker label[for]:hover { color: var(--ink); border-color: var(--line-strong); background: var(--panel-2); }
+.rj-community .rejchat-photo-picker label[for]:hover { color: var(--ink); border-color: var(--acc); transform: translateY(-1px); }
 .rj-community .rejchat-photo-picker label[for] span { display: none; }
 .rj-community .rejchat-photo-picker #chat-photo-name,
 .rj-community .rejchat-photo-picker #dm-photo-name {
@@ -812,12 +960,12 @@ body.rj-community.community-page {
   text-decoration: none;
   font-size: 15px;
   cursor: pointer;
-  transition: color .2s ease, border-color .2s ease, background .2s ease;
+  transition: color .2s ease, border-color .2s ease, background .2s ease, transform .2s var(--spring);
 }
 .rj-community .rc-emoji-toggle span,
 .rj-community .rc-compose-file span { display: none; }
 .rj-community .rc-emoji-toggle:hover,
-.rj-community .rc-compose-file:hover { color: var(--ink); border-color: var(--line-strong); background: var(--panel-2); }
+.rj-community .rc-compose-file:hover { color: var(--ink); border-color: var(--acc); transform: translateY(-1px); }
 .rj-community .rc-emoji-panel {
   position: absolute;
   z-index: 35;
@@ -830,9 +978,9 @@ body.rj-community.community-page {
   border: 1px solid var(--line-strong);
   border-radius: 18px;
   background: color-mix(in srgb, var(--bg-2) 94%, transparent);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  box-shadow: var(--shadow-soft);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow);
 }
 .rj-community .rc-emoji-panel[hidden] { display: none; }
 .rj-community .rc-emoji-tabs { display: flex; gap: 4px; margin-bottom: 8px; }
@@ -850,14 +998,14 @@ body.rj-community.community-page {
 }
 .rj-community .rc-emoji-search:focus { border-color: var(--acc); }
 
+/* Wysyłanie — okrągły gradientowy przycisk */
 .rj-community .rc-compose-tools #chat-send,
 .rj-community .rc-compose-tools #dm-send {
-  margin-left: auto;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  min-height: 44px;
+  width: 46px;
+  height: 46px;
+  min-height: 46px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -866,50 +1014,54 @@ body.rj-community.community-page {
   box-shadow: var(--glow-acc), inset 0 1px 0 rgba(255, 255, 255, .55);
   font-size: 0;
   cursor: pointer;
-  transition: transform .25s var(--spring), filter .25s ease;
+  transition: transform .22s var(--spring), filter .22s ease, opacity .2s ease;
 }
 .rj-community .rc-compose-tools #chat-send::after,
 .rj-community .rc-compose-tools #dm-send::after {
   content: "↑";
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1;
+  font-weight: 600;
 }
 .rj-community .rc-compose-tools #chat-send:hover,
-.rj-community .rc-compose-tools #dm-send:hover { transform: translateY(-2px) scale(1.05); filter: brightness(1.07); }
+.rj-community .rc-compose-tools #dm-send:hover { transform: translateY(-2px) scale(1.07); filter: brightness(1.08); }
+.rj-community .rc-compose-tools #chat-send:active,
+.rj-community .rc-compose-tools #dm-send:active { transform: scale(.96); }
 .rj-community .rc-compose-tools #chat-send:disabled,
 .rj-community .rc-compose-tools #dm-send:disabled {
-  opacity: .45;
-  filter: grayscale(.4);
+  opacity: .4;
+  filter: grayscale(.5);
   cursor: default;
   transform: none;
+  box-shadow: none;
 }
 
 .rj-community .chat-length,
 .rj-community .dm-length {
   flex: 0 0 auto;
-  margin: -4px 22px 2px;
-  font: 500 9.5px/1.4 "JetBrains Mono", ui-monospace, monospace;
-  letter-spacing: .03em;
+  margin: 0 26px 6px;
+  font: 500 9px/1.4 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: .04em;
   color: var(--faint);
+  text-align: right;
 }
 .rj-community .comm-chat-note,
-.rj-community .dm-length,
-.rj-community .chat-length { text-align: right; }
+.rj-community .dm-length { text-align: right; }
 .rj-community .comm-chat-note {
   flex: 0 0 auto;
   margin: 0;
-  padding: 0 22px;
+  padding: 0 26px 10px;
   min-height: 18px;
   font-size: 10.5px;
   color: var(--faint);
 }
-.rj-community .comm-chat-note:empty { min-height: 0; }
+.rj-community .comm-chat-note:empty { min-height: 0; padding-bottom: 6px; }
 
-/* Zachowanie paska „Dołącz” w stanie gościa */
-.rj-community #chat-note { text-align: center; padding: 8px 22px 12px; }
+/* Stan gościa — pasek „Dołącz” */
+.rj-community #chat-note { text-align: center; padding: 4px 22px 12px; }
 .rj-community .chat-join {
   margin-left: 8px;
-  padding: 8px 16px;
+  padding: 8px 18px;
   border: 0;
   border-radius: 999px;
   background: var(--acc-grad);
@@ -922,8 +1074,8 @@ body.rj-community.community-page {
 }
 .rj-community #chat-join-fallback { margin-left: 8px; color: var(--acc-strong); white-space: nowrap; }
 
-/* ============ 9. WIDOK PRYWATNY ============ */
-.rj-community .dm-view .comm-chat-head h2 { font-size: 15px; }
+/* ============ 9. WIDOK PRYWATNY / DM ============ */
+.rj-community .dm-view .comm-chat-head h2 { font-size: 14.5px; }
 .rj-community .dm-new-form {
   display: flex;
   flex-direction: column;
@@ -931,8 +1083,8 @@ body.rj-community.community-page {
   padding: 12px 16px 0;
 }
 .rj-community .dm-new-form label {
-  font: 600 10px/1 "JetBrains Mono", ui-monospace, monospace;
-  letter-spacing: .14em;
+  font: 600 9px/1 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: .2em;
   text-transform: uppercase;
   color: var(--faint);
 }
@@ -940,15 +1092,16 @@ body.rj-community.community-page {
 .rj-community .dm-inbox {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   padding: 12px 12px;
   overflow-y: auto;
+  scrollbar-width: thin;
 }
 .rj-community .dm-conversation {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px;
+  padding: 9px 12px;
   border: 1px solid transparent;
   border-radius: 14px;
   color: var(--ink);
@@ -958,35 +1111,37 @@ body.rj-community.community-page {
   text-align: left;
   width: 100%;
   font-family: inherit;
-  transition: background .2s ease, border-color .2s ease;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background .18s ease, border-color .18s ease;
 }
 .rj-community .dm-conversation:hover { background: var(--panel-2); border-color: var(--line); }
-.rj-community .dm-conversation[aria-current="true"] {
-  background: var(--acc-soft);
-  border-color: color-mix(in srgb, var(--acc) 45%, transparent);
+.rj-community .dm-conversation[aria-pressed="true"] {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--acc) 18%, transparent), transparent);
+  border-color: color-mix(in srgb, var(--acc) 36%, transparent);
 }
-.rj-community .dm-unread { flex: none; min-width: 20px; }
+.rj-community .dm-unread { flex: none; }
 .rj-community .dm-thread-title {
   margin: 14px 16px 6px;
   font: 600 14px/1.3 "Space Grotesk", "Inter", sans-serif;
 }
-.rj-community .dm-history-search { margin: 0 16px 8px; }
+.rj-community .dm-history-search { margin: 0 16px 8px; align-self: flex-start; }
 .rj-community .dm-older {
   display: block;
   margin: 8px auto 4px;
-  padding: 7px 16px;
+  padding: 7px 18px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: transparent;
   color: var(--acc-strong);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   cursor: pointer;
   flex: 0 0 auto;
+  transition: border-color .2s ease, background .2s ease;
 }
 .rj-community .dm-older:hover { border-color: var(--acc); background: var(--acc-soft); }
 .rj-community .dm-older[hidden] { display: none; }
-.rj-community .dm-length { margin: 0 22px 8px; }
 
 /* ============ 10. PANEL INFORMACJI ============ */
 .rj-community .rejchat-info {
@@ -994,117 +1149,135 @@ body.rj-community.community-page {
   flex-direction: column;
   gap: 12px;
   min-width: 0;
-  padding: 18px 16px;
+  min-height: 0;
+  padding: 16px 15px 16px;
   border-left: 1px solid var(--line);
-  background: color-mix(in srgb, var(--panel-2) 45%, transparent);
+  background: color-mix(in srgb, var(--bg-2) 42%, transparent);
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
 }
-.rj-community .rejchat-info-heading { display: flex; flex-direction: column; gap: 2px; padding: 0 4px; }
+.rj-community .rejchat-info-heading { display: flex; flex-direction: column; gap: 3px; padding: 2px 6px 0; }
 .rj-community .rejchat-info-heading span {
-  font: 600 9.5px/1 "JetBrains Mono", ui-monospace, monospace;
-  letter-spacing: .26em;
+  font: 600 8.5px/1 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: .28em;
   color: var(--faint);
 }
 .rj-community .rejchat-info-heading strong {
-  font: 600 15px/1.2 "Space Grotesk", "Inter", sans-serif;
-  letter-spacing: -0.01em;
+  font: 600 16px/1.2 "Space Grotesk", "Inter", sans-serif;
+  letter-spacing: -0.015em;
 }
 
+/* Karta „Zalogowani teraz online” */
 .rj-community .comm-online-card {
-  padding: 14px 14px 12px;
+  padding: 13px 13px 11px;
   border: 1px solid var(--line);
   border-radius: var(--r-card);
-  background: color-mix(in srgb, var(--panel) 75%, transparent);
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--panel-3) 60%, transparent), transparent 55%),
+    color-mix(in srgb, var(--panel) 70%, transparent);
+  box-shadow: var(--shadow-soft);
 }
 .rj-community .comm-online-card h2 {
   display: flex;
   align-items: center;
   gap: 8px;
   margin: 0 0 10px;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: .04em;
+  font: 600 10px/1 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--mut);
 }
 .rj-community .comm-online-dot {
   width: 8px; height: 8px; border-radius: 50%;
   background: var(--live);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--live) 22%, transparent);
-  animation: rc-live-pulse 2.4s ease-in-out infinite;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--live) 20%, transparent);
+  animation: rc-live-pulse 2.2s ease-in-out infinite;
 }
 .rj-community .comm-online {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  min-height: 32px;
+  min-height: 34px;
 }
-.rj-community .comm-online-empty { color: var(--mut); font-size: 11.5px; }
+.rj-community .comm-online-empty { color: var(--faint); font-size: 11.5px; padding: 4px 2px; }
 .rj-community .comm-online-user {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   max-width: 100%;
-  padding: 4px 10px 4px 4px;
+  padding: 4px 11px 4px 4px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: var(--panel-2);
+  background: color-mix(in srgb, var(--panel-2) 85%, transparent);
   color: var(--ink);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   text-decoration: none;
-  transition: border-color .2s ease;
+  transition: border-color .18s ease, transform .18s var(--spring);
 }
-.rj-community .comm-online-user:hover { border-color: var(--acc); }
-.rj-community .comm-online-user .comm-avatar-sm { width: 20px; height: 20px; font-size: 9.5px; border-radius: 7px; margin: 0; }
+.rj-community .comm-online-user:hover { border-color: var(--acc); transform: translateY(-1px); }
+.rj-community .comm-online-user .comm-avatar-sm { width: 21px; height: 21px; font-size: 9px; border-radius: 8px; margin: 0; }
 .rj-community .comm-online-user .comm-online-dot { width: 6px; height: 6px; animation: none; box-shadow: none; }
 .rj-community .comm-online-count {
-  padding: 1px 7px;
+  margin-left: auto;
+  padding: 2px 8px;
   border-radius: 999px;
   border: 1px solid var(--line);
   color: var(--faint);
-  font-size: 10px;
+  font-size: 9.5px;
 }
-.rj-community .rejchat-online-note { margin: 8px 4px 0; font-size: 9.5px; color: var(--faint); }
+.rj-community .rejchat-online-note { margin: 9px 2px 0; font-size: 9px; color: var(--faint); line-height: 1.45; }
 
+/* Reguły — gradientowa karta-link */
 .rj-community .rejchat-rules {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 14px;
-  border: 1px solid color-mix(in srgb, var(--acc) 40%, transparent);
+  padding: 12px 13px;
+  border: 1px solid color-mix(in srgb, var(--acc) 38%, transparent);
   border-radius: var(--r-card);
-  background: linear-gradient(150deg, color-mix(in srgb, var(--acc) 14%, transparent), transparent 65%);
+  background:
+    linear-gradient(140deg, color-mix(in srgb, var(--acc) 16%, transparent) 0%,
+                            color-mix(in srgb, var(--acc) 4%, transparent) 100%);
   color: var(--ink);
   text-decoration: none;
-  transition: transform .25s var(--spring), border-color .25s ease;
+  transition: transform .22s var(--spring), border-color .22s ease, box-shadow .22s ease;
 }
-.rj-community .rejchat-rules:hover { transform: translateY(-2px); border-color: var(--acc); }
+.rj-community .rejchat-rules:hover {
+  transform: translateY(-2px);
+  border-color: var(--acc);
+  box-shadow: var(--glow-acc);
+}
 .rj-community .rejchat-rules-mark {
   display: grid;
   place-items: center;
   flex: none;
-  width: 34px; height: 34px;
-  border-radius: 11px;
+  width: 36px; height: 36px;
+  border-radius: 12px;
   background: var(--acc-grad);
   color: var(--on-acc);
-  font-size: 15px;
+  font-size: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5);
 }
-.rj-community .rejchat-rules-text strong { display: block; font-size: 12px; }
+.rj-community .rejchat-rules-text strong { display: block; font-size: 12px; letter-spacing: .01em; }
 .rj-community .rejchat-rules-text small { color: var(--mut); font-size: 10px; }
-.rj-community .rejchat-rules-go { margin-left: auto; color: var(--acc-strong); font-size: 14px; }
+.rj-community .rejchat-rules-go { margin-left: auto; color: var(--acc-strong); font-size: 15px; }
 
+/* Wskazówka — cicha karta przerywana */
 .rj-community .rejchat-info-tip {
   display: flex;
   gap: 10px;
   margin-top: auto;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
+  padding: 12px 13px;
+  border: 1px dashed var(--line-strong);
   border-radius: var(--r-card);
-  background: var(--panel-2);
+  background: transparent;
   font-size: 11px;
   color: var(--mut);
+  line-height: 1.5;
 }
+.rj-community .rejchat-info-tip > span { color: var(--acc-strong); }
 .rj-community .rejchat-info-tip p { margin: 0; }
 .rj-community .rejchat-info-tip strong { color: var(--ink); }
 .rj-community .rejchat-info-tip a { color: var(--acc-strong); text-decoration: none; white-space: nowrap; }
@@ -1114,19 +1287,19 @@ body.rj-community.community-page {
 .rj-community .rc-message-dialog {
   position: fixed;
   margin: auto;
-  max-width: min(440px, calc(100vw - 32px));
+  max-width: min(450px, calc(100vw - 32px));
   padding: 0;
   border: 1px solid var(--line-strong);
   border-radius: var(--r-xl);
-  background: color-mix(in srgb, var(--bg-2) 94%, transparent);
-  -webkit-backdrop-filter: blur(22px);
-  backdrop-filter: blur(22px);
+  background: color-mix(in srgb, var(--bg-2) 93%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.3);
+  backdrop-filter: blur(24px) saturate(1.3);
   color: var(--ink);
   box-shadow: var(--shadow);
 }
 .rj-community .chat-auth-dialog::backdrop,
 .rj-community .rc-message-dialog::backdrop {
-  background: rgba(3, 6, 14, .68);
+  background: rgba(3, 6, 14, .66);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }
@@ -1137,28 +1310,30 @@ body.rj-community.community-page {
   right: 12px;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 31px;
+  height: 31px;
   border: 1px solid var(--line);
   border-radius: 50%;
   background: var(--panel-2);
   color: var(--mut);
   font-size: 15px;
   cursor: pointer;
+  transition: color .18s ease;
 }
 .rj-community .chat-auth-close:hover,
 .rj-community #rc-dialog-close:hover { color: var(--ink); }
 .rj-community .comm-auth { padding: 22px 24px; }
 .rj-community .comm-auth-inner h2 {
   margin: 0 0 6px;
-  font: 600 20px/1.25 "Space Grotesk", "Inter", sans-serif;
+  font: 600 21px/1.25 "Space Grotesk", "Inter", sans-serif;
+  letter-spacing: -0.02em;
 }
-.rj-community .comm-auth-sub { margin: 0 0 12px; color: var(--mut); font-size: 12.5px; line-height: 1.55; }
+.rj-community .comm-auth-sub { margin: 0 0 12px; color: var(--mut); font-size: 12px; line-height: 1.55; }
 .rj-community .comm-label {
   display: block;
   margin: 12px 0 6px;
-  font: 600 10px/1 "JetBrains Mono", ui-monospace, monospace;
-  letter-spacing: .14em;
+  font: 600 9.5px/1 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: .16em;
   text-transform: uppercase;
   color: var(--faint);
 }
@@ -1182,7 +1357,7 @@ body.rj-community.community-page {
 .rj-community .comm-error {
   margin: 10px 0 0;
   padding: 8px 12px;
-  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 42%, transparent);
   border-radius: 12px;
   background: color-mix(in srgb, var(--danger) 10%, transparent);
   color: var(--danger);
@@ -1198,15 +1373,15 @@ body.rj-community.community-page {
   padding: 18px 20px 0;
 }
 .rj-community .rc-dialog-head small {
-  font: 600 9px/1 "JetBrains Mono", ui-monospace, monospace;
-  letter-spacing: .22em;
+  font: 600 8.5px/1 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: .24em;
   color: var(--faint);
 }
 .rj-community .rc-dialog-head h2 {
-  margin: 4px 0 0;
-  font: 600 16px/1.3 "Space Grotesk", "Inter", sans-serif;
+  margin: 5px 0 0;
+  font: 600 17px/1.3 "Space Grotesk", "Inter", sans-serif;
 }
-.rj-community .rc-dialog-note { margin: 10px 20px 0; font-size: 11px; color: var(--faint); }
+.rj-community .rc-dialog-note { margin: 10px 20px 0; font-size: 11px; color: var(--faint); line-height: 1.5; }
 .rj-community #rc-message-details { padding: 14px 20px 20px; }
 
 /* ============ 12. ODZNAKI ============ */
@@ -1215,20 +1390,21 @@ body.rj-community.community-page {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 1px 7px;
+  padding: 1px 8px;
   border-radius: 999px;
-  font-size: 9px;
+  font-size: 8.5px;
   font-weight: 700;
-  letter-spacing: .05em;
+  letter-spacing: .06em;
+  text-transform: uppercase;
   vertical-align: middle;
 }
 .rj-community .comm-owner-badge {
   border: 1px solid color-mix(in srgb, #ffd166 55%, transparent);
   color: #ffd166;
-  background: color-mix(in srgb, #ffd166 10%, transparent);
+  background: color-mix(in srgb, #ffd166 12%, transparent);
 }
 .rj-community .comm-bot-badge {
-  border: 1px solid color-mix(in srgb, var(--acc) 50%, transparent);
+  border: 1px solid color-mix(in srgb, var(--acc) 52%, transparent);
   color: var(--acc-strong);
   background: var(--acc-soft);
 }
@@ -1238,19 +1414,19 @@ body.rj-community.community-page {
   word-break: break-all;
 }
 
-/* ============ 13. REKLAMY I STOPKA ============ */
+/* ============ 13. WYSOKOŚĆ I STOPKA ============ */
 @media (min-width: 861px) {
   .rj-community .comm-main {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
     min-height: calc(100dvh - 76px - var(--rj-top-ads-height, 0px));
-    padding-bottom: 12px;
+    padding-bottom: 10px;
   }
   .rj-community .comm-hero { flex: none; }
   .rj-community .comm-layout { flex: 0 0 auto; }
 }
-/* Górne reklamy zabierają miejsce u góry — czat liczy je w wysokoścł. */
+/* Górne reklamy zabierają miejsce u góry — czat liczy je w wysokości. */
 @media (max-width: 860px) {
   .rj-community .comm-layout {
     height: var(--rj-chat-h, clamp(460px, calc(100dvh - 132px - var(--rj-mobile-ads-height, 0px)), 1120px));
@@ -1258,25 +1434,23 @@ body.rj-community.community-page {
   }
 }
 
-/* ============ 14. A11Y: RUCH I OSTROŚĆ ============ */
+/* ============ 14. A11Y: RUCH ============ */
 @media (prefers-reduced-motion: reduce) {
-  .rj-community .comm-hero h1 { background: none; -webkit-text-fill-color: currentColor; color: var(--acc-strong); }
   .rj-community .chat-msg,
   .rj-community .rc-menu-items,
   .rj-community .chat-jump { animation: none; }
   .rj-community .rc-live-dot,
   .rj-community .comm-chat-dot,
-  .rj-community .comm-online-dot { animation: none; }
+  .rj-community .comm-online-dot,
+  .rj-community .rc-live-pill i { animation: none; }
   .rj-community .chat-channel,
   .rj-community .comm-chat-form,
   .rj-community .rejchat-rules,
-  .rj-community .rc-compose-tools #chat-send,
-  .rj-community .comm-input { transition: none; }
-}
-.rj-community :focus-visible {
-  outline: 2px solid var(--acc);
-  outline-offset: 2px;
-  border-radius: 6px;
+  .rj-community .comm-online-user,
+  .rj-community .rc-search-toggle,
+  .rj-community .rc-emoji-toggle,
+  .rj-community .rc-compose-file,
+  .rj-community .rejchat-photo-picker label[for] { transition: none; }
 }
 
 /* ============ 15. TRYB ZIEMNIAKA ============ */
@@ -1286,11 +1460,13 @@ html.rj-potato .rj-community .rc-menu-items,
 html.rj-potato .rj-community .rc-emoji-panel,
 html.rj-potato .rj-community .comm-online-card,
 html.rj-potato .rj-community .rejchat-info,
-html.rj-potato .rj-community .comm-sidebar {
+html.rj-potato .rj-community .comm-sidebar,
+html.rj-potato .rj-community .comm-chat-head {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 html.rj-potato .rj-community .comm-layout { background: var(--bg-2); }
+html.rj-potato .rj-community .comm-primary { background-image: none; }
 html.rj-potato .rj-community * { animation: none !important; transition-duration: .01ms !important; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -1298,15 +1474,21 @@ html.rj-potato .rj-community * { animation: none !important; transition-duration
 
 /* ============ 16. TELEFON I TABLET ============ */
 @media (max-width: 1100px) {
-  .rj-community .comm-layout { grid-template-columns: 88px minmax(0, 1fr) 236px; }
+  .rj-community .comm-layout { grid-template-columns: 208px minmax(0, 1fr) 262px; }
+  .rj-community .rc-hero-sub { display: none; }
 }
 @media (max-width: 1024px) {
   .rj-community .rejchat-info { display: none; }
   .rj-community .comm-layout { grid-template-columns: 92px minmax(0, 1fr); }
+  .rj-community .rc-rail-brand, .rj-community .chat-channel-label, .rj-community .chat-channel small { display: none; }
+  .rj-community .chat-channel { justify-content: center; padding: 7px; }
+  .rj-community .chat-channel-icon { width: 40px; height: 40px; }
+  .rj-community .rc-side-link { justify-content: center; font-size: 0; gap: 0; }
+  .rj-community .rc-side-link b { display: none; }
 }
 @media (max-width: 860px) {
-  .rj-community .comm-main { padding: 16px 10px 28px; }
-  .rj-community .comm-hero { margin-bottom: 10px; align-items: center; }
+  .rj-community .comm-main { padding: 12px 8px 20px; gap: 8px; }
+  .rj-community .comm-hero { margin-bottom: 8px; }
   .rj-community .rc-hero-sub { display: none; }
   .rj-community .comm-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -1316,30 +1498,34 @@ html.rj-potato .rj-community * { animation: none !important; transition-duration
   .rj-community .comm-sidebar {
     flex-direction: row;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
     padding: 8px 10px;
     border-right: 0;
     border-bottom: 1px solid var(--line);
     overflow-x: auto;
+    overflow-y: hidden;
   }
-  .rj-community .chat-channel-list { flex-direction: row; gap: 4px; }
+  .rj-community .rc-rail-brand { display: none; }
+  .rj-community .chat-channel-list { flex-direction: row; gap: 4px; overflow: visible; }
   .rj-community .chat-channel-label { display: none; }
   .rj-community .chat-channel {
-    flex-direction: row;
     gap: 7px;
-    padding: 7px 12px 7px 7px;
+    padding: 6px 12px 6px 6px;
     border-radius: 999px;
     width: auto;
     flex: none;
+    justify-content: flex-start;
   }
   .rj-community .chat-channel::before { display: none; }
   .rj-community .chat-channel.is-active::before { display: none; }
-  .rj-community .chat-channel-icon { width: 30px; height: 30px; font-size: 14px; border-radius: 9px; }
+  .rj-community .chat-channel-icon { width: 30px; height: 30px; font-size: 13px; border-radius: 9px; }
   .rj-community .chat-channel strong { font-size: 11px; }
-  .rj-community .dm-unread { top: 0; right: 0; }
-  .rj-community .rc-side-link { margin-top: 0; margin-left: auto; flex: none; }
-  .rj-community .rc-side-link--logout { margin-left: 0; }
+  .rj-community .chat-channel small { display: none; }
+  .rj-community .dm-unread { position: absolute; top: -4px; right: -4px; margin: 0; min-width: 17px; height: 17px; font-size: 9px; line-height: 17px; padding: 0 5px; }
+  .rj-community .rc-side-rail-spacer { display: none; }
+  .rj-community .rc-side-link { margin-left: auto; flex: none; font-size: 0; gap: 0; }
   .rj-community .rc-side-link b { display: none; }
+  .rj-community .rc-side-link--logout { margin-left: 0; }
   .rj-community .comm-chat-head { padding: 10px 12px; }
   .rj-community .room-eyebrow { display: none; }
   .rj-community .comm-chat-hint { display: none; }
@@ -1347,10 +1533,13 @@ html.rj-potato .rj-community * { animation: none !important; transition-duration
   .rj-community .comm-chat-list { padding: 12px 12px 12px; gap: 8px; }
 }
 @media (max-width: 560px) {
-  .rj-community .comm-hero h1 { font-size: 26px; }
+  .rj-community .comm-hero h1 { font-size: 18px; }
+  .rj-community .rc-kicker { display: none; }
   .rj-community .rc-hero-right { display: none; }
   .rj-community .rc-room-actions .rc-search-toggle { display: none; }
   .rj-community .chat-bubble { max-width: 92%; padding: 8px 11px 9px; }
   .rj-community .rejchat-search-hint { display: none; }
-  .rj-community .comm-chat-form { margin: 8px 8px 8px; border-radius: 22px; }
+  .rj-community .comm-chat-form { margin: 8px 8px 4px; border-radius: 24px; padding-left: 14px; }
+  .rj-community .chat-room-mark { width: 32px; height: 32px; font-size: 15px; }
+  .rj-community .rejchat-info { display: none; }
 }
