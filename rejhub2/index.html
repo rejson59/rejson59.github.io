@@ -283,7 +283,7 @@
 
   <link rel="preconnect" href="https://api.github.com" crossorigin>
 
-      <link rel="stylesheet" href="/hub/prime.css?v=10">
+      <link rel="stylesheet" href="/hub/prime.css?v=11">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
 <script src="/js/motion-unlock.js?v=1"></script>
   <script src="/js/shell-cache.js?v=1" defer></script>
@@ -297,7 +297,7 @@
 
   <script defer src="/js/mobile-ads.js?v=10"></script>
 
-  <link rel="stylesheet" href="/css/side-ads.css?v=5">
+  <link rel="stylesheet" href="/css/side-ads.css?v=6">
   <link rel="preload" href="/css/mobile-ads.css?v=10" as="style" data-rj-css>
   <noscript><link rel="stylesheet" href="/css/mobile-ads.css?v=10"></noscript>
   <noscript><link rel="stylesheet" href="/css/shared-topbar-nojs.css?v=2"></noscript>
@@ -797,6 +797,9 @@
         <div class="rj-account-details-bar"><button type="button" id="rj-account-details-close">Zamknij szczegóły ✕</button></div>
         <div id="rj-club"><noscript><div class="rj-premium is-locked"><div class="rj-premium__inner"><h2>Premium jest za darmo — wystarczy się zalogować</h2><p>Odkrywaj korzyści konta i śledź swoje zgłoszenia.</p><a class="rj-cta" href="logowanie">Załóż konto lub zaloguj się</a></div></div></noscript></div>
       </div>
+      <!-- Bez JavaScriptu panel szczegółów jest schowany przez prime.css —
+           pokazujemy go, żeby CTA rejestracji nie przepadło. -->
+      <noscript><style>.rj-account-details { display: block !important; }</style></noscript>
     </section>
 
     <div class="container preview-mode-slot">

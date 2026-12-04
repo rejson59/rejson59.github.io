@@ -1,26 +1,30 @@
-/* Reklamy po prawej; równe marginesy utrzymują stronę na środku ekranu. */
+/* Reklamy po prawej; równe marginesy utrzymują stronę na środku ekranu.
+   REJ//AURA — szkło i tokeny z hub/prime.css (jeden wygląd, ciemny + jasny). */
 .rj-side-ads { display:none; }
 @media (min-width:1200px) {
   body.rj-side-ads-enabled > main, body.rj-side-ads-enabled > main[class], body.rj-side-ads-enabled > footer {
     box-sizing:border-box; width:calc(100% - 420px); margin-left:auto; margin-right:auto;
   }
-  .rj-side-ads { box-sizing:border-box; position:fixed; top:90px; right:12px; z-index:20; display:flex; flex-direction:column; gap:9px; width:184px; max-height:calc(100vh - 190px); overflow-y:auto; scrollbar-width:thin; padding:10px; border:1px solid #99c8e933; border-radius:18px; background:#111e2a; box-shadow:0 12px 26px #0002; }
-  .rj-side-ads-title { margin:3px 2px 4px; color:#c3dce4; font:700 11px/1.35 system-ui,sans-serif; }
-  .rj-side-ad { box-sizing:border-box; display:flex; flex-direction:column; gap:9px; padding:13px 11px; border:1px solid #99c8e933; border-radius:14px; color:#eaf8ff; background:#172632; text-decoration:none; font:400 11px/1.45 system-ui,sans-serif; overflow-wrap:anywhere; }
-  .rj-side-ad:hover { border-color:#9ce7d5; }.rj-side-ad:focus-visible { outline:2px solid #9ce7d5; outline-offset:-2px; }
-  .rj-side-ads-hint { display:block; margin-top:3px; color:#8baabd; font-weight:400; font-size:10px; }
-  .rj-side-ad--site { background:linear-gradient(150deg,#294a50,#1b2e40); }
-  .rj-side-ad--chat { background:linear-gradient(150deg,#303650,#1b2231); }
-  .rj-side-ad--file { background:linear-gradient(150deg,#294848,#172d32); }
-  .rj-side-ad--offer { background:linear-gradient(150deg,#33334c,#202639); border-style:dashed; }
+  .rj-side-ads { box-sizing:border-box; position:fixed; top:90px; right:12px; z-index:20; display:flex; flex-direction:column; gap:10px; width:190px; max-height:calc(100dvh - 170px); overflow-y:auto; scrollbar-width:thin; padding:12px; border:1px solid var(--line-strong); border-radius:var(--r-card); background:var(--glass-grad), var(--bar-panel); -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.5); backdrop-filter:blur(var(--glass-blur)) saturate(1.5); box-shadow:var(--shadow-soft), var(--glass-edge); }
+  .rj-side-ads-title { margin:2px 2px 2px; color:var(--ink); font:600 11px/1.4 "Inter", sans-serif; }
+  .rj-side-ads-hint { display:block; margin-top:2px; color:var(--faint); font-weight:400; font-size:10px; }
+  .rj-side-ad { box-sizing:border-box; display:flex; flex-direction:column; gap:9px; padding:13px 11px; border:1px solid var(--line); border-radius:var(--r-ctl); color:var(--mut); background:color-mix(in srgb, var(--panel-2) 55%, transparent); text-decoration:none; font:400 11px/1.45 "Inter", sans-serif; overflow-wrap:anywhere; transition:border-color .3s var(--spring), transform .3s var(--spring), background .3s var(--spring); }
+  .rj-side-ad:hover { border-color:var(--acc); transform:translateY(-2px); }
+  .rj-side-ad:focus-visible { outline:2px solid var(--acc); outline-offset:-2px; }
+  .rj-side-ad--site { background:color-mix(in srgb, #63d8ff 9%, transparent); }
+  .rj-side-ad--chat { background:color-mix(in srgb, #8a7bff 9%, transparent); }
+  .rj-side-ad--file { background:color-mix(in srgb, #34d399 9%, transparent); }
+  .rj-side-ad--offer { background:color-mix(in srgb, #fbbf24 8%, transparent); border-style:dashed; border-color:color-mix(in srgb, #fbbf24 34%, var(--line-strong)); }
   .rj-side-ad-top { display:flex; align-items:center; gap:8px; }
-  .rj-side-ad-icon { display:grid; place-items:center; flex:none; width:36px; height:36px; border:1px solid #dbe9ff2b; border-radius:12px; color:#d0c8ff; background:#d9cfff17; }
+  .rj-side-ad-icon { display:grid; place-items:center; flex:none; width:36px; height:36px; border:1px solid var(--line-strong); border-radius:12px; color:var(--acc-strong); background:color-mix(in srgb, var(--acc) 10%, transparent); }
   .rj-side-ad-icon svg { display:block; width:22px; height:22px; }
-  .rj-side-ad--file .rj-side-ad-icon { color:#b5f3dc; background:#a9f0d01c; }
-  .rj-side-ad--offer .rj-side-ad-icon { color:#ffd8a1; background:#ffd8a11a; }
-  .rj-side-ad-tag { color:#bed4ed; font-size:9px; line-height:1.3; font-weight:800; letter-spacing:.04em; }
-  .rj-side-ad strong { color:#f6faff; font-size:15px; line-height:1.2; }
-  .rj-side-ad b { color:#a9eedb; font-size:11px; }
+  .rj-side-ad--file .rj-side-ad-icon { color:#34d399; background:color-mix(in srgb, #34d399 10%, transparent); }
+  .rj-side-ad--offer .rj-side-ad-icon { color:#fbbf24; background:color-mix(in srgb, #fbbf24 10%, transparent); }
+  .rj-side-ad--chat .rj-side-ad-icon { color:#a78bfa; background:color-mix(in srgb, #a78bfa 12%, transparent); }
+  .rj-side-ad-tag { color:var(--mut); font-size:9px; line-height:1.3; font-weight:800; letter-spacing:.06em; }
+  .rj-side-ad strong { color:var(--ink); font-size:14.5px; line-height:1.25; letter-spacing:-.01em; }
+  .rj-side-ad span { color:var(--mut); }
+  .rj-side-ad b { color:var(--acc-strong); font-size:11px; }
 }
 /* Na węższym desktopie nie ściskamy trzech kolumn w nowej, wyśrodkowanej przestrzeni. */
 @media (min-width:1200px) and (max-width:1350px) {

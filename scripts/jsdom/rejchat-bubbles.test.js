@@ -24,7 +24,7 @@ const { JSDOM } = require('jsdom');
 const root = path.resolve(__dirname, '../..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-const CHAT_CSS = read('css/rejchat-messenger.css');
+const CHAT_CSS = read('css/rejchat-aura.css');
 const TR_CSS = read('css/rejchat-translate.css');
 const COMMUNITY = read('js/community.js');
 const HTML = read('rejhub2/rejchat.html');
@@ -37,33 +37,31 @@ function block(css, selector) {
 
 /* ------------------------------------------------------------- dymki --- */
 
-const bubble = block(CHAT_CSS, 'body.rj-community .chat-bubble');
-assert.match(bubble, /margin: 0 !important;/, 'dymek nie rezerwuje już 16 px na nazwę');
-assert.match(bubble, /display: flex !important;/, 'dymek układa treść w kolumnie');
+const bubble = block(CHAT_CSS, '.rj-community .chat-bubble');
+assert.match(bubble, /margin: 0;/, 'dymek nie rezerwuje już 16 px na nazwę');
+assert.match(bubble, /display: flex;/, 'dymek układa treść w kolumnie');
 
-const meta = block(CHAT_CSS, 'body.rj-community .chat-meta');
-assert.match(meta, /display: flex !important;/, 'nazwa i godzina to zwykły wiersz');
+const meta = block(CHAT_CSS, '.rj-community .chat-meta');
+assert.match(meta, /display: flex;/, 'nazwa i godzina to zwykły wiersz');
 assert.ok(!/display: contents/.test(meta), 'meta nie może być „przezroczysta” dla układu');
 
-const author = block(CHAT_CSS, 'body.rj-community .chat-author,\nbody.rj-community .chat-meta > strong');
-assert.match(author, /position: static !important;/, 'nazwa nie wisi absolutnie nad dymkiem');
-assert.match(author, /text-overflow: ellipsis !important;/, 'długa nazwa jest ucinana wielokropkiem');
+const author = block(CHAT_CSS, '.rj-community .chat-author');
+assert.match(author, /text-overflow: ellipsis;/, 'długa nazwa jest ucinana wielokropkiem');
 
-const time = block(CHAT_CSS, 'body.rj-community .chat-time');
-assert.match(time, /position: static !important;/, 'godzina jest w tym samym wierszu co nazwa');
-assert.match(time, /margin-left: auto !important;/, 'godzina trzyma się prawej krawędzi dymka');
+const time = block(CHAT_CSS, '.rj-community .chat-time');
+assert.match(time, /margin-left: auto;/, 'godzina trzyma się prawej krawędzi dymka');
 
-const privateStart = block(CHAT_CSS, 'body.rj-community .chat-private-start');
-assert.match(privateStart, /position: absolute !important;/, '✉ nie zajmuje miejsca w dymku');
-assert.match(privateStart, /min-width: 20px !important;/, '✉ nie dziedziczy 32 px z rejchat.css');
+const privateStart = block(CHAT_CSS, '.rj-community .chat-private-start');
+assert.match(privateStart, /position: absolute;/, '✉ nie zajmuje miejsca w dymku');
+assert.match(privateStart, /min-width: 24px;/, '✉ ma stałe, małe wymiary');
 
-const grouped = block(CHAT_CSS, 'body.rj-community .chat-msg.is-grouped .chat-meta');
-assert.match(grouped, /display: contents !important;/, 'w grupie wiersz podpisu nie zajmuje miejsca');
-assert.match(CHAT_CSS, /\.chat-msg\.is-grouped \.chat-author,[\s\S]{0,200}display: none !important;/, 'w grupie nazwa i godzina znikają');
-assert.match(CHAT_CSS, /\.chat-msg\.is-grouped \.chat-bubble \{\n  margin-top: 0 !important;/, 'grupa nie dokłada odstępu');
+const grouped = block(CHAT_CSS, '.rj-community .chat-msg.is-grouped .chat-meta');
+assert.match(grouped, /display: contents;/, 'w grupie wiersz podpisu nie zajmuje miejsca');
+assert.match(CHAT_CSS, /\.chat-msg\.is-grouped \.chat-author[\s\S]{0,200}display: none;/, 'w grupie nazwa i godzina znikają');
+assert.match(CHAT_CSS, /\.chat-msg\.is-grouped \.chat-bubble \{[\s\S]{0,120}margin-top: 0;/, 'grupa nie dokłada odstępu');
 
-const list = block(CHAT_CSS, 'body.rj-community .comm-chat-list');
-assert.match(list, /padding: 14px 20px 16px !important;/, 'ostatnia wiadomość nie chowa się pod kompozytorem');
+const list = block(CHAT_CSS, '.rj-community .comm-chat-list');
+assert.match(list, /padding: 16px 18px 14px;/, 'ostatnia wiadomość nie chowa się pod kompozytorem');
 
 /* ------------------------------------------------------- tłumaczenia --- */
 
@@ -113,7 +111,7 @@ const initBlock = COMMUNITY.slice(COMMUNITY.indexOf('primeOnlineFromCache();'));
 assert.match(initBlock.slice(0, 900), /loadOnline\(\);/, 'lista online startuje od razu po wejściu');
 assert.match(COMMUNITY, /chatGeneration\+\+; requestChat\(true\); loadOnline\(\);/, 'po zalogowaniu lista odświeża się natychmiast');
 
-assert.ok(HTML.includes('rejchat-messenger.css?v=16'), 'arkusz dymków z nowym ?v=');
+assert.ok(HTML.includes('rejchat-aura.css?v=1'), 'arkusz AURA z ?v=1');
 assert.ok(HTML.includes('rejchat-translate.css?v=3'), 'arkusz tłumaczeń z nowym ?v=');
 assert.ok(HTML.includes('rejchat-message-ui.js?v=4'), 'skrypt reakcji z nowym ?v=');
 assert.ok(HTML.includes('rejchat-translate.js?v=3'), 'skrypt tłumaczeń z nowym ?v=');

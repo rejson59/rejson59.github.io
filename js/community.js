@@ -46,7 +46,7 @@
       if (!raw) return null;
       var parsed = JSON.parse(raw);
       if (parsed && typeof parsed.token === "string" && parsed.token.length >= 16 && parsed.username) {
-        return { token: parsed.token, username: String(parsed.username), is_owner: parsed.is_owner === true };
+        return { token: parsed.token, username: String(parsed.username), is_owner: parsed.is_owner === true, is_moderator: parsed.is_moderator === true };
       }
     } catch (e) { /* ignorujemy */ }
     return null;
@@ -55,7 +55,7 @@
   function saveSession(s) {
     var oldToken = session && session.token;
     if (s && s.token && s.username) {
-      session = { token: s.token, username: s.username, is_owner: s.is_owner === true };
+      session = { token: s.token, username: s.username, is_owner: s.is_owner === true, is_moderator: s.is_moderator === true };
       try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) { /* ignorujemy */ }
     } else {
       session = null;
@@ -138,6 +138,17 @@
      przyciski moderacji tylko dlatego, że nazwa wyglądała podobnie. */
   function isOwnerName(flagFromDb) {
     return flagFromDb === true;
+  }
+
+  /* Cicha rola moderatora — bez odznaki, bez nazw. Widoczna tylko w
+     samym interfejsie zalogowanego moderatora (przyciski przy cudzych
+     wiadomościach). Nikt postronny nie widzi jej nigdzie. */
+  function isModeratorName(flagFromDb) {
+    return flagFromDb === true;
+  }
+
+  function canModerate(sess) {
+    return !!sess && (isOwnerName(sess.is_owner) || isModeratorName(sess.is_moderator));
   }
 
   function ownerBadgeHTML(flagFromDb) {
@@ -285,7 +296,7 @@
     rpc(fn, authArgs)
       .then(function (data) {
         if (!data || !data.token) throw new Error("Brak tokena sesji w odpowiedzi.");
-        saveSession({ token: data.token, username: data.username, is_owner: data.is_owner === true });
+        saveSession({ token: data.token, username: data.username, is_owner: data.is_owner === true, is_moderator: data.is_moderator === true });
         pinEl.value = "";
         renderAuthZone();
         chatGeneration++; requestChat(true); loadOnline();
@@ -408,7 +419,7 @@
 
   function chatMsgHTML(m) {
     var mine = session && session.username === m.author_name;
-    var canDel = mine || (session && isOwnerName(session.is_owner));
+    var canDel = mine || canModerate(session);
     return (
       '<div class="chat-msg' + (mine ? " is-mine" : "") + '" data-chat-id="' + esc(m.id) + '" data-message-author="' + esc(m.author_name) + '" data-message-time="' + (Date.parse(m.created_at)||0) + '">' +
         avatarFor(m.author_name, m.is_bot) +
@@ -421,6 +432,7 @@
             '<button type="button" data-message-info="public" data-message-id="' + esc(m.id) + '">Odczyty i reakcje</button>' +
             '<button class="rejchat-message-action" type="button" data-chat-reply="' + esc(m.id) + '">Odpowiedz</button>' : '') +
           (session && isOwnerName(session.is_owner) ? '<button class="rejchat-message-action" type="button" data-pin-scope="public" data-pin-id="' + esc(m.id) + '">Przypnij wiadomość</button>' : '') +
+          (session && !mine && canModerate(session) ? '<button class="rejchat-message-action" type="button" data-mod-warn="' + esc(m.author_name) + '">Ostrzeż</button><button class="rejchat-message-action" type="button" data-mod-mute="' + esc(m.author_name) + '">Wycisz</button>' : '') +
           (session && !mine ? '<button class="rejchat-message-action" type="button" data-report-scope="public" data-report-id="' + esc(m.id) + '">Zgłoś wiadomość</button>' : '') +
           (session ? '<button class="rejchat-message-action" type="button" data-save-sejf="text" data-save-scope="public" data-save-message="' + esc(m.id) + '">Zapisz tekst w RejSejfie</button>' : '') +
           (session && m.photo && (m.photo.status||'ok')==='ok' && Date.parse(m.photo.expires_at)>Date.now() ? '<button class="rejchat-message-action" type="button" data-save-sejf="photo" data-save-scope="public" data-save-message="' + esc(m.id) + '" title="Kopia w Sejfie nie wygaśnie po 14 dniach">Zapisz zdjęcie w RejSejfie</button>' : '') +
@@ -748,6 +760,36 @@
       }
       var dm = ev.target && ev.target.closest ? ev.target.closest("[data-dm-user]") : null;
       if (dm && session) { window.dispatchEvent(new CustomEvent("rj:dm-open-user", {detail: dm.getAttribute("data-dm-user")})); return; }
+      /* Cicha moderacja (tylko zalogowany moderator/właściciel widzi te przyciski).
+         Brak publicznego oznaczenia roli — nie wolno tego ogłaszać nigdzie. */
+      var warn = ev.target && ev.target.closest ? ev.target.closest("[data-mod-warn]") : null;
+      if (warn && canModerate(session)) {
+        var warnName = warn.getAttribute("data-mod-warn");
+        var warnWhy = window.prompt("Powód ostrzeżenia dla " + warnName + " (3–300 znaków):", "");
+        if (warnWhy === null) return;
+        warnWhy = String(warnWhy).trim();
+        if (warnWhy.length < 3) { var s1 = document.getElementById("chat-send-status"); if (s1) s1.textContent = "Powód musi mieć co najmniej 3 znaki."; return; }
+        if (!window.confirm("Wysłać ostrzeżenie do " + warnName + "?")) return;
+        rpc("rejchat_mod_warn", { p_token: session.token, p_username: warnName, p_reason: warnWhy })
+          .then(function () { var s2 = document.getElementById("chat-send-status"); if (s2) s2.textContent = "Ostrzeżenie wysłane do " + warnName + "."; })
+          .catch(function (err) { var s3 = document.getElementById("chat-send-status"); if (s3) s3.textContent = (err && err.message) || "Nie udało się wysłać ostrzeżenia."; });
+        return;
+      }
+      var mute = ev.target && ev.target.closest ? ev.target.closest("[data-mod-mute]") : null;
+      if (mute && canModerate(session)) {
+        var muteName = mute.getAttribute("data-mod-mute");
+        var picked = window.prompt("Wyciszenie dla " + muteName + " — minuty (5, 15, 30, 60, 1440, 10080), -1 = bezterminowo, 0 = zdejmij wyciszenie:", "15");
+        if (picked === null) return;
+        var minutes = Number(String(picked).trim());
+        if (![-1, 0, 5, 15, 30, 60, 1440, 10080].includes(minutes)) { var s4 = document.getElementById("chat-send-status"); if (s4) s4.textContent = "Nieprawidłowy czas wyciszenia."; return; }
+        var muteWhy = window.prompt("Powód (maks. 200 znaków, opcjonalnie):", "");
+        if (muteWhy === null) return;
+        if (!window.confirm(minutes === 0 ? "Zdjąć wyciszenie konta " + muteName + "?" : "Wyciszyć konto " + muteName + "?")) return;
+        rpc("rejchat_mod_mute", { p_token: session.token, p_username: muteName, p_minutes: minutes, p_reason: String(muteWhy).trim() })
+          .then(function () { var s5 = document.getElementById("chat-send-status"); if (s5) s5.textContent = minutes === 0 ? "Zdjęto wyciszenie konta " + muteName + "." : "Konto " + muteName + " wyciszone."; })
+          .catch(function (err) { var s6 = document.getElementById("chat-send-status"); if (s6) s6.textContent = (err && err.message) || "Nie udało się wyciszyć konta."; });
+        return;
+      }
       var btn = ev.target && ev.target.closest ? ev.target.closest("[data-chat-delete]") : null;
       if (!btn || !session) return;
       var id = btn.getAttribute("data-chat-delete");
@@ -837,8 +879,15 @@
       rpc("community_whoami", { p_token: checkingToken })
         .then(function (data) {
           if (!session || session.token !== checkingToken) return;
-          if (data && data.username) saveSession({ token: checkingToken, username: data.username });
-          else if (data && data.username === null) { saveSession(null); renderAuthZone(); chatGeneration++; requestChat(true); }
+          if (data && data.username) {
+            var hadOwner = session.is_owner === true, hadModerator = session.is_moderator === true;
+            saveSession({ token: checkingToken, username: data.username, is_owner: data.is_owner === true, is_moderator: data.is_moderator === true });
+            /* Flagi mogły się zmienić po stronie serwera (np. świeży nadanie
+               roli moderatora) — dokładamy od razu, bez czekania na polling. */
+            if (hadOwner !== (data.is_owner === true) || hadModerator !== (data.is_moderator === true)) {
+              chatGeneration++; requestChat(true); loadOnline();
+            }
+          } else if (data && data.username === null) { saveSession(null); renderAuthZone(); chatGeneration++; requestChat(true); }
         })
         .catch(function () { /* chwilowy brak sieci — zostaw sesję */ });
     }
