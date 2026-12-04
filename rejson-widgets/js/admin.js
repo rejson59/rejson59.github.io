@@ -175,6 +175,14 @@
     window.RejsonCloud.setStoredSession(null);
     state.sandboxMode = false;
     state.mode = "login";
+    /* Panel dzieli dziś jedną sesję z bramą (`/login` zapisuje ją w
+       localStorage), więc wylogowanie musi zamknąć też ciasteczko
+       `rejhub_admin` — inaczej po „Wyloguj” /admin wraca po 12 h
+       bez hasła. Poza własną domeną (GitHub Pages) ścieżka nie istnieje —
+       błąd jest celowo ignorowany. */
+    try {
+      fetch("/api/session", { method: "DELETE", credentials: "same-origin" }).catch(function () {});
+    } catch (error) { /* brak połączenia — ciasteczko wygaśnie samo po 12 h */ }
     initAdmin();
   });
 

@@ -12,7 +12,7 @@
      przewinięcia strony),
    - od dołu odejmujemy to, co naprawdę stoi na drodze: wyspę, bezpieczny
      margines systemowy i stopkę strony (na telefonie stopka jest ukryta),
-   - wynik trafia do `--rj-chat-h`, którego używa `rejchat-shell.css`.
+   - wynik trafia do `--rj-chat-h`, którego używa arkusz RejChatu (rejchat-aura.css).
 
    Reklamy mobilne są przyklejone do GÓRY ekranu, więc nie zabierają miejsca
    na dole — wcześniej były odejmowane „na wszelki wypadek” i czat tracił
@@ -80,8 +80,6 @@
     fit = Math.max(MIN_HEIGHT, Math.min(fit, MAX_HEIGHT, Math.floor(viewport)));
 
     root.style.setProperty('--rj-chat-h', fit + 'px');
-    /* Zgodność ze starszą warstwą (rejchat-viewport.css). */
-    root.style.setProperty('--rj-chat-fit', fit + 'px');
     return fit;
   }
 

@@ -95,7 +95,7 @@
       }
       if (typeof result.username !== "string" || !result.username) throw new Error("Nieprawidłowa odpowiedź serwera.");
       // Sesja została sprawdzona ponownie po odpowiedzi.
-      try { localStorage.setItem(SESSION, JSON.stringify({ token: session.token, username: result.username })); } catch (e) {}
+      try { localStorage.setItem(SESSION, JSON.stringify({ token: session.token, username: result.username, is_owner: result.is_owner === true, is_moderator: result.is_moderator === true })); } catch (e) {}
       if (manage && !projectReturn()) signedIn(result.username);
       else continueAfterAuth();
     }).catch(function () { if (seq === generation) show("account-unavailable"); });

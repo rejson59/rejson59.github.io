@@ -8,7 +8,7 @@ const rejchat=read('rejhub2/rejchat.html');
 const community=read('js/community.js');
 const index=read('rejhub2/index.html');
 const net=read('js/rj-net.js');
-const viewport=read('css/rejchat-viewport.css');
+const viewport=read('css/rejchat-aura.css');
 
 let checks=0;
 function check(name,ok,detail){checks++;if(!ok){console.error('  ✘ '+name+(detail?'  ['+detail+']':''));process.exitCode=1;}else console.log('  ✔ '+name+(detail?'  ['+detail+']':''));}
@@ -33,10 +33,10 @@ console.log('\n=== A. WARSTWA SIECIOWA ===');
 
 console.log('\n=== B. CZAT: WYSOKOŚĆ I PRZEWIJANIE ===');
 {
-  check('lista ma własne przewijanie bez rosnącej wysokości', /overflow-y:\s*auto !important/.test(viewport));
+  check('lista ma własne przewijanie bez rosnącej wysokości', /overflow-y:\s*auto/.test(viewport));
   check('tafla ma skończoną wysokość na każdej szerokości', /--rj-chat-h/.test(viewport) && /max-height:\s*var\(--rj-chat-h,/.test(viewport));
-  check('skrypt mierzy realną przestrzeń', /--rj-chat-h/.test(read('js/chat-viewport.js')) && /--rj-chat-fit/.test(read('js/chat-viewport.js')));
-  check('arkusz wymiarów dołączony do czatu', /rejchat-viewport\.css/.test(rejchat));
+  check('skrypt mierzy realną przestrzeń', /--rj-chat-h/.test(read('js/chat-viewport.js')));
+  check('arkusz AURA dołączony do czatu', /rejchat-aura\.css/.test(rejchat));
   check('skrypt wymiarów dołączony do czatu', /chat-viewport\.js/.test(rejchat));
   check('pierwsze wejście ląduje na końcu', /if \(firstRender \|\| position\.following\) chatScrollBottom\(\)/.test(community));
   check('nie ma martwego nasłuchu po usuniętych zakładkach', !/rj:tab-change/.test(community) && !/panel-posts/.test(community));

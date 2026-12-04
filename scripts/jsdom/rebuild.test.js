@@ -29,7 +29,7 @@ const ISLAND = read('rejhub2/hub/island.js');
 const ISLAND_CSS = read('rejhub2/hub/island.css');
 const PRIME = read('hub/prime.css');
 const CHAT_HTML = read('rejhub2/rejchat.html');
-const CHAT_CSS = read('css/rejchat-messenger.css');
+const CHAT_CSS = read('css/rejchat-aura.css');
 const ADMIN_HTML = read('rejhub2/admin.html');
 const ADMIN_CSS = read('css/admin-rebuild.css');
 const ADMIN_JS = read('js/admin-panel.js');
@@ -162,19 +162,22 @@ console.log('\n=== E. REJCHAT: OKNO, DOK I DYMKI ===');
     const links = Array.from(CHAT_HTML.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)).map((m) => m[1]);
     /* prime.css blokuje render jako baza; arkusz Messengera leży za nim. */
     const baseAt = links.findIndex((l) => /hub\/prime\.css\?v=\d+/.test(l));
-    const messengerAt = links.findIndex((l) => /rejchat-messenger\.css\?v=\d+/.test(l));
-    assert.ok(baseAt !== -1 && messengerAt > baseAt, 'prime.css musi blokować render i stać przed dopiskami');
+    const auraAt = links.findIndex((l) => /rejchat-aura\.css\?v=\d+/.test(l));
+    assert.ok(baseAt !== -1 && auraAt > baseAt, 'prime.css musi blokować render i stać przed dopiskami');
     assert.ok(!links.some((l) => /lg-glass|glass2/.test(l)), 'został materiał starej szkoły');
-    assert.ok(links.some((l) => l.includes('rejchat-messenger.css?v=16')), 'brak arkusza Messengera');
+    assert.ok(links.some((l) => l.includes('rejchat-aura.css?v=1')), 'brak arkusza AURA');
+    ['rejchat-messenger.css', 'rejchat-studio.css', 'rejchat-next.css', 'rejchat-flow.css',
+     'rejchat-mobile.css', 'rejchat-viewport.css', 'rejchat-shell.css', 'community.css']
+      .forEach((legacy) => assert.ok(!links.some((l) => l.includes(legacy)), 'został stary arkusz: ' + legacy));
     assert.ok(!CHAT_HTML.includes('rejchat-rebuild.css'), 'stara warstwa nadal podpięta');
     assert.ok(!fs.existsSync(path.join(root, 'css/rejchat-rebuild.css')), 'stary arkusz nadal leży w repo');
   });
   check('pasek aplikacji to typografia, nie karta', () => {
-    const hero = CHAT_CSS.slice(CHAT_CSS.indexOf('body.rj-community .comm-hero {'), CHAT_CSS.indexOf('body.rj-community .rc-kicker'));
-    assert.match(hero, /background: none !important;/);
-    assert.match(hero, /border: 0 !important;/);
-    assert.match(hero, /box-shadow: none !important;/);
-    assert.match(hero, /backdrop-filter: none !important;/);
+    const hero = CHAT_CSS.slice(CHAT_CSS.indexOf('.rj-community .comm-hero {'), CHAT_CSS.indexOf('.rj-community .rc-kicker'));
+    assert.match(hero, /background: none;/);
+    assert.match(hero, /border: 0;/);
+    assert.match(hero, /box-shadow: none;/);
+    assert.match(hero, /backdrop-filter: none;/);
   });
   check('w pasku jest sam czat i skrót do zmian — bez zakładki „Wpisy”', () => {
     const hero = CHAT_HTML.slice(CHAT_HTML.indexOf('class="comm-hero"'), CHAT_HTML.indexOf('class="comm-layout"'));
@@ -184,54 +187,53 @@ console.log('\n=== E. REJCHAT: OKNO, DOK I DYMKI ===');
     assert.ok(!CHAT_HTML.includes('chat-navigation'), 'został stary blok „Co dziś wybierasz?”');
   });
   check('okno aplikacji: dok pokoi, rozmowa, panel informacji', () => {
-    assert.match(CHAT_CSS, /grid-template-columns: 92px minmax\(0, 1fr\) 248px !important;/);
-    assert.match(CHAT_CSS, /height: clamp\(520px, calc\(100dvh - 190px\), 860px\) !important;/);
-    assert.match(CHAT_CSS, /body\.rj-community \.comm-layout \{[\s\S]{0,900}border-radius: var\(--rm-radius\) !important;/);
-    assert.match(CHAT_CSS, /\.chat-channel \{[\s\S]{0,700}flex-direction: column !important;/);
+    assert.match(CHAT_CSS, /grid-template-columns: 96px minmax\(0, 1fr\) 268px;/);
+    assert.match(CHAT_CSS, /height: var\(--rj-chat-h, clamp\(560px, calc\(100dvh - 176px\), 1120px\)\);/);
+    assert.match(CHAT_CSS, /\.rj-community \.comm-layout \{[\s\S]{0,900}border-radius: var\(--r-xl\);/);
+    assert.match(CHAT_CSS, /\.chat-channel \{[\s\S]{0,700}flex-direction: column;/);
     assert.match(CHAT_CSS, /\.chat-channel\.is-active::before \{/);
   });
   check('wiadomości to dymki: nazwa i godzina w wierszu, treść pod nimi, własne po prawej', () => {
-    assert.match(CHAT_CSS, /\.chat-bubble \{[\s\S]{0,400}border-radius: 16px 16px 16px 5px !important;/);
-    assert.match(CHAT_CSS, /\.chat-msg\.is-mine \.chat-bubble \{[\s\S]{0,400}justify-self: end !important;/);
-    assert.match(CHAT_CSS, /\.chat-msg\.is-mine \.chat-bubble \{[\s\S]{0,400}border-radius: 16px 16px 5px 16px !important;/);
+    assert.match(CHAT_CSS, /\.chat-bubble \{[\s\S]{0,400}border-radius: 18px 18px 18px 6px;/);
+    assert.match(CHAT_CSS, /\.rj-community \.chat-msg\.is-mine \{[\s\S]{0,200}flex-direction: row-reverse;/);
+    assert.match(CHAT_CSS, /\.chat-msg\.is-mine \.chat-bubble \{[\s\S]{0,400}border-radius: 18px 18px 6px 18px;/);
     /* Dymek nie może mieć marginesu na nazwę — ta jest już w środku. */
-    assert.match(CHAT_CSS, /\.chat-bubble \{[\s\S]{0,400}margin: 0 !important;/);
-    assert.match(CHAT_CSS, /\.chat-meta \{\n  display: flex !important;/);
-    assert.match(CHAT_CSS, /\.chat-author,[\s\S]{0,200}position: static !important;/);
-    /* Niewidoczny przycisk ✉ nie może rozpychać dymka (min-width: 32px z rejchat.css). */
-    assert.match(CHAT_CSS, /\.chat-private-start \{\n  position: absolute !important;/);
+    assert.match(CHAT_CSS, /\.chat-bubble \{[\s\S]{0,400}margin: 0;/);
+    assert.match(CHAT_CSS, /\.chat-meta \{\n  display: flex;/);
+    assert.match(CHAT_CSS, /\.chat-author \{[\s\S]{0,400}text-overflow: ellipsis;/);
+    /* Niewidoczny przycisk ✉ nie może rozpychać dymka. */
+    assert.match(CHAT_CSS, /\.chat-private-start \{\n  position: absolute;/);
   });
   check('grupowanie: kolejne wiadomości tej samej osoby bez nazwy i awatara', () => {
-    assert.match(CHAT_CSS, /\.chat-msg\.is-grouped \.chat-author,[\s\S]{0,200}display: none !important;/);
-    assert.match(CHAT_CSS, /\.chat-msg\.is-grouped \.comm-avatar \{[\s\S]{0,60}visibility: hidden !important;/);
-    assert.match(CHAT_CSS, /\.chat-msg\.is-grouped \.chat-bubble \{[\s\S]{0,80}margin-top: 0 !important;/);
+    assert.match(CHAT_CSS, /\.chat-msg\.is-grouped \.chat-author[\s\S]{0,200}display: none;/);
+    assert.match(CHAT_CSS, /\.chat-msg\.is-grouped \.comm-avatar \{[\s\S]{0,60}visibility: hidden;/);
+    assert.match(CHAT_CSS, /\.chat-msg\.is-grouped \.chat-bubble \{[\s\S]{0,120}margin-top: 0;/);
   });
   check('pole pisania to pigułka z okrągłym przyciskiem wysyłania', () => {
-    assert.match(CHAT_CSS, /\.comm-chat-form \{[\s\S]{0,600}border-radius: 24px !important;/);
+    assert.match(CHAT_CSS, /\.comm-chat-form \{[\s\S]{0,600}border-radius: 26px;/);
     assert.match(CHAT_CSS, /\.comm-chat-form:focus-within \{/);
-    assert.match(CHAT_CSS, /#chat-send::after \{\n  content: "↑";/);
+    assert.match(CHAT_CSS, /#chat-send::after[\s\S]{0,200}content: "↑";/);
   });
   check('lista wiadomości nie rozmywa tła i nie skacze przy scrollu', () => {
-    const list = CHAT_CSS.slice(CHAT_CSS.indexOf('body.rj-community .comm-chat-list {'), CHAT_CSS.indexOf('body.rj-community .comm-chat-list::-webkit-scrollbar'));
+    const list = CHAT_CSS.slice(CHAT_CSS.indexOf('.rj-community .comm-chat-list {'), CHAT_CSS.indexOf('.rj-community .comm-chat-list::-webkit-scrollbar'));
     assert.ok(!/backdrop-filter:\s*blur/.test(list), 'lista rozmywa tło');
-    assert.match(list, /overflow-anchor: none !important;/);
-    assert.match(list, /flex: 1 1 0 !important;/);
+    assert.match(list, /overflow-anchor: none;/);
+    assert.match(list, /flex: 1 1 0;/);
   });
-  check('paleta: błękit na granacie, zero fioletu i zieleni', () => {
-    assert.match(CHAT_CSS, /--rm-accent: #5a95ff;/);
-    assert.match(CHAT_CSS, /--rm-accent-2: #4f8cff;/);
-    assert.match(CHAT_CSS, /--rm-page: #070b15;/);
-    ['#c8b8ff', '#a6efd6', '#675fbd', '#34d399', '#46c98a', 'magenta', 'fuchsia'].forEach((color) => {
-      assert.ok(!CHAT_CSS.includes(color), 'został kolor ' + color);
+  check('paleta: jedna akcentowa poświata z prime.css, zero resztek', () => {
+    assert.match(CHAT_CSS, /var\(--acc-grad\)/);
+    assert.match(CHAT_CSS, /var\(--acc-grad-strong\)/);
+    ['--rm-', '#5a95ff', '#4f8cff', '#070b15', '#c8b8ff', '#a6efd6', '#675fbd', '#3d7cf0'].forEach((legacy) => {
+      assert.ok(!CHAT_CSS.includes(legacy), 'została resztki starej palety: ' + legacy);
     });
   });
   check('na telefonie dok jest poziomy, a rama niższa', () => {
-    assert.match(CHAT_CSS, /@media \(max-width: 860px\)[\s\S]{0,1400}flex-direction: row !important;/);
-    assert.match(CHAT_CSS, /@media \(max-width: 860px\)[\s\S]{0,1600}grid-template-rows: auto minmax\(0, 1fr\) !important;/);
-    assert.match(CHAT_CSS, /@media \(max-width: 560px\)[\s\S]{0,2400}max-width: 90% !important;/);
+    assert.match(CHAT_CSS, /@media \(max-width: 860px\)[\s\S]{0,1400}flex-direction: row;/);
+    assert.match(CHAT_CSS, /@media \(max-width: 860px\)[\s\S]{0,1600}grid-template-rows: auto minmax\(0, 1fr\);/);
+    assert.match(CHAT_CSS, /@media \(max-width: 560px\)[\s\S]{0,2400}max-width: 92%;/);
   });
   check('reklamy boczne nie ściskają rozmowy', () => {
-    assert.match(CHAT_CSS, /\.rj-side-ads-enabled \.rejchat-info \{[\s\S]{0,80}display: none !important;/);
+    assert.match(CHAT_CSS, /\.rj-side-ads-enabled \.rejchat-info \{[\s\S]{0,80}display: none;/);
   });
   check('wszystkie zaczepy JS nadal są w HTML-u', () => {
     ['chat-list', 'chat-form', 'chat-input', 'chat-send', 'chat-public-view', 'chat-private-view',
@@ -397,8 +399,8 @@ console.log('\n=== H. PANEL NA TELEFONIE, PASEK REKLAM I PRZEWIJANIE ===');
   });
 
   check('RejChat odejmuje wysokość górnego paska od okna rozmowy', () => {
-    assert.match(read('css/rejchat-messenger.css'), /100dvh - 76px - var\(--rj-top-ads-height, 0px\)/);
-    assert.match(read('css/rejchat-messenger.css'), /var\(--rj-mobile-ads-height, 0px\)/);
+    assert.match(read('css/rejchat-aura.css'), /100dvh - 76px - var\(--rj-top-ads-height, 0px\)/);
+    assert.match(read('css/rejchat-aura.css'), /var\(--rj-mobile-ads-height, 0px\)/);
   });
 }
 

@@ -1571,3 +1571,155 @@ html[data-theme="light"] {
   --live: #0f8a55;
   --liquid-mint: #0f8a55;
 }
+
+/* ============ 20. STREFA KONTA — KARTA PREMIUM ============
+   Markup generuje js/premium.js (sekcja #rj-club). Bez tych reguł
+   awatary teasera wchodziły na naturalny rozmiar (obrazek SVG bez
+   wymiarów domyślnie rozciąga się na całą szerokość karty), a panel
+   szczegółów zawsze był widoczny — nad mini-kartą i nad główną treścią. */
+
+/* --- kompaktowy tryb: mini-karta ↔ szczegóły --- */
+.rj-account-details { display: none; }
+.rj-club.is-open .rj-account-details { display: block; animation: rj-pop-in .38s var(--spring); }
+.rj-club.is-open .rj-account-mini { display: none; }
+.rj-account-mini-open-icon { display: inline-block; transition: transform .3s var(--spring); }
+.rj-club.is-open #rj-account-mini-open .rj-account-mini-open-icon { transform: rotate(90deg); }
+
+/* --- nagłówek karty --- */
+.rj-premium__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font: 600 10px/1 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.rj-premium__dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--acc);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--acc) 80%, transparent);
+}
+.rj-premium.is-unlocked .rj-premium__dot { background: #34d399; box-shadow: 0 0 10px rgba(52, 211, 153, .7); }
+.rj-premium.is-unlocked { border-color: color-mix(in srgb, var(--acc) 45%, var(--line-strong)); }
+
+.rj-club-title {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font: 600 clamp(1.35rem, 2.4vw, 1.75rem)/1.18 "Space Grotesk", sans-serif;
+  letter-spacing: -.02em;
+}
+.rj-club-lead {
+  margin: 0 0 14px;
+  color: var(--mut);
+  font-size: 14px;
+  line-height: 1.62;
+  max-width: 56ch;
+}
+.rj-club-lead strong { color: var(--ink); font-weight: 600; }
+
+/* --- teaser profilu: awatary + podpis --- */
+.rj-profile-teaser {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  background: color-mix(in srgb, var(--panel-2) 55%, transparent);
+}
+.rj-profile-teaser__avatars { display: flex; flex: 0 0 auto; }
+.rj-profile-teaser__avatars img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 2px solid var(--panel);
+  background: var(--panel-3);
+}
+.rj-profile-teaser__avatars img + img { margin-left: -12px; }
+.rj-profile-teaser__avatars img:nth-child(2) { position: relative; z-index: 1; }
+.rj-profile-teaser__avatars img:nth-child(3) { position: relative; z-index: 2; }
+.rj-profile-teaser > span:last-child { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.rj-profile-teaser strong { font-size: 12.5px; line-height: 1.35; color: var(--ink); }
+.rj-profile-teaser small {
+  color: var(--faint);
+  font: 500 10px/1.5 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: .08em;
+}
+
+/* --- lista benefitów --- */
+.rj-premium__list {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.rj-premium__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--mut);
+  font-size: 13.5px;
+  line-height: 1.52;
+}
+.rj-premium__list strong { color: var(--ink); font-weight: 600; }
+.rj-perk-icon {
+  flex: 0 0 auto;
+  width: 18px; height: 18px;
+  margin-top: 1px;
+  color: var(--acc-strong);
+  fill: none;
+  stroke: currentColor;
+}
+
+.rj-club-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.rj-club-note {
+  margin: 12px 0 0;
+  color: var(--faint);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* --- stan odblokowany (zalogowany) --- */
+.rj-stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
+.rj-stat {
+  min-width: 118px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  background: color-mix(in srgb, var(--panel-2) 55%, transparent);
+}
+.rj-stat b { display: block; color: var(--ink); font: 700 1.28rem/1.1 "Space Grotesk", sans-serif; }
+.rj-stat span {
+  display: block;
+  margin-top: 4px;
+  color: var(--faint);
+  font: 600 9px/1.4 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.rj-follow { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.rj-follow-chip {
+  height: 32px;
+  padding: 0 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mut);
+  font: 500 12px/1 "Inter", sans-serif;
+  cursor: pointer;
+  transition: color .3s var(--spring), border-color .3s var(--spring), background .3s var(--spring), transform .3s var(--spring);
+}
+.rj-follow-chip:hover { color: var(--ink); border-color: var(--acc); transform: translateY(-1px); }
+.rj-follow-chip.is-on,
+.rj-follow-chip[aria-pressed="true"] {
+  background: var(--acc-grad);
+  border-color: transparent;
+  color: var(--on-acc);
+  font-weight: 600;
+}

@@ -18,7 +18,7 @@ const { JSDOM } = require('jsdom');
 
 const root = path.resolve(__dirname, '../..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
-const SHELL = read('css/rejchat-shell.css');
+const SHELL = read('css/rejchat-aura.css');
 const HTML = read('rejhub2/rejchat.html');
 const SCRIPT = read('js/chat-viewport.js');
 
@@ -37,30 +37,29 @@ assert.deepEqual(offenders, [], 'tafla nie może rosnąć z treścią: ' + offen
 
 /* --------------------------------------------------- 2. kontrakt powłoki --- */
 
-const layout = SHELL.slice(SHELL.indexOf('body.rj-community .comm-layout {'), SHELL.indexOf('}', SHELL.indexOf('body.rj-community .comm-layout {')) + 1);
-assert.match(layout, /height: var\(--rj-chat-h\) !important;/);
-assert.match(layout, /max-height: var\(--rj-chat-h\) !important;/);
-assert.match(layout, /min-height: 0 !important;/);
-assert.match(layout, /flex: 0 0 auto !important;/);
-assert.match(layout, /grid-template-rows: minmax\(0, 1fr\) !important;/);
-assert.match(layout, /overflow: hidden !important;/);
-assert.match(SHELL, /body\.rj-community \.comm-main \{\n  min-height: 0 !important;/, 'main nie może wypychać stopki poza ekran');
+const layout = SHELL.slice(SHELL.indexOf('.rj-community .comm-layout {'), SHELL.indexOf('}', SHELL.indexOf('.rj-community .comm-layout {')) + 1);
+assert.match(layout, /height: var\(--rj-chat-h, clamp\(/);
+assert.match(layout, /max-height: var\(--rj-chat-h, clamp\(/);
+assert.match(layout, /min-height: 300px;/);
+assert.match(layout, /flex: 0 0 auto;/);
+assert.match(layout, /grid-template-rows: minmax\(0, 1fr\);/);
+assert.match(layout, /overflow: hidden;/);
+assert.match(SHELL, /\.rj-community \.comm-main \{\n  max-width: 1380px;/, 'main RejChatu ma skończoną szerokość');
 
-const listRule = SHELL.slice(SHELL.indexOf('body.rj-community #chat-public-view > #chat-list,'), SHELL.indexOf('}', SHELL.indexOf('body.rj-community #chat-public-view > #chat-list,')) + 1);
-assert.match(listRule, /flex: 1 1 0 !important;/, 'lista zajmuje resztę wysokości');
-assert.match(listRule, /min-height: 0 !important;/, 'lista może się skurczyć');
-assert.match(listRule, /overflow-y: auto !important;/, 'lista przewija się sama');
+const listRule = SHELL.slice(SHELL.indexOf('.rj-community .comm-chat-list {'), SHELL.indexOf('}', SHELL.indexOf('.rj-community .comm-chat-list {')) + 1);
+assert.match(listRule, /flex: 1 1 0;/, 'lista zajmuje resztę wysokości');
+assert.match(listRule, /min-height: 0;/, 'lista może się skurczyć');
+assert.match(listRule, /overflow-y: auto;/, 'lista przewija się sama');
 
-const sticky = SHELL.slice(SHELL.indexOf('body.rj-community .comm-chat-head,'), SHELL.indexOf('}', SHELL.indexOf('body.rj-community .comm-chat-head,')) + 1);
-assert.match(sticky, /flex: 0 0 auto !important;/, 'nagłówek i pole pisania stoją w miejscu');
+const sticky = SHELL.slice(SHELL.indexOf('.rj-community .comm-chat-head {'), SHELL.indexOf('}', SHELL.indexOf('.rj-community .comm-chat-head {')) + 1);
+assert.match(sticky, /flex: 0 0 auto;/, 'nagłówek i pole pisania stoją w miejscu');
 
-/* Kolejność: powłoka musi być po starych warstwach, inaczej znów przegra. */
-const posMessenger = HTML.indexOf('rejchat-messenger.css');
-const posViewport = HTML.indexOf('rejchat-viewport.css');
-const posShell = HTML.indexOf('rejchat-shell.css');
-assert.ok(posShell > posMessenger && posShell > posViewport, 'rejchat-shell.css musi ładować się po starych warstwach');
+/* Kolejność: AURA stoi bezpośrednio po prime.css — reszta arkuszy to dodatki. */
+const posPrime = HTML.indexOf('hub/prime.css');
+const posAura = HTML.indexOf('rejchat-aura.css');
+assert.ok(posPrime !== -1 && posAura > posPrime, 'rejchat-aura.css musi ładować się po prime.css');
 assert.ok(/chat-viewport\.js\?v=2/.test(HTML), 'skrypt wymiarów w nowej wersji');
-assert.ok(/rejchat-messenger\.css\?v=16/.test(HTML), 'arkusz Messengera w nowej wersji');
+assert.ok(/rejchat-aura\.css\?v=1/.test(HTML), 'arkusz AURA w HTML-u');
 
 /* ------------------------------------- 3. pomiar wysokości w prawdziwym JS --- */
 
@@ -89,9 +88,8 @@ function measureWith({ viewport, top, footer, island, scrolled }) {
   w.eval(SCRIPT);
   const value = w.RJChatViewport.fit();
   const css = w.document.documentElement.style.getPropertyValue('--rj-chat-h');
-  const legacy = w.document.documentElement.style.getPropertyValue('--rj-chat-fit');
   w.close();
-  return { value, css, legacy };
+  return { value, css };
 }
 
 /* Komputer 1440×900: tafla zaczyna się 150 px od góry, stopka ma 90 px. */
@@ -99,7 +97,6 @@ function measureWith({ viewport, top, footer, island, scrolled }) {
   const r = measureWith({ viewport: 900, top: 150, footer: 90, island: 0 });
   assert.equal(r.value, 900 - 150 - 90 - 10, 'wysokość = ekran − góra tafli − stopka − odstęp');
   assert.equal(r.css, r.value + 'px', 'wynik trafia do CSS');
-  assert.equal(r.legacy, r.value + 'px', 'stara zmienna też jest ustawiona');
 }
 
 /* Telefon 390×844: stopka ukryta, wyspa 80 px, bez przewinięcia. */

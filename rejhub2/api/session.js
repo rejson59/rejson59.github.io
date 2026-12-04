@@ -216,7 +216,21 @@ export default async function handler(request, response) {
       sessionCookie(signSession(uid, secret), MAX_AGE_SECONDS),
       hintCookie(MAX_AGE_SECONDS)
     ]);
-    return response.status(200).json({ ok: true });
+    /* Zwracamy też tokeny Supabase — panel (`rejson-widgets/js/admin.js`)
+       trzyma własną kopię sesji w localStorage. Dzięki temu jeden formularz
+       logowania otwiera i bramę brzegową (ciasteczko wyżej), i panel —
+       do tej pory administratora proszono o hasło dwa razy. Tokeny nigdy
+       nie opuszczają własnej domeny (Origin sprawdza `sameOrigin`). */
+    return response.status(200).json({
+      ok: true,
+      session: {
+        access_token: session.access_token,
+        refresh_token: session.refresh_token || null,
+        expires_in: session.expires_in || 3600,
+        expires_at: session.expires_at || Math.floor(Date.now() / 1000) + (session.expires_in || 3600),
+        user: session.user || null
+      }
+    });
   } catch (error) {
     return response.status(502).json({ error: "upstream_unavailable" });
   }

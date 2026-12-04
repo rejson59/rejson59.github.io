@@ -209,7 +209,7 @@
       }
       @media (prefers-reduced-motion: reduce) { .aurora { animation: none; } }
     </style>
-        <link rel="stylesheet" href="/hub/prime.css?v=10">
+        <link rel="stylesheet" href="/hub/prime.css?v=11">
 <link rel="stylesheet" href="/hub/loader.css?v=7">
   <link rel="stylesheet" href="/css/text-filter.css?v=1" />
   <link rel="stylesheet" href="/css/page-reveal.css?v=2" />
@@ -281,6 +281,27 @@
               })
             });
             if (response.ok) {
+              /* Panel trzyma własną kopię sesji Supabase w localStorage
+                 (`supabase-config.js`). Zapisujemy ją tutaj, żeby po
+                 zalogowaniu na tej stronie panel nie prosił o hasło
+                 drugi raz. Bez tokenów lokalnych tylko brama zadziała —
+                 panel poprosi o login, dokładnie jak wcześniej. */
+              try {
+                var data = await response.json();
+                var session = data && data.session;
+                if (session && session.access_token) {
+                  var expiresAt = session.expires_at
+                    ? session.expires_at * 1000
+                    : Date.now() + (session.expires_in || 3600) * 1000;
+                  localStorage.setItem("rejson_widgets_admin_session_v1", JSON.stringify({
+                    access_token: session.access_token,
+                    refresh_token: session.refresh_token || null,
+                    expires_at_ms: expiresAt,
+                    user: session.user || null,
+                    sandbox: false
+                  }));
+                }
+              } catch (error) { /* localStorage niedostępny — panel poprosi o hasło, jak dotąd */ }
               /* Brama dopisuje `?next=...`, gdy przekierowuje tu z panelu —
                  po zalogowaniu wracamy dokładnie tam, gdzie chciał wejść
                  administrator. Tylko ścieżka lokalna: `//host` to adres
