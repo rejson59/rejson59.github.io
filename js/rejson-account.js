@@ -104,13 +104,14 @@
     var root = base.replace(/\/js\/rejson-account\.js$/i, "");
     if (!root || root === base) return;
 
+    /* Adresy z wersją — inaczej telefon potrafi trzymać starą wyspę z cache. */
     var link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = root + "/hub/island.css";
+    link.href = root + "/hub/island.css?v=23";
     (document.head || document.documentElement).appendChild(link);
 
     var tag = document.createElement("script");
-    tag.src = root + "/hub/island.js";
+    tag.src = root + "/hub/island.js?v=23";
     tag.defer = true;
     /* Nazwa projektu z adresu: `/Jakuplayer/` → „Jakuplayer”. */
     var slug = String(location.pathname || "").split("/").filter(Boolean)[0] || "rejhub";
