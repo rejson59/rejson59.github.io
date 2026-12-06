@@ -143,10 +143,10 @@ async function checkShell() {
   await wait(20);
   assert.equal(broken.requested.length, 1,
     'bez wyspy ma doładować dokładnie jeden skrypt, jest: ' + broken.requested.length);
-  assert.ok(/\/island\.js$/.test(broken.requested[0]),
-    'adres ma kończyć się na island.js: ' + broken.requested[0]);
+  assert.ok(/\/island\.js\?v=23$/.test(broken.requested[0]),
+    'adres wyspy musi mieć wersję ?v=23: ' + broken.requested[0]);
   /* Adres jest względny wobec hub-shell, więc kopię trafiamy także w /rejhub2/hub/. */
-  assert.equal(broken.requested[0], 'https://rejson59.github.io/hub/island.js');
+  assert.equal(broken.requested[0], 'https://rejson59.github.io/hub/island.js?v=23');
   broken.w.close();
 }
 

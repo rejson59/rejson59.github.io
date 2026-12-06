@@ -1,0 +1,144 @@
+From 36954f2374ed35fc05e539b9b2e72b12909b7098 Mon Sep 17 00:00:00 2001
+From: rejson59 <rejson59@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 10:08:05 +0000
+Subject: [PATCH] =?UTF-8?q?fix:=20zamiana=20paska=20skr=C3=B3t=C3=B3w=20z?=
+ =?UTF-8?q?=20plecakiem=20w=20oknach=20kontener=C3=B3w?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Silnik trzyma pasek skrótów w slotach 0–8, a siatkę 9 × 3 w 9–35,
+ale containerInvSlot/merchantInvSlot renderowały 0–26 jako plecak
+i 27–35 jako pasek — więc w piecu (i kowadle, zaklęciach, warzeniu,
+skrzyni, handlu) przedmioty 'pod ręką' lądowały u góry plecaka
+i na odwrót. Zgłoszenie z 2026-11-11 (rejhub, mconline).
+
+node .harness/run.mjs smoke — 16964 checks GREEN, tsc --noEmit czysty.
+---
+ .harness/smoke.ts           | 26 +++++++++++++-------------
+ src/game/containerLayout.ts | 17 +++++++++++------
+ src/game/merchantLayout.ts  | 16 ++++++++++------
+ 3 files changed, 34 insertions(+), 25 deletions(-)
+
+diff --git a/.harness/smoke.ts b/.harness/smoke.ts
+index 2e133a0..b6b02c4 100644
+--- a/.harness/smoke.ts
++++ b/.harness/smoke.ts
+@@ -6153,16 +6153,16 @@ section('2.27: okno handlu 1:1 z MerchantScreen');
+   check('po przewinięciu widać wiersze 5..11', merchantRowVisible(5, 5, 12) && merchantRowVisible(11, 5, 12) && !merchantRowVisible(4, 5, 12));
+   eq('górna krawędź wiersza 3', merchantRowTop(3), MERCHANT.list.y + 60);
+ 
+-  // Sloty ekwipunku: siatka 9 × 3 od (108,84) i pasek skrótów na (108,142).
++  // Sloty ekwipunku: silnik trzyma pasek skrótów w 0–8, siatka 9 × 3 w 9–35 (od (108,84), pasek na (108,142)).
+   const first = merchantInvSlot(0);
+   const col8 = merchantInvSlot(8);
+   const row2 = merchantInvSlot(18);
+-  const hot = merchantInvSlot(27);
+-  eq('pierwszy slot ekwipunku', `${first.x},${first.y}`, '108,84');
+-  eq('ósmy slot kończy rząd', `${col8.x},${col8.y}`, '252,84');
+-  eq('trzeci rząd siatki', `${row2.x},${row2.y}`, '108,120');
+-  eq('pasek skrótów zaczyna się pod siatką', `${hot.x},${hot.y}`, '108,142');
+-  check('ostatni slot paska skrótów', merchantInvSlot(35).x === 252 && merchantInvSlot(35).y === 142);
++  const hot = merchantInvSlot(35);
++  eq('pierwszy slot paska skrótów', `${first.x},${first.y}`, '108,142');
++  eq('ósmy slot kończy pasek', `${col8.x},${col8.y}`, '252,142');
++  eq('środkowy rząd siatki', `${row2.x},${row2.y}`, '108,102');
++  eq('ostatni slot siatki 9 × 3', `${hot.x},${hot.y}`, '252,120');
++  check('ostatni slot siatki', merchantInvSlot(35).x === 252 && merchantInvSlot(35).y === 120);
+ 
+   // Skala panelu: nie większa niż 2× i zawsze mieści się na ekranie.
+   check('panel skaluje się do 2× na dużym ekranie', merchantScale(1280, 900) === 2);
+@@ -6280,10 +6280,10 @@ section('2.28: kowadło, zaklęcia, warzenie i piec 1:1 z Minecraftem');
+ {
+   // Wspólna siatka ekwipunku – dokładnie jak w wanilii.
+   eq('okna kontenerów mają 176 × 166', `${CONTAINER.width}×${CONTAINER.height}`, '176×166');
+-  eq('pierwszy slot ekwipunku', `${containerInvSlot(0).x},${containerInvSlot(0).y}`, '8,84');
+-  eq('ostatni slot siatki 9 × 3', `${containerInvSlot(26).x},${containerInvSlot(26).y}`, '152,120');
+-  eq('pierwszy slot paska skrótów', `${containerInvSlot(27).x},${containerInvSlot(27).y}`, '8,142');
+-  eq('ostatni slot paska skrótów', `${containerInvSlot(35).x},${containerInvSlot(35).y}`, '152,142');
++  eq('pierwszy slot paska skrótów', `${containerInvSlot(0).x},${containerInvSlot(0).y}`, '8,142');
++  eq('ostatni slot siatki 9 × 3', `${containerInvSlot(35).x},${containerInvSlot(35).y}`, '152,120');
++  eq('pierwszy slot siatki 9 × 3', `${containerInvSlot(9).x},${containerInvSlot(9).y}`, '8,84');
++  eq('ostatni slot paska skrótów', `${containerInvSlot(8).x},${containerInvSlot(8).y}`, '152,142');
+   check('panel skaluje się najwyżej 2×', containerScale(1280, 900) === 2);
+   const ss = containerScale(360, 640);
+   check('na telefonie panel mieści się w ekranie', CONTAINER.width * ss <= 360 && CONTAINER.height * ss <= 640, `${ss.toFixed(2)}×`);
+@@ -6338,8 +6338,8 @@ section('2.28.1: skrzynia 1:1 z GenericContainerScreen');
+   eq('pierwszy slot skrzyni', `${chestSlot(0).x},${chestSlot(0).y}`, '8,18');
+   eq('ostatni slot skrzyni (3. wiersz)', `${chestSlot(26).x},${chestSlot(26).y}`, '152,54');
+   eq('skrzynia – wiersz co 18 px', chestSlot(9).y - chestSlot(0).y, 18);
+-  eq('ekwipunek gracza pod siatką', `${containerInvSlot(0).x},${containerInvSlot(0).y}`, '8,84');
+-  eq('pasek skrótów pod ekwipunkiem', `${containerInvSlot(27).x},${containerInvSlot(27).y}`, '8,142');
++  eq('ekwipunek gracza pod siatką', `${containerInvSlot(9).x},${containerInvSlot(9).y}`, '8,84');
++  eq('pasek skrótów pod ekwipunkiem', `${containerInvSlot(0).x},${containerInvSlot(0).y}`, '8,142');
+   check('skrzynia ma widżet z paczki', hasGuiSprite('chest_gui'));
+   check('grafik GUI jest teraz 71', guiSpriteCount() >= 71, `${guiSpriteCount()}`);
+ }
+diff --git a/src/game/containerLayout.ts b/src/game/containerLayout.ts
+index 5521578..32125b6 100644
+--- a/src/game/containerLayout.ts
++++ b/src/game/containerLayout.ts
+@@ -120,17 +120,22 @@ export const FURNACE = {
+   burn: { x: 79, y: 34, w: 24, h: 16 },
+ } as const;
+ 
+-/** Współrzędne środka slotu ekwipunku (0–35) w pikselach GUI. */
++/**
++ * Współrzędne środka slotu ekwipunku (0–35) w pikselach GUI.
++ * Silnik trzyma pasek skrótów w slotach 0–8, a siatkę 9 × 3 w 9–35
++ * (jak wanilia: hotbar na (8, 142), plecak na (8, 84)).
++ */
+ export function containerInvSlot(i: number): { x: number; y: number } {
+-  if (i < 27) {
++  if (i < 9) {
+     return {
+-      x: CONTAINER.inv.x + (i % CONTAINER.inv.cols) * CONTAINER.inv.step,
+-      y: CONTAINER.inv.y + Math.floor(i / CONTAINER.inv.cols) * CONTAINER.inv.step,
++      x: CONTAINER.hotbar.x + i * CONTAINER.hotbar.step,
++      y: CONTAINER.hotbar.y,
+     };
+   }
++  const j = i - 9;
+   return {
+-    x: CONTAINER.hotbar.x + (i - 27) * CONTAINER.hotbar.step,
+-    y: CONTAINER.hotbar.y,
++    x: CONTAINER.inv.x + (j % CONTAINER.inv.cols) * CONTAINER.inv.step,
++    y: CONTAINER.inv.y + Math.floor(j / CONTAINER.inv.cols) * CONTAINER.inv.step,
+   };
+ }
+ 
+diff --git a/src/game/merchantLayout.ts b/src/game/merchantLayout.ts
+index e2e0b3f..e20ed9f 100644
+--- a/src/game/merchantLayout.ts
++++ b/src/game/merchantLayout.ts
+@@ -83,17 +83,21 @@ export function merchantRowVisible(index: number, scroll: number, rowCount: numb
+   return index >= scroll && index < scroll + merchantVisibleRows() && index < rowCount;
+ }
+ 
+-/** Współrzędne środka slotu ekwipunku (0–35) w pikselach GUI. */
++/**
++ * Współrzędne środka slotu ekwipunku (0–35) w pikselach GUI.
++ * Silnik trzyma pasek skrótów w slotach 0–8, a siatkę 9 × 3 w 9–35.
++ */
+ export function merchantInvSlot(i: number): { x: number; y: number } {
+-  if (i < 27) {
++  if (i < 9) {
+     return {
+-      x: MERCHANT.inventory.x + (i % MERCHANT.inventory.cols) * MERCHANT.inventory.step,
+-      y: MERCHANT.inventory.y + Math.floor(i / MERCHANT.inventory.cols) * MERCHANT.inventory.step,
++      x: MERCHANT.hotbar.x + i * MERCHANT.hotbar.step,
++      y: MERCHANT.hotbar.y,
+     };
+   }
++  const j = i - 9;
+   return {
+-    x: MERCHANT.hotbar.x + (i - 27) * MERCHANT.hotbar.step,
+-    y: MERCHANT.hotbar.y,
++    x: MERCHANT.inventory.x + (j % MERCHANT.inventory.cols) * MERCHANT.inventory.step,
++    y: MERCHANT.inventory.y + Math.floor(j / MERCHANT.inventory.cols) * MERCHANT.inventory.step,
+   };
+ }
+ 
+-- 
+2.39.5
+
