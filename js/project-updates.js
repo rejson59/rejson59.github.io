@@ -11,8 +11,10 @@
  * scripts/update-project-updates.py). Ręcznie edytuj TYLKO dopiski note.
  */
 window.PROJECT_UPDATES = {
-  "ultron": { version: "v2026.12.05" },
-  "rejson59.github.io": { version: "v2026.12.05", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
+  "ultron": { version: "v2026.12.07" },
+  "MicStudio": { version: "v2026.12.06" },
+  "rejson59.github.io": { version: "v2026.12.06", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
+  "YouCut": { version: "v2026.12.06" },
   "FreshBlox": { version: "v2026.12.04" },
   "Zayra-ai-asistant": { version: "v2026.12.04" },
   "skills-library": { version: "v2026.12.03" },
