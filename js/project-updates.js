@@ -11,8 +11,8 @@
  * scripts/update-project-updates.py). Ręcznie edytuj TYLKO dopiski note.
  */
 window.PROJECT_UPDATES = {
+  "rejson59.github.io": { version: "v2026.12.08", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
   "ultron": { version: "v2026.12.07" },
-  "rejson59.github.io": { version: "v2026.12.07", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
   "MicStudio": { version: "v2026.12.06" },
   "YouCut": { version: "v2026.12.06" },
   "FreshBlox": { version: "v2026.12.04" },
