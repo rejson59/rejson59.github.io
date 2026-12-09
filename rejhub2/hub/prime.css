@@ -34,6 +34,7 @@ html[data-theme="dark"] {
   --bg: #05070d;
   --bg-2: #090d16;
   --panel: rgba(20, 27, 43, .66);
+  --panel-solid: rgba(13, 17, 28, .94);
   --panel-2: rgba(255, 255, 255, .055);
   --panel-3: rgba(255, 255, 255, .085);
   --line: rgba(158, 190, 255, .14);
@@ -74,6 +75,7 @@ html[data-theme="light"] {
   --bg: #e9edf5;
   --bg-2: #dfe4ee;
   --panel: rgba(255, 255, 255, .68);
+  --panel-solid: rgba(255, 255, 255, .97);
   --panel-2: rgba(21, 34, 56, .05);
   --panel-3: rgba(21, 34, 56, .075);
   --line: rgba(21, 34, 56, .12);
@@ -111,8 +113,8 @@ html[data-theme="light"] {
 
 /* Szkło bez backdrop-filter: satyna zamiast szyby. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root, html[data-theme="dark"] { --panel: rgba(22, 29, 46, .96); --panel-2: rgba(255, 255, 255, .09); }
-  html[data-theme="light"] { --panel: rgba(255, 255, 255, .96); --panel-2: rgba(21, 34, 56, .07); }
+  :root, html[data-theme="dark"] { --panel: rgba(22, 29, 46, .96); --panel-2: rgba(255, 255, 255, .09); --panel-solid: rgba(13, 17, 28, .97); }
+  html[data-theme="light"] { --panel: rgba(255, 255, 255, .96); --panel-2: rgba(21, 34, 56, .07); --panel-solid: rgba(255, 255, 255, .98); }
 }
 
 /* ============ 2. BAZA ============ */
@@ -441,7 +443,11 @@ html { -webkit-tap-highlight-color: transparent; }
   width: 18px; height: 1.8px;
   background: var(--ink);
   border-radius: 2px;
+  transition: transform .3s var(--spring), opacity .2s var(--ease-out);
 }
+.hamburger-btn[aria-expanded="true"] .hamburger-bar:nth-child(1) { transform: translateY(5.8px) rotate(45deg); }
+.hamburger-btn[aria-expanded="true"] .hamburger-bar:nth-child(2) { opacity: 0; transform: scaleX(.5); }
+.hamburger-btn[aria-expanded="true"] .hamburger-bar:nth-child(3) { transform: translateY(-5.8px) rotate(-45deg); }
 
 @media (max-width: 1180px) {
   .site-nav {
@@ -453,13 +459,26 @@ html { -webkit-tap-highlight-color: transparent; }
     width: min(320px, calc(100vw - 24px));
     max-height: calc(100dvh - 76px);
     overflow: auto;
+    overscroll-behavior: contain;
     flex-direction: column;
     align-items: stretch;
     gap: 2px;
+    /* Linia 348 (`.site-nav { background: transparent; backdrop-filter: none }`)
+       wygrywa z globalną regułą szkła — na telefonie panel zostawał całkowicie
+       przezroczysty i treść strony przebijała się przez pozycje menu.
+       Poniżej: niemal kryjące tło + mocniejsze rozmycie + cień-przyciemnienie
+       reszty ekranu (scrim), żeby menu czytało się jak arkusz, a nie jak gaza. */
+    background: var(--glass-grad), var(--panel-solid);
+    -webkit-backdrop-filter: blur(26px) saturate(1.5);
+    backdrop-filter: blur(26px) saturate(1.5);
     border: 1px solid var(--line-strong);
     border-radius: var(--r-card);
     padding: 10px;
+    box-shadow: var(--shadow-soft), var(--glass-edge), 0 0 0 100vmax rgba(4, 6, 12, .55);
     animation: rj-pop-in .38s var(--spring);
+  }
+  html[data-theme="light"] .site-nav {
+    box-shadow: var(--shadow-soft), var(--glass-edge), 0 0 0 100vmax rgba(16, 24, 40, .35);
   }
   .site-nav.is-open { display: flex; }
   .site-nav .nav-icon-link {
