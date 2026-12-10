@@ -58,7 +58,7 @@ const html = read('rejhub2/admin.html');
 assert.ok(html.includes('id="rcmod-ipbans"'), 'brak listy blokad sieci w panelu');
 assert.ok(html.includes('id="rcmod-ipban-form"'), 'brak formularza blokady sieci');
 assert.ok(html.includes('id="rcmod-ipban-user"'), 'brak pola nazwy konta');
-assert.ok(html.includes('js/admin-rejchat-moderation.js?v=9'), 'skrypt panelu musi mieć nowy numer wersji');
+assert.ok(html.includes('js/admin-rejchat-moderation.js?v=10'), 'skrypt panelu musi mieć nowy numer wersji');
 assert.match(html, /Blokada sieci · IP/, 'brak nagłówka sekcji');
 
 const js = read('js/admin-rejchat-moderation.js');

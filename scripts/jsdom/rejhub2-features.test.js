@@ -27,7 +27,7 @@ console.log('=== FILTR TEKSTU W KAŻDYM POLU ===');
 check('każda strona RejHuba ładuje filtr i jego styl', () => {
   pages.forEach((file) => {
     const html = read('rejhub2/' + file);
-    assert.ok(html.includes('/js/text-filter.js?v=1'), 'brak filtra w ' + file);
+    assert.ok(html.includes('/js/text-filter.js?v=2'), 'brak filtra w ' + file);
     assert.ok(html.includes('/css/text-filter.css?v=1'), 'brak stylu filtra w ' + file);
   });
 });
@@ -35,6 +35,8 @@ check('każda strona RejHuba ładuje filtr i jego styl', () => {
 check('filtr pyta bazę o tę samą listę słów co RejChat', () => {
   const source = read('js/text-filter.js');
   assert.ok(source.includes('text_filter_check'), 'filtr ma korzystać z RPC text_filter_check');
+  assert.ok(source.includes('rejchat-ai-moderate'), 'druga opinia AI ma iść przez funkcję serwerową');
+  assert.ok(!source.includes('text.pollinations.ai'), 'przeglądarka nie powinna sama pytać zewnętrznego modelu');
   assert.ok(source.includes('data-rj-filter-off'), 'pola poufne muszą być pomijane');
   assert.ok(source.includes("addEventListener('submit'"), 'formularz ma być zatrzymywany');
   assert.ok(!source.includes('END POINT'), 'brak martwej stałej');
