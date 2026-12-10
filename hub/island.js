@@ -1446,8 +1446,18 @@
   }
 
   function watchdog() {
-    if (!island) return;
+    if (!island) {
+      /* Brak wyspy w pamięci: aplikacja projektu wymieniła drzewo albo host
+         został oderwany razem z elementem pełnoekranowym. Próbujemy wstać
+         jeszcze raz, zamiast czekać w ciszy na koniec świata. */
+      if (document.querySelector(".rj-legacy-home")) return;
+      rebuild();
+      return;
+    }
     if (document.documentElement.classList.contains("rj-booting")) return;
+    /* Host musi być w drzewie, które przeglądarka rysuje — w pełnym ekranie
+       bywa to wyłącznie kontener projektu. */
+    syncHostParent();
     var status = health();
     if (status === "ok") return;
     if (status === "missing" || status === "view") { rebuild(); return; }
@@ -2982,9 +2992,52 @@
         '{opacity:1;transform:none;pointer-events:auto}';
     }).join("");
 
+  /* Element, który zajmuje teraz cały ekran (albo null). */
+  function fullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  /* Host wyspy musi siedzieć w tym samym drzewie, co element pełnoekranowy.
+     Przeglądarka rysuje wtedy wyłącznie zawartość tego elementu, a projekty
+     wchodzą w pełny ekran na własnym kontenerze (mconline robi to na `#root`,
+     nie na `documentElement`). Host dopisany do `<body>` znikał więc dokładnie
+     w chwili startu rozgrywki i wracał dopiero po wyjściu z pełnego ekranu —
+     stąd „pigułka znika na mconline”. Przenosimy istniejący host tam i z
+     powrotem; wyspa i jej stan zostają nietknięte. */
+  function syncHostParent() {
+    if (!host) return;
+    var target = fullscreenElement();
+    if (target && target !== document.body && target !== document.documentElement) {
+      if (host.parentNode !== target) target.appendChild(host);
+      return;
+    }
+    if (host.parentNode !== document.body) document.body.appendChild(host);
+  }
+
   function mount() {
     if (document.querySelector(".rj-legacy-home")) return;
-    if (document.getElementById("rj-island-root")) return;
+    /* Wyspa mogła już wstać (albo zostać przeniesiona w pełny ekran).
+       Wcześniej to wczesne wyjście zostawiało `island = null` na zawsze, gdy
+       host istniał w drzewie, ale oderwany — i nic już nie wracało. */
+    var existing = document.getElementById("rj-island-root");
+    if (existing) {
+      var existingShadow = existing.shadowRoot || null;
+      var existingRoot = existingShadow
+        ? existingShadow.querySelector("#rj-island-root")
+        : existing.querySelector("#rj-island-root");
+      var existingIsland = existingRoot ? existingRoot.querySelector(".rj-island") : null;
+      if (existingIsland) {
+        host = existing;
+        shadow = existingShadow;
+        root = existingRoot;
+        island = existingIsland;
+        toastEl = existingRoot.querySelector(".rj-toast");
+        syncHostParent();
+        return;
+      }
+      /* Pusty albo uszkodzony host nie może blokować montowania na zawsze. */
+      try { existing.remove(); } catch (error) { /* trudno */ }
+    }
 
     /* Wyspa mieszka we własnym drzewie (shadow DOM). Powód jest konkretny:
        na stronie głównej arkusz premium.css ma globalne `.rj-panel`
@@ -3000,7 +3053,9 @@
     host.style.cssText =
       "position:fixed;inset:0;z-index:2147482000;pointer-events:none;" +
       "contain:layout style;color-scheme:dark";
-    document.body.appendChild(host);
+    /* Jeśli projekt jest już w pełnym ekranie, host od razu trafia do jego
+       kontenera — inaczej pierwsza klatka wyspy byłaby niewidoczna. */
+    syncHostParent();
 
     if (host.attachShadow) {
       shadow = host.attachShadow({ mode: "open" });
@@ -3531,6 +3586,17 @@
     /* Powrót z innej karty albo z pamięci podręcznej — sprężyna mogła
        zatrzymać się w połowie, więc sprawdzamy stan. */
     window.addEventListener("pageshow", function () { syncViewport(); watchdog(); });
+
+    /* Pełny ekran projektu (także `webkit*`): wyspa przenosi się do kontenera,
+       który przeglądarka naprawdę rysuje. Zdarzenie bywa pominięte przez
+       przeglądarki przy zmianie orientacji, więc `watchdog` robi to samo co
+       2,5 s — tutaj tylko od razu, żeby nie było jednej klatki bez wyspy. */
+    ["fullscreenchange", "webkitfullscreenchange"].forEach(function (name) {
+      document.addEventListener(name, function () {
+        syncHostParent();
+        syncViewport();
+      });
+    });
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden) { syncViewport(); watchdog(); }
     });

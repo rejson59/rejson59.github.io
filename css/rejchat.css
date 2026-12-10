@@ -50,7 +50,7 @@ a[data-profile-name]:hover { text-decoration:underline; }
 .profile-cover span:last-child { font-size:28px; }
 .profile-card-content { display:flex; gap:22px; padding:0 30px 25px; align-items:flex-start; }
 .profile-hero-avatar { width:106px; height:106px; margin-top:-46px; border-radius:30px; border:5px solid var(--card); box-shadow:0 10px 30px #0003; flex:none; }
-.profile-card-content h1 { margin:5px 0 8px; font-size:clamp(28px,5vw,42px); letter-spacing:-.04em; overflow-wrap:anywhere; }
+.profile-card-content h1, .profile-card-content h2 { margin:5px 0 8px; font-size:clamp(28px,5vw,42px); letter-spacing:-.04em; overflow-wrap:anywhere; }
 .profile-kicker { margin:22px 0 0; }
 .profile-bio { color:var(--muted); margin:0; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.65; }
 .profile-actions { display:flex; gap:18px; padding:18px 30px; border-top:1px solid var(--border); font-size:13px; font-weight:700; }

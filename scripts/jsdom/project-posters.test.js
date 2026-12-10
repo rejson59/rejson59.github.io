@@ -284,7 +284,13 @@ const posterOf = (doc) => doc.querySelector('.card-preview-poster');
     const posterAt = home.indexOf('js/project-posters.js?v=1');
     const loaderAt = home.indexOf('js/loader.js?v=23');
     check('RejHub ładuje plakaty', () => assert.ok(posterAt !== -1, 'brak znacznika'));
-    check('plakaty są przed silnikiem podglądów', () => assert.ok(posterAt !== -1 && posterAt < loaderAt));
+    /* Kolejność tagów nie jest już wymagana: loader sprawdza dostępność
+       plakatów w chwili startu podglądów (`typeof window.RJPosters`), a nie
+       przy parsowaniu. Ważne jest to, że plakaty są w ogóle podpięte
+       i że loader się na nich opiera, a nie tylko na kolejności skryptów. */
+    check('RejHub ładuje plakaty przed startem podglądów (bramka runtime)',
+      () => assert.ok(posterAt !== -1 && loaderAt !== -1 &&
+        read('js/loader.js').includes('typeof window.RJPosters !== "undefined"')));
 
     const css = read('hub/prime.css');
     const block = /\.card-preview-poster\s*\{[^}]*\}/.exec(css);

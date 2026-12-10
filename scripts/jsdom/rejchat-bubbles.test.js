@@ -114,6 +114,6 @@ assert.match(COMMUNITY, /chatGeneration\+\+; requestChat\(true\); loadOnline\(\)
 assert.ok(HTML.includes('rejchat-aura.css?v=2'), 'arkusz AURA z ?v=1');
 assert.ok(HTML.includes('rejchat-translate.css?v=3'), 'arkusz tłumaczeń z nowym ?v=');
 assert.ok(HTML.includes('rejchat-message-ui.js?v=4'), 'skrypt reakcji z nowym ?v=');
-assert.ok(HTML.includes('rejchat-translate.js?v=3'), 'skrypt tłumaczeń z nowym ?v=');
+assert.ok(HTML.includes('rejchat-translate.js?v=4'), 'skrypt tłumaczeń z nowym ?v=');
 
 console.log('PASS: dymki bez pustki i nakładek, tłumaczenie jak zwykły tekst, lista online odświeżana w tle');

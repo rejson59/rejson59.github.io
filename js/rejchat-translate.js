@@ -438,7 +438,10 @@
     button.type = 'button';
     button.className = 'rj-tr-btn';
     button.textContent = 'Przetłumacz na polski';
-    button.title = 'Przetłumacz tę wiadomość';
+    /* Uczciwie wobec użytkownika: tłumaczenie idzie do zewnętrznego serwisu
+       (MyMemory), więc treść wiadomości opuszcza naszą bazę. Wcześniej
+       informacja o tym była tylko w kodzie, nie w interfejsie. */
+    button.title = 'Przetłumacz tę wiadomość — tekst trafi do serwisu MyMemory';
     button.addEventListener('click', function () { request(el, button); });
     body.parentNode.insertBefore(button, body.nextSibling);
     return button;

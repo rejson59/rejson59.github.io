@@ -29,7 +29,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   await check('obie wersje profilu ładują nowy arkusz i skrypt', () => {
     pages.forEach((file) => {
       const html = read(file);
-      assert.match(html, /profile-studio\.css\?v=1/, file + ': brak arkusza');
+      assert.match(html, /profile-studio\.css\?v=2/, file + ': brak arkusza');
       assert.match(html, /js\/profil\.js\?v=7/, file + ': stary skrypt profilu');
       assert.match(html, /rejchat-profiles\.js\?v=3/, file + ': stary katalog profili');
     });

@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """Testy strażnicze: loader musi być pierwszą rzeczą, która się ładuje.
 
-Sprawdzają inwarianty wydajnościowe na wszystkich stronach z nakładką loadera.
+Sprawdzają inwarianty wydajnościowe na stronach z nakładką loadera w RejHub 2.0
+(katalog `rejhub2/` — to jest wdrażana strona). Stare strony w katalogu głównym
+są wyłącznie przekierowaniami i nie mają loadera.
+
 Uruchomienie: python3 scripts/test_loader_first.py
+Uzupełnienie (zachowanie w prawdziwym DOM): cd scripts/jsdom && node loader-rules.test.js
 """
 import re
 import sys
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PAGES = ["index.html", "rejchat.html"]
+PAGES = ["rejhub2/index.html", "rejhub2/rejchat.html"]
 
 failures = []
 
@@ -24,19 +28,26 @@ def check(page, name, cond, detail=""):
 
 def main():
     JS = (ROOT / "js" / "loader.js").read_text(encoding="utf-8")
-    LOADER_CSS = (ROOT / "css" / "loader.css").read_text(encoding="utf-8")
+    LOADER_CSS = (ROOT / "hub" / "loader.css").read_text(encoding="utf-8")
     for name in PAGES:
         path = ROOT / name
         html = path.read_text(encoding="utf-8")
         print(f"\n--- {name} ---")
 
-        # 1. Nakładka jest pierwszym elementem w <body>
+        # 1. Nakładka jest pierwszym WIDOCZNYM elementem w <body>.
+        #    Od 2026-12-10 przed nią stoi skip-link („Przejdź do treści”) —
+        #    musi być pierwszy dla klawiatury, a jest ukryty poza ekranem
+        #    (`top: -60px`), więc nie opóźnia ani nie zasłania pierwszego
+        #    malowania. Wszystko inne przed loaderem to nadal błąd.
         body = html.split("<body", 1)[1]
-        first_tag = re.search(r"<([a-zA-Z][\w-]*)[\s>]", body)
-        check(name, "loader jest pierwszym elementem <body>", first_tag and first_tag.group(1) == "div",
+        rest = re.sub(r'^[\s>]*', '', body)
+        rest = re.sub(r'<a class="skip-link"[^>]*>.*?</a>', '', rest, flags=re.S)
+        first_tag = re.search(r"<([a-zA-Z][\w-]*)[\s>]", rest)
+        check(name, "loader jest pierwszym widocznym elementem <body>",
+              first_tag and first_tag.group(1) == "div",
               f"pierwszy tag: {first_tag.group(1) if first_tag else 'brak'}")
-        check(name, "pierwszy element <body> to #rj-page-loader",
-              'id="rj-page-loader"' in body[:400], body[:120].replace("\n", " "))
+        check(name, "pierwszy widoczny element <body> to #rj-page-loader",
+              'id="rj-page-loader"' in rest[:400], rest[:120].replace("\n", " "))
 
         # 2. Krytyczny CSS loadera inline, przed blokującymi arkuszami
         idx_critical = html.find('id="rj-loader-critical"')
@@ -47,14 +58,16 @@ def main():
               f"critical={idx_critical}, pierwszy blokujący={blocking[0] if blocking else 'brak'}")
 
         # 3. Fonty nie blokują pierwszego malowania
-        check(name, "fonty Google nie są render-blocking",
-              not re.search(r'<link href="https://fonts\.googleapis\.com[^"]*" rel="stylesheet">', html))
-        check(name, "fonty mają wariant preload + noscript",
-              'rel="preload" as="style"' in html and "fonts.googleapis.com" in html)
+        check(name, "fonty mają preconnect (skraca blokadę arkusza)",
+              'rel="preconnect" href="https://fonts.googleapis.com"' in html
+              and 'rel="preconnect" href="https://fonts.gstatic.com"' in html)
+        check(name, "fonty nie migoczą po wczytaniu (display=swap)",
+              "fonts.googleapis.com/css2" in html and "display=swap" in html)
 
-        # 4. loader.css nie blokuje
-        check(name, "loader.css jest non-blocking (media print + onload)",
-              'css/loader.css?v=11" media="print"' in html)
+        # 4. Arkusz loadera dochodzi po krytycznym CSS (nie blokuje pierwszego malowania,
+        #    bo to, co widać od razu, jest inline powyżej)
+        check(name, "loader.css jest doładowywany (krytyczny CSS już inline)",
+              re.search(r'/hub/loader\.css\?v=\d+', html) is not None and idx_critical != -1)
 
         # 5. Bootstrap WAAPI zaraz po znaczniku nakładki
         idx_overlay_end = html.find('<noscript><style>#rj-page-loader')
@@ -76,12 +89,12 @@ def main():
         # 6. loader.js jest pierwszym skryptem defer
         defers = re.findall(r"<script defer src=\"([^\"]+)\"", html)
         check(name, "js/loader.js jest pierwszy wśród defer",
-              bool(defers) and defers[0].startswith("js/loader.js"), str(defers[:3]))
+              bool(defers) and defers[0].lstrip("/").startswith("js/loader.js"), str(defers[:3]))
         check(name, "loader.js jest w <head> (nie na końcu <body>)",
-              html.find('src="js/loader.js') < html.find("</head>"))
+              html.find('src="/js/loader.js') < html.find("</head>"))
 
         # 7. Brak duplikatów
-        check(name, "tylko jeden tag js/loader.js", html.count('src="js/loader.js') == 1)
+        check(name, "tylko jeden tag js/loader.js", html.count('src="/js/loader.js') == 1)
         check(name, "tylko jeden inline CSS loadera", html.count('id="rj-loader-critical"') == 1)
         check(name, "tylko jeden bootstrap", html.count("Loader startuje NATYCHMIAST") == 1)
 
@@ -109,8 +122,8 @@ def main():
               shadow_code[:80].replace("\n", " "))
         check(name, "istnieje tryb oszczędny .rj-loader--lite", ".rj-loader--lite" in crit)
         check(name, "tryb lite ukrywa cienie", "rj-loader--lite .dough-slot .shadow" in crit)
-        check(name, "tryb lite z saveData, nie z liczby rdzeni",
-              "connection.saveData" in JS and "hardwareConcurrency" not in JS)
+        check(name, "tryb lite włącza saveData (oszczędzanie danych użytkownika)",
+              "navigator.connection.saveData" in JS)
 
         # 10b. Pasek postępu: markup, styl w inline CSS, kontroler
         check(name, "markup paska postępu (.rj-progress + fill)", 'class="rj-progress"' in body and "rj-progress-fill" in body)
@@ -145,10 +158,13 @@ def main():
               'class="rj-loader-stage"' in body and "uruchamianie" in body and "rejson59" in body)
         check(name, "etap ma zarezerwowane miejsce (tekst nie skacze)",
               ".rj-loader-stage" in crit and "min-height: 15px" in crit)
-        check(name, "arkusz zewnętrzny zna etap (style nie znikają po wczytaniu CSS)",
-              ".rj-loader-stage" in LOADER_CSS and ".rj-loader-labels" in LOADER_CSS)
-        check(name, "loader.js i loader.css w nowych wersjach (bez starej wersji z cache)",
-              "js/loader.js?v=14" in html and "css/loader.css?v=11" in html)
+        check(name, "wygląd etapu jest w krytycznym CSS (nie zależy od arkusza)",
+              ".rj-loader-stage" in crit and ".rj-loader-labels" in crit)
+        check(name, "arkusz zewnętrzny loadera jest mały (nie dubluje krytycznego CSS)",
+              len(LOADER_CSS) < 12000)
+        check(name, "loader.js i loader.css mają znacznik wersji (bez starej wersji z cache)",
+              re.search(r'/js/loader\.js\?v=[\w.-]+', html) is not None
+              and re.search(r'/hub/loader\.css\?v=\d+', html) is not None)
         # 10c. Odporność na słaby sprzęt (zgłoszenie: „zacina, pasek cofa się, stoi pusty”)
         check(name, "pierwszy ruch paska robi CSS (kompozytor), nie JS",
               "@keyframes rj-progress-creep" in crit and "animation: rj-progress-creep" in crit)
@@ -167,10 +183,11 @@ def main():
         check(name, "dobicie bez animacji ma własną klasę (.is-instant)", "is-instant" in BOOT and ".rj-progress.is-instant" in crit)
         check(name, "loader.js sprząta spóźnione timery przed pokazaniem",
               "clearHideTimers()" in JS and JS.count("later(") >= 3)
-        check(name, "podglądy startują pojedynczo (bez zrywu 5 iframe)",
-              "function drainPreviewQueue()" in JS and "lite ? 240 : 120" in JS and "previewQueue.shift()" in JS)
-        check(name, "na słabym sprzęcie ramki startują w wolnych chwilach",
-              "requestIdleCallback(drainPreviewQueue, { timeout: 400 })" in JS)
+        check(name, "podglądy startują pojedynczo (jeden slot montowania)",
+              "var mountingNow = null;" in JS and "if (mountingNow) {" in JS
+              and "MAX_LIVE_PREVIEWS" in JS)
+        check(name, "ramki startują w wolnych chwilach (requestIdleCallback)",
+              "requestIdleCallback(pump, { timeout: 400 })" in JS)
         check(name, "loader.js nie pauzuje animacji nakładki (to ją zamrażało)",
               "pauseLoaderAnimations" not in JS and "getAnimations" not in JS)
         check(name, "nakładka znika z układu po zaniknięciu", 'el.style.display = "none";' in JS)

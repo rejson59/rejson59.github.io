@@ -202,6 +202,16 @@
   ],
   "redirects": [
     {
+      "source": "/spolecznosc",
+      "destination": "/rejchat",
+      "permanent": true
+    },
+    {
+      "source": "/spolecznosc.html",
+      "destination": "/rejchat",
+      "permanent": true
+    },
+    {
       "source": "/tablica-pomyslow",
       "destination": "/",
       "permanent": true

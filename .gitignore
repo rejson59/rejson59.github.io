@@ -32,3 +32,10 @@ Thumbs.db
 # --- Logi i pliki tymczasowe ---
 *.log
 npm-debug.log*
+
+# --- Artefakty testów i Pythona ---
+# `test_seo.py` importuje generator i zostawia katalog `__pycache__`,
+# a runner jsdom zapisuje podsumowanie do `test-output/`.
+__pycache__/
+*.pyc
+scripts/jsdom/test-output/

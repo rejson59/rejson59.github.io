@@ -1,0 +1,24 @@
+# © 2026 rejson59 — wszystkie prawa zastrzeżone. Licencja: /LICENSE
+#
+# Aktualizacje zależności raz w miesiącu, grupowane — nie po jednym PR na paczkę.
+# Cel: wiedzieć o łatkach bezpieczeństwa bez zasypywania repozytorium.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /scripts/jsdom
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    groups:
+      jsdom-tooling:
+        patterns: ['*']
+  - package-ecosystem: npm
+    directory: /rejhub2
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3

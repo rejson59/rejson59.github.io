@@ -1,0 +1,13 @@
+# © 2026 rejson59 — wszystkie prawa zastrzeżone. Licencja: /LICENSE
+#
+# Wszystko należy do właściciela; wpis jest po to, żeby GitHub automatycznie
+# prosił o przegląd przy PR-ach z zewnątrz i przy zmianach w rzeczach wrażliwych.
+* @rejson59
+
+# Rzeczy, w których pomyłka kosztuje najwięcej.
+/rejhub2/api/            @rejson59
+/rejhub2/middleware.js   @rejson59
+/rejhub2/vercel.json     @rejson59
+/supabase/               @rejson59
+/mobile/keystore/        @rejson59
+/.github/workflows/      @rejson59

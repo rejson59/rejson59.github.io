@@ -26,7 +26,13 @@
  */
 
 export const config = {
-  matcher: "/((?!_vercel|_next).*)"
+  /* Tarcza działa dla stron, API i wszystkiego, czego nie znamy. Pomijamy
+     WYŁĄCZNIE własne pliki statyczne (JS, CSS, powłoka, grafiki, dane,
+     widżety) — one i tak są serwowane z GitHub Pages przez `rewrites`
+     w `vercel.json`. Wcześniej middleware odpalał się przy każdym z ~40
+     żądań na stronę, czyli dokładał opóźnienie do zasobów, których nie ma
+     jak „zeskanować” (nie istnieją jako PHP/konfiguracja). */
+  matcher: "/((?!_vercel|_next|js/|css/|hub/|assets/|vendor/|data/|rejson-widgets/|favicon\\.|manifest\\.webmanifest|sw\\.js).*)"
 };
 
 const COOKIE_NAME = "rejhub_admin";

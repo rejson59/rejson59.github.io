@@ -396,6 +396,7 @@ html[data-theme="light"] .rj-profile-page .profile-badge--bot,
 html[data-theme="light"] .rj-profile-page .profile-badge--you { color: #17588f; border-color: #2b6ba055; background: #d7ebfb; }
 
 .rj-profile-page .profile-card-content h1,
+.rj-profile-page .profile-card-content h2,
 .rj-profile-page #profile-name {
   margin: 8px 0 2px;
   color: var(--profile-color, var(--pf-ink));

@@ -63,8 +63,9 @@ Publicznie działa wszystko poza logiką administracyjną:
 
 - **publiczne:** `/`, `/aplikacje`, `/rejchat`, `/rejclass`, `/rejfile`,
   `/rejgames`, `/rejmeme`, `/rejmusic`, `/rejplanner`, `/rejsejf`, `/rejtools`,
-  `/spolecznosc`, `/uslugi`, `/partnerstwo`, `/pobierz`, `/licencja`,
-  `/logowanie`, `/konto-demo`, `/profil`,
+  `/prywatnosc`, `/uslugi`, `/partnerstwo`, `/pobierz`, `/licencja`,
+  `/logowanie`, `/konto-demo`, `/profil` (stare `/spolecznosc` przekierowuje
+  trwale na `/rejchat`),
 - **za sesją administratora:** `/admin`, `/panel`, `/studio-source`,
   `/szklane-studio` oraz `/api/*` poza `/api/session` i `/api/push-send`,
 - po zalogowaniu na `/login` brama wraca dokładnie pod żądany adres (`?next=`).
@@ -78,8 +79,13 @@ python3 -m http.server 8000        # podgląd katalogu repo (stare adresy → pr
 python3 scripts/preview-server.py  # podgląd jak na Vercelu (root = rejhub2) na :8000
 
 cd scripts/jsdom && npm install    # zależności testów (jsdom)
-npm test                           # 87 plików testów; `npm test -- rejchat` = filtr
-npm run kontrola                   # składnia JS + lint SQL + zgodność hub/ + testy
+npm test                           # 88 plików `*.test.js`; `npm test -- rejchat` = filtr
+npm run test:py                    # strażnicy w Pythonie: loader, SEO, mostek projektów
+npm run kontrola                   # składnia JS + lint SQL + hub/ + przekierowania + testy
+
+Testy `*.browser.js` (64 pliki, Playwright) nie są częścią `npm test`: wymagają
+pobranej przeglądarki i nie działają w CI. Uruchamiaj je ręcznie po zmianach
+w wyspie i podglądach (`npx playwright install chromium`).
 ```
 
 Podręcznik wdrożenia, sekrety i lista zaległości: **[docs/wdrozenie.md](docs/wdrozenie.md)**.

@@ -37,7 +37,7 @@ Krótki przewodnik po `docs/`. Wszystko po polsku, bo tak mówi reszta repozytor
 | [podglady-projektow.md](podglady-projektow.md) | kolejka podglądów w ramkach, IntersectionObserver |
 | [powiadomienia.md](powiadomienia.md) | jeden dzwonek łączący RejChat i zdarzenia witryny |
 | [reklamy-i-uslugi.md](reklamy-i-uslugi.md) | strony usług, formularz „napisz do mnie” |
-| [seo.md](seo.md) | `robots.txt`, `sitemap.xml`, `noindex` RejFile |
+| [seo.md](seo.md) | `robots.txt`, `sitemap.xml`, zasada „mapa bez `noindex`” |
 | [wspolne-konto-projekty.md](wspolne-konto-projekty.md) | **jak podłączyć konto rejson59 do osobnego projektu** |
 | [konto-i-agenci-plan.md](konto-i-agenci-plan.md) | plan wspólnego konta i pracy agentów (stan z 29.10.2026) |
 
@@ -52,5 +52,6 @@ Krótki przewodnik po `docs/`. Wszystko po polsku, bo tak mówi reszta repozytor
 
 - `rejson59.github.io` **nie jest już witryną** — to strony przekierowania. Nowe treści idą do `rejhub2/`.
 - Każde powiadomienie musi pochodzić z realnych danych (szczegóły: [powiadomienia.md](powiadomienia.md)).
-- Hasła, klucze `service_role` i inne sekrety **nigdy** do repozytorium. Wyjątki (świadome, jawne): klucz `anon` Supabase i klucz publikowania wpisów agenta.
+- Hasła, klucze `service_role` i inne sekrety **nigdy** do repozytorium. Jedyny jawny wyjątek to klucz `anon` Supabase (publiczny z założenia). Klucz publikowania wpisów **agenta** został 2026-12-10 usunięty z `AGENTS.md` i ma być przekazywany prywatnie — rotacja: `supabase/2026-12-10_agent_secret_rotate.sql`.
+- Strona `/prywatnosc` opisuje stan faktyczny przetwarzania danych. **Każda zmiana w zbieranych danych, cookies albo podmiotach zewnętrznych wymaga aktualizacji tej strony** — to nie jest dokument „na kiedyś”.
 - Licencja i AI-NOTICE zostają w każdej stronie — patrz `AGENTS.md`.

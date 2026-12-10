@@ -1742,3 +1742,28 @@ html[data-theme="light"] {
   color: var(--on-acc);
   font-weight: 600;
 }
+
+/* ---------- Skip-link: jeden wspólny dla stron bez własnego arkusza ----------
+   Do 2026-12-10 osiem stron nie miało w ogóle linku „Przejdź do treści”,
+   a pozostałe używały siedmiu różnych klas (services-skip, rjapp-skip,
+   account-skip…). Ten wariant jest dodatkiem, nie zamiennikiem: strony
+   mogą dalej używać swojej klasy, ale każda ma działający link. */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 100001;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #f5f8ff;
+  color: #0b0e13;
+  font-weight: 700;
+  text-decoration: none;
+  transition: top .16s ease;
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: 12px;
+  outline: 2px solid #6aa6ff;
+  outline-offset: 2px;
+}

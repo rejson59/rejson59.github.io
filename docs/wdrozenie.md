@@ -36,6 +36,19 @@ Powłoka `hub/` (wyspa, tła, motywy) istnieje **w dwóch kopiach** i obie są �
 Zgodność pilnuje `npm run sync:hub:check` i test `scripts/jsdom/hub-copies.test.js`.
 Po edycji jednej kopii: `npm run sync:hub`.
 
+**Wyspa w pełnym ekranie projektu (pigułka na mconline, 2026-12-10).** Projekty
+wchodzą w pełny ekran na **własnym kontenerze**, nie na `documentElement` —
+mconline robi to na `#root` (`src/utils/screen.ts`, `requestFullscreen()`),
+a na telefonie automatycznie przy starcie rozgrywki. Przeglądarka rysuje wtedy
+wyłącznie zawartość elementu pełnoekranowego, więc host wyspy dopisany przez
+`sw.js` do `<body>` przestawał być widoczny: „pigułka znika na mconline”.
+`hub/island.js` przenosi teraz host do środka `document.fullscreenElement`
+(także `webkitFullscreenElement`) i wraca z nim do `<body>` po wyjściu;
+`watchdog` robi to samo co 2,5 s, bo część przeglądarek gubi zdarzenie przy
+zmianie orientacji. Ten sam `watchdog` odbudowuje wyspę, gdy aplikacja projektu
+skasuje drzewo (`#root.innerHTML = …` na ekranie błędu). Pilnuje tego
+`scripts/jsdom/island-fullscreen.test.js`; wersja wyspy to `?v=24`.
+
 ---
 
 ## 2. Zmienne środowiskowe (Vercel → Project → Settings → Environment Variables)
@@ -45,7 +58,7 @@ Po edycji jednej kopii: `npm run sync:hub`.
 | `REJHUB_SESSION_SECRET` | tak | podpis ciasteczka administratora (HMAC-SHA256) |
 | `SUPABASE_URL` | tak | `https://hzbqzfimtroixnldzjeq.supabase.co` |
 | `SUPABASE_ANON_KEY` | tak | logowanie administratora przez Supabase Auth, `push_auth` |
-| `SUPABASE_SERVICE_ROLE_KEY` | tak | wysyłka powiadomień (`api/push-send.js`); **nigdy do przeglądarki** |
+| `SUPABASE_SERVICE_ROLE_KEY` | tak | wysyłka powiadomień (`api/push-send.js`) i trwały limit logowania do panelu (`api/session.js` → RPC `admin_login_gate`); **nigdy do przeglądarki** |
 | `PUSH_SEND_SECRET` | tak | klucz do `/api/push-send` (nagłówek `x-push-key`; **nie** w adresie) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | dla Web Push | powiadomienia w przeglądarce/PWA |
 | `FIREBASE_SERVICE_ACCOUNT` | dla FCM | cały JSON konta usługi Firebase (albo base64) — powiadomienia w aplikacji Android |
@@ -126,7 +139,18 @@ powtarzalny zestaw migracji. Kolejność stosowania = kolejność alfabetyczna n
   `2026-11-17_security_hardening.sql`.
 - Testy SQL z `supabase/tests/` **nie są uruchamiane automatycznie** — wymagają
   lokalnego środowiska Supabase (`supabase start`, `supabase test db`).
-  Traktuj je jako dokumentację zamierzonego zachowania, dopóki nie ma joba CI.
+  Uruchomienie na żądanie: workflow „Testy SQL (pgTAP)” (`.github/workflows/pgtap.yml`).
+
+### Migracje z 2026-12-10 (wdrożenie z tego przeglądu)
+
+Trzy pliki, każdy niezależny — można je zastosować w dowolnej kolejności, ale
+**kod jest odporny tylko na brak dwóch pierwszych**:
+
+| Plik | Co dodaje | Co się dzieje bez niego |
+| --- | --- | --- |
+| `2026-12-10_admin_login_throttle.sql` | tabela `admin_login_attempts` + RPC `admin_login_gate` | `api/session.js` łapie 404 z RPC i po cichu wraca do licznika w pamięci (limit działa per instancja) |
+| `2026-12-10_community_account_deletion.sql` | RPC `community_delete_account` | przycisk „Usuń konto” na `/logowanie` zwróci „Nie udało się usunąć konta” — najpierw migracja, potem wdrożenie strony |
+| `2026-12-10_agent_secret_rotate.sql` | nowy losowy klucz agenta (`post_secret`) | publikowanie wpisów agenta przestaje działać, dopóki nie podasz nowej wartości agentowi **prywatnie** (szczegóły: `AGENTS.md`) |
 
 ---
 
@@ -136,7 +160,7 @@ powtarzalny zestaw migracji. Kolejność stosowania = kolejność alfabetyczna n
 npm run check            # składnia każdego pliku JS w repo (~290 plików)
 npm run lint:sql         # migracje: search_path, domknięte $$, parzystość
 npm run sync:hub:check   # obie kopie hub/ identyczne
-npm test                 # 87 plików testów jsdom (pełna lista na końcu)
+npm test                 # 88 plików testów jsdom (pełna lista na końcu)
 npm run kontrola         # wszystko powyżej po kolei
 ```
 
@@ -160,11 +184,12 @@ sam, nie trzeba nic dopisywać do `package.json` (to była przyczyna, dla które
 
 ## 6. Co jeszcze warto domknąć (świadome zaległości)
 
-1. **Limit logowania administratora (P0/P1).** `rejhub2/api/session.js` liczy
-   nieudane próby w pamięci instancji funkcji: 10 prób / 10 min.
-   Obejście: równoległe żądania i zimne starty instancji mają własne liczniki.
-   Docelowo: tabela `admin_login_attempts` + RPC, jak `community_auth_ip_attempt`
-   dla RejChata.
+1. ~~Limit logowania administratora~~ **zrobione 2026-12-10.** `api/session.js`
+   woła RPC `admin_login_gate` (migracja `2026-12-10_admin_login_throttle.sql`),
+   więc licznik jest wspólny dla wszystkich instancji. Licznik w pamięci został
+   jako awaryjny (brak klucza serwera albo brak migracji). Otwarte zostaje
+   tylko to, że klucz w mapie pamięci nie przetrwa deployu — bez znaczenia,
+   gdy baza odpowiada.
 2. **Sesji administratora nie da się unieważnić.** Podpisane ciasteczko żyje 12 h;
    odebranie uprawnień działa dopiero po tym czasie. Docelowo: identyfikator
    sesji w bazie + sprawdzenie `is_widget_admin` przy każdym żądaniu do `/api/*`.
@@ -177,9 +202,37 @@ sam, nie trzeba nic dopisywać do `package.json` (to była przyczyna, dla które
    mają ten sam scope `/` i są rejestrowane z pięciu miejsc (`js/loader.js`,
    `js/travel.js`, `js/view-tracker.js`, `js/push.js`, `js/shell-cache.js`).
    Docelowo: jeden moduł rejestracji, jeden worker na host.
-5. **65 plików `*.browser.js`** (Playwright) nie jest uruchamianych nigdzie.
+5. **64 pliki `*.browser.js`** (Playwright) nie są uruchamiane nigdzie.
    Albo job w CI z Chromium, albo usunięcie — martwy test sugeruje pokrycie,
-   którego nie ma.
+   którego nie ma. Do tego czasu traktuj je jako notatki, nie jako testy.
+8. **Czcionki Google blokują pierwsze malowanie.** `rejhub2/*.html` ładują
+   arkusz `fonts.googleapis.com` jako zwykły `<link rel="stylesheet">`
+   (preconnect + `display=swap` łagodzą skutki, ale nie usuwają blokady).
+   Docelowo: self-host WOFF2 w `assets/fonts/` — wymaga pobrania plików raz
+   i podmiany `<link>`; nie da się tego zrobić bez sieci do `fonts.gstatic.com`.
+9. **Brak minifikacji.** 663 KB JS + 141 KB CSS w ~42 żądaniach na stronę
+   główną. Kolejny krok: build (esbuild) tylko dla plików z `js/` i `css/`,
+   z zachowaniem `?v=` (hash w nazwie pliku zamiast ręcznych numerków).
+10. **`vendor/ffmpeg/core/ffmpeg-core.wasm` (31 MB) leży w repozytorium.**
+    Klon repo to 50 MB. Docelowo: pobieranie z CDN albo z Release przy
+    pierwszym użyciu RejTools; na razie zostaje, bo RejTools działa offline.
+11. **RejChat odświeża się odpytywaniem, nie przez Realtime.** `js/community.js`
+    ma `CHAT_REFRESH_MS = 4500`, wiadomości prywatne 8 s, dzwonek 30 s.
+    CSP już dopuszcza `wss://*.supabase.co`, więc kolejny krok to kanał
+    Realtime zamiast `setInterval` — mniejsze obciążenie bazy i szybszy czat.
+    Do tego czasu nie zwiększaj częstotliwości: 4,5 s to kompromis.
+12. **Kanał publiczny pokazuje 60 ostatnich wiadomości i nie ma „wczytaj
+    starsze”.** `CHAT_MAX_SHOWN = 60`; paginacja (`#dm-older`) istnieje tylko
+    w wiadomościach prywatnych. Docelowo: kursor `before_created_at` w zapytaniu
+    publicznym, taki sam jak w DM.
+13. **Brak odzyskiwania hasła.** Świadoma decyzja (konto bez e-maila), ale
+    oznacza, że zapomniane hasło = utrata konta. Plan: kody jednorazowe
+    wysyłane na adres podany przy rejestracji (wtedy e-mail staje się danym
+    osobowym — wymaga aktualizacji `/prywatnosc`).
+14. **Tłumaczenie w RejChacie korzysta z publicznego MyMemory.** Od
+    2026-12-10 przycisk mówi wprost, że tekst trafia do zewnętrznego serwisu
+    (wcześniej wiedział o tym tylko czytelnik kodu). Docelowo: własny model
+    albo serwer pośredniczący z limitem i bez logowania treści.
 6. **CSP ma `script-src 'unsafe-inline'`.** Skoro HTML korzysta ze skryptów
    inline, pełne zaostrzenie wymaga nonce/hashy — zadanie na osobny przegląd.
 7. **Testy SQL z `supabase/tests/`** — patrz sekcja 4.

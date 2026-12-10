@@ -148,17 +148,17 @@
     var onlineBadge =
       '<button class="card-metric is-online mono' + onlineActiveClass + '" type="button" data-project-online="' + esc(p.name) + '" data-tooltip-title="Osoby w projekcie (LIVE)" data-tooltip="Liczba osób aktualnie korzystających z projektu ' + esc(p.name) + ' na żywo." aria-label="Osoby aktualnie w projekcie ' + esc(p.name) + '">' +
         '<span class="online-aura-dot" aria-hidden="true"></span>' +
-        '<span class="card-online-num">0</span>' +
+        '<span class="card-online-num" data-placeholder="1">—</span>' +
       "</button>";
     var viewsBadge =
       '<button class="card-metric is-clicks mono" type="button" data-project-views="' + esc(p.name) + '" data-tooltip-title="Kliknięcia dzisiaj" data-tooltip="Liczba otwarć projektu ' + esc(p.name) + ' dzisiaj — licznik resetuje się o północy czasu polskiego (z 15-min ochroną przed spamem)." aria-label="Liczba kliknięć w projekt ' + esc(p.name) + ' dzisiaj">' +
         ICON_CLICK +
-        '<span class="card-views-num">0</span>' +
+        '<span class="card-views-num" data-placeholder="1">—</span>' +
       "</button>";
     var uniqueBadge =
       '<button class="card-metric is-unique mono" type="button" data-project-unique="' + esc(p.name) + '" data-tooltip-title="Osoby, które wyświetliły projekt" data-tooltip="Liczba różnych osób, które kiedykolwiek wyświetliły projekt ' + esc(p.name) + ' — każdy użytkownik liczony jest tylko raz." aria-label="Liczba unikalnych osób, które wyświetliły projekt ' + esc(p.name) + '">' +
         ICON_EYE +
-        '<span class="card-unique-num">0</span>' +
+        '<span class="card-unique-num" data-placeholder="1">—</span>' +
       "</button>";
     var lang = p.language
       ? '<span class="lang"><span class="lang-dot" style="background:' +
@@ -452,10 +452,12 @@
     updateLangFilter();
     render();
     if (isLive) {
-      dataStatus.textContent = "Dane: na żywo z API GitHuba";
+      dataStatus.textContent = "Dane: na żywo z GitHuba";
       dataStatus.classList.add("is-live");
     } else if (window.PROJECTS_GENERATED_AT) {
-      dataStatus.textContent = "Dane: kopia zapasowa z " + window.PROJECTS_GENERATED_AT;
+      /* Uczciwie: mówimy wprost, że API nie odpowiedziało i skąd są dane.
+         Wcześniej brzmiało to jak funkcja („kopia zapasowa”), teraz jak komunikat. */
+      dataStatus.textContent = "Dane: kopia z " + window.PROJECTS_GENERATED_AT + " (API GitHuba nie odpowiada)";
       dataStatus.classList.remove("is-live");
     }
   }

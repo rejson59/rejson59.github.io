@@ -161,11 +161,11 @@ async function checkAccountBoot() {
   /* (a) strona projektu: wyspa + arkusz z tego samego originu, linki do RejHuba. */
   const project = mount('https://rejson59.github.io/Jakuplayer/');
   await wait(20);
-  const js = project.added.find((x) => x.src && /\/hub\/island\.js\?v=23$/.test(x.src));
-  const css = project.added.find((x) => x.css && /\/hub\/island\.css\?v=23$/.test(x.css));
+  const js = project.added.find((x) => x.src && /\/hub\/island\.js\?v=24$/.test(x.src));
+  const css = project.added.find((x) => x.css && /\/hub\/island\.css\?v=24$/.test(x.css));
   assert.ok(css, 'projekt musi dostać arkusz wyspy');
   assert.ok(js, 'projekt musi dostać skrypt wyspy');
-  assert.equal(js.src, 'https://rejson59.github.io/hub/island.js?v=23');
+  assert.equal(js.src, 'https://rejson59.github.io/hub/island.js?v=24');
   assert.equal(js.attrs, 'https://rejhub.vercel.app', 'odnośniki wyspy prowadzą do RejHuba');
   project.w.close();
 
