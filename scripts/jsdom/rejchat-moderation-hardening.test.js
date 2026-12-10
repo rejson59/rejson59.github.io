@@ -59,7 +59,7 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
   assert.match(chat, /rejchat-aura\.css\?v=2/, 'arkusz AURA bez ?v=1');
   assert.match(chat, /community\.js\?v=2026-12-04-moderator/, 'community.js bez nowej wersji');
   assert.match(chat, /rejchat-private\.js\?v=15/, 'rejchat-private.js bez nowej wersji');
-  assert.match(read('rejhub2/logowanie.html'), /logowanie\.js\?v=10/, 'logowanie.js bez nowej wersji');
+  assert.match(read('rejhub2/logowanie.html'), /logowanie\.js\?v=11/, 'logowanie.js bez nowej wersji');
 }
 
 /* 5. Migracja bazy robi to, co opisuje raport. */

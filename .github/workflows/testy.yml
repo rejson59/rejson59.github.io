@@ -68,6 +68,17 @@ jobs:
       - name: Strony-przekierowania zgodne z szablonem
         run: node scripts/build-redirects.mjs --check
 
+      # Do 2026-12 testy Pythona nie były uruchamiane przez żaden workflow.
+      # Efekt: `test_loader_first.py` crashował (szukał css/loader.css, którego
+      # nie ma od przeprowadzki do hub/), a `test_seo.py` sprawdzał starą
+      # domenę GitHub Pages. Nikt tego nie widział, bo nikt ich nie odpalał.
+      - name: Testy strażnicze w Pythonie (loader, SEO, projekt-bridge)
+        run: |
+          python3 scripts/test_loader_first.py
+          python3 scripts/test_seo.py
+          python3 scripts/test_project_bridge.py
+          python3 scripts/test_project_access_workflow.py
+
   jsdom:
     name: npm test
     runs-on: ubuntu-latest

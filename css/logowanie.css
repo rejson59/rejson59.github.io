@@ -43,3 +43,19 @@
 
 .account-revoke { display:block; margin-top:12px; padding:9px 0; border:0; background:transparent; color:var(--accent-strong); font:inherit; font-size:13px; text-decoration:underline; cursor:pointer; }
 .account-revoke:focus-visible { outline:2px solid var(--accent-strong); outline-offset:3px; }
+
+/* Usunięcie konta: osobna, wyraźnie ostrzegawcza ramka. Nie chowamy jej
+   w <details> — prawo do usunięcia danych nie może być ukryte. */
+.account-delete { margin-top:24px; padding:18px; border:1px solid #a23b3b55; border-radius:18px; background:rgba(162,59,59,.07); }
+.account-delete h3 { margin:0 0 6px; font-size:15px; }
+.account-delete .comm-label { display:block; margin-top:14px; }
+.account-delete .comm-input { width:100%; box-sizing:border-box; }
+.account-delete button { margin-top:10px; }
+.account-delete .btn-danger {
+  display:inline-flex; align-items:center; gap:8px;
+  border:1px solid #a23b3b; background:#a23b3b; color:#fff;
+  padding:10px 16px; border-radius:12px; font:inherit; font-weight:700; cursor:pointer;
+}
+.account-delete .btn-danger:hover { background:#8d3030; }
+.account-delete .btn-danger:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+.account-delete .btn-danger[disabled] { opacity:.6; cursor:progress; }

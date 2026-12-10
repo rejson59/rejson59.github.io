@@ -122,7 +122,7 @@ check("rejchat: community z nową wersją, reakcje v7, prywatne v14", () => {
   ok(REJCHAT.indexOf("rejchat-private.js?v=15") !== -1, "brak prywatnych v14");
 });
 check("admin: panel i tracker z nowymi wersjami", () => {
-  ok(ADMIN_HTML.indexOf("admin-panel.js?v=2026-11-24-owner") !== -1, "brak panelu");
+  ok(ADMIN_HTML.indexOf("admin-panel.js?v=2026-12-10-wylogowanie-sesji") !== -1, "brak panelu");
   ok(ADMIN_HTML.indexOf("view-tracker.js?v=13") !== -1, "brak trackera v13");
 });
 

@@ -10,11 +10,12 @@
     "sync:hub": "node scripts/sync-hub.mjs",
     "sync:hub:check": "node scripts/sync-hub.mjs --check",
     "podglad": "python3 scripts/preview-server.py 8000",
-    "kontrola": "npm run check && npm run lint:sql && npm run sync:hub:check && npm run redirects:check && npm test",
+    "kontrola": "npm run check && npm run lint:sql && npm run sync:hub:check && npm run redirects:check && npm run test:py && npm test",
     "build:redirects": "node scripts/build-redirects.mjs",
-    "redirects:check": "node scripts/build-redirects.mjs --check"
+    "redirects:check": "node scripts/build-redirects.mjs --check",
+    "test:py": "python3 scripts/test_loader_first.py && python3 scripts/test_seo.py && python3 scripts/test_project_bridge.py && python3 scripts/test_project_access_workflow.py"
   },
-  "dependencies": {
-    "yaml": "^2.9.1"
+  "engines": {
+    "node": ">=22"
   }
 }

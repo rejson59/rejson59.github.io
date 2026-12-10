@@ -80,7 +80,10 @@ check("adres og:image jest absolutny i prowadzi do produkcji", () => {
 });
 
 /* ---------------------------------------------------------------- C. canonical */
+/* Strona błędu 404 nie ma canonical: nie istnieje adres, który miałby być
+   wersją kanoniczną „nie ma tu nic”. Ma za to noindex (patrz sekcja E). */
 const bezCanonical = pages
+  .filter((p) => !p.endsWith("404.html"))
   .filter((p) => !fs.readFileSync(p, "utf8").includes('rel="canonical"'))
   .map((p) => path.relative(root, p));
 check("każda strona ma rel=canonical", () => {
@@ -109,10 +112,13 @@ check("sitemap nie zawiera duplikatów ani /spolecznosc", () => {
 });
 
 check("sitemap zawiera strony dodane w rundzie 23", () => {
-  for (const u of ["/logowanie", "/profil", "/co-nowego", "/rejchat/regulamin"]) {
+  /* `/logowanie` celowo NIE jest w mapie: to strona logowania (cienka treść,
+     wejście do panelu), a od 2026-12-10 ma `noindex`. Mapa i `noindex`
+     nie mogą sobie przeczyć — to właśnie zgłasza Search Console. */
+  for (const u of ["/prywatnosc", "/profil", "/co-nowego", "/rejchat/regulamin"]) {
     assert.ok(urls.some((x) => x.endsWith(u)), "brak " + u + " w sitemap");
   }
-  return "4 nowe adresy";
+  return "4 adresy";
 });
 
 check("każdy adres z sitemap ma odpowiednik pliku", () => {
@@ -131,11 +137,12 @@ check("każdy adres z sitemap ma odpowiednik pliku", () => {
 
 /* -------------------------------------------------- E. strony techniczne noindex */
 check("panel, admin, login i studio nie są indeksowane", () => {
-  for (const f of ["admin.html", "panel.html", "login.html", "szklane-studio.html"]) {
+  for (const f of ["admin.html", "panel.html", "login.html", "logowanie.html",
+                   "szklane-studio.html", "404.html", "rejfile.html", "rejsejf.html"]) {
     const s = fs.readFileSync(path.join(root, "rejhub2", f), "utf8");
     assert.match(s, /name="robots"\s+content="[^"]*noindex/, f + " jest indeksowany");
   }
-  return "4 strony";
+  return "8 stron";
 });
 
 console.log(failures ? "\nWYNIK: " + failures + " błędów ✘" : "\nWYNIK: wszystko ✔");

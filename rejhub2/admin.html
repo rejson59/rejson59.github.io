@@ -65,7 +65,7 @@
 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-      <link rel="stylesheet" href="/hub/prime.css?v=12">
+      <link rel="stylesheet" href="/hub/prime.css?v=13">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="/rejson-widgets/css/studio.css?v=3">
 
@@ -86,7 +86,7 @@
 
   <link rel="stylesheet" href="/css/admin-server.css?v=2" />
 
-  <link rel="stylesheet" href="/css/admin-rebuild.css?v=3">
+  <link rel="stylesheet" href="/css/admin-rebuild.css?v=4">
   <link rel="stylesheet" href="/css/admin-memes.css?v=1">
 
   <noscript><link rel="stylesheet" href="/css/shared-topbar-nojs.css?v=2"></noscript>
@@ -106,6 +106,7 @@
   <script defer src="/hub/prime.js?v=3"></script>
 </head>
 <body class="rj-admin">
+  <a class="skip-link" href="#panel-dash">Przejdź do panelu</a>
   <noscript><style>#rj-page-loader{display:none!important}</style></noscript>
   <div id="rj-page-loader" aria-hidden="true">
     <div class="rj-loader-box">
@@ -149,7 +150,7 @@
           <details class="nav-more" id="nav-more">
             <summary>Więcej <span class="rj-more-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
             <div class="nav-more-panel">
-              <span class="nav-more-label">ODKRYJ WIĘCEJ</span><a href="/aplikacje" class="nav-icon-link" title="Aplikacje" aria-label="Aplikacje — wszystkie aplikacje RejHuba"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span class="nav-label">Aplikacje</span></a><a href="/pobierz" class="nav-icon-link" title="Aplikacja Android" aria-label="Aplikacja Android — APK"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M10 5.5h4M12 18.4h.01"/></svg><span class="nav-label">Aplikacja</span></a>
+              <span class="nav-more-label">ODKRYJ WIĘCEJ</span><a href="/aplikacje" class="nav-icon-link" title="Aplikacje" aria-label="Aplikacje — wszystkie aplikacje RejHuba"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span class="nav-label">Aplikacje</span></a><a href="/pobierz" class="nav-icon-link" title="Aplikacja na Androida (APK)" aria-label="Aplikacja na Androida — plik APK"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M10 5.5h4M12 18.4h.01"/></svg><span class="nav-label">Aplikacja Android</span></a>
               <a href="/co-nowego" class="nav-icon-link" title="Co nowego" aria-label="Co nowego — ostatnie zmiany w RejHubie"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 3.5c.7 4.2 2 5.5 6.2 6.2-4.2.7-5.5 2-6.2 6.2-.7-4.2-2-5.5-6.2-6.2 4.2-.7 5.5-2 6.2-6.2Z"/><path d="M17.8 15.2c.35 2 .95 2.6 2.95 2.95-2 .35-2.6.95-2.95 2.95-.35-2-.95-2.6-2.95-2.95 2-.35 2.6-.95 2.95-2.95Z"/></svg><span class="nav-label">Co nowego</span></a><a href="/uslugi" class="nav-icon-link" title="Tworzenie stron" aria-label="Tworzenie stron"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="/assets/ui-icons.svg#partner"></use></svg><span class="nav-label">Tworzenie stron</span></a>
               <a href="/partnerstwo" class="nav-icon-link" title="Partnerstwo" aria-label="Partnerstwo"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="/assets/ui-icons.svg#partner"></use></svg><span class="nav-label">Partnerstwo</span></a>
               <a href="/licencja" class="nav-icon-link" title="Licencja" aria-label="Licencja i prawa autorskie"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="/assets/ui-icons.svg#file"></use></svg><span class="nav-label">Licencja</span></a>
@@ -175,7 +176,7 @@
         <span class="eyebrow-dot"></span>
         <span>Supabase Auth · tylko właściciel</span>
       </div>
-      <h1><svg class="page-mark" aria-hidden="true" focusable="false"><use href="/assets/ui-icons.svg#admin"></use></svg>Główny Panel Admina</h1>
+      <h2 class="auth-title"><svg class="page-mark" aria-hidden="true" focusable="false"><use href="/assets/ui-icons.svg#admin"></use></svg>Główny Panel Admina</h2>
       <p class="auth-sub">Zaloguj się na konto administratora, aby zarządzać zgłoszeniami, społecznością i kontami oraz sprawdzić aktywność strony.</p>
 
       <div class="auth-error" id="panel-auth-error" hidden style="margin-bottom:12px"></div>
@@ -632,7 +633,7 @@
             <span class="eyebrow-dot"></span>
             <span>Supabase Auth · Ochrona Row Level Security</span>
           </div>
-          <h1 id="auth-title">Logowanie do Panelu Admina</h1>
+          <h2 class="auth-title" id="auth-title">Logowanie do Panelu Admina</h2>
           <p class="auth-sub" id="auth-sub"></p>
 
           <div class="auth-error" id="auth-error" hidden style="margin-bottom:12px"></div>
@@ -859,7 +860,7 @@
   <script src="/js/admin-errors.js?v=1"></script>
   <script src="/js/admin-partner.js?v=1"></script>
   <script src="/js/admin-rejchat-moderation.js?v=9"></script>
-  <script src="/js/admin-panel.js?v=2026-11-24-owner"></script>
+  <script src="/js/admin-panel.js?v=2026-12-10-wylogowanie-sesji"></script>
   <script defer src="/js/admin-memes.js?v=1"></script>
   <script defer src="/js/admin-server.js?v=2"></script>
   <script defer src="/js/media-capture.js?v=2"></script>
@@ -878,7 +879,7 @@
     </a>
   </nav>
 
-  <p class="license-line" role="contentinfo">© 2026 rejson59 — <strong>wszystkie prawa zastrzeżone</strong>. Kopiowanie, modyfikowanie i ponowne użycie bez pisemnej zgody są zabronione. <a href="/licencja">Licencja</a> · <a href="/ai.txt">ai.txt</a></p>
+  <p class="license-line" role="contentinfo">© 2026 rejson59 — <strong>wszystkie prawa zastrzeżone</strong>. Kopiowanie, modyfikowanie i ponowne użycie bez pisemnej zgody są zabronione. <a href="/licencja">Licencja</a> · <a href="/prywatnosc">Prywatność</a> · <a href="/ai.txt">ai.txt</a></p>
   <script defer src="/js/text-filter.js?v=1"></script>
   <script defer src="/js/panic.js?v=4"></script>
   <script defer src="/js/push.js?v=4"></script>

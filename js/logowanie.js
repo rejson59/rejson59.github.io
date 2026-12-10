@@ -190,8 +190,60 @@
     try { localStorage.removeItem(SESSION); } catch (e) { report("Nie udało się usunąć sesji z przeglądarki."); }
     pin.value = ""; show("account-guest"); window.dispatchEvent(new Event("rj:session-change"));
   }
-  $("account-logout").addEventListener("click", forget);
+  /* Dwa przyciski, dwie różne rzeczy:
+       „Wyloguj na tym urządzeniu”  → czyści też ciasteczko bramy `/admin`
+                                      (podpisana sesja po stronie serwera),
+       „Usuń sesję z tej przeglądarki” → tylko lokalny wpis (np. na cudzym
+                                      komputerze, bez ruszania serwera). */
+  function logout() {
+    try {
+      fetch("/api/session", { method: "DELETE", credentials: "same-origin" }).catch(function () {});
+    } catch (error) { /* brak sieci — i tak czyścimy lokalnie */ }
+    forget();
+  }
+  $("account-logout").addEventListener("click", logout);
   $("account-forget").addEventListener("click", forget);
+
+  /* Usunięcie konta. Wymagamy wpisania „USUŃ KONTO” nie po to, żeby
+     utrudnić życie, tylko żeby jedno przypadkowe kliknięcie nie skasowało
+     wpisów i wiadomości. Potwierdzenie liczy serwer
+     (`community_delete_account`), więc obejście formularza nic nie daje. */
+  var deleteForm = $("delete-form");
+  if (deleteForm) {
+    deleteForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var session = stored(), result = $("delete-result"), button = $("delete-submit"), seq = generation;
+      if (!session) { result.textContent = "Zaloguj się ponownie, żeby usunąć konto."; return; }
+      var typed = ($("delete-confirm").value || "").trim().toUpperCase();
+      if (typed !== "USUŃ KONTO") {
+        result.textContent = "Wpisz dokładnie USUŃ KONTO, żeby potwierdzić.";
+        return;
+      }
+      if (!window.confirm("Usunąć konto " + session.username + " i wszystkie jego treści? Tej operacji nie można cofnąć.")) return;
+      button.disabled = true;
+      result.textContent = "Usuwam konto…";
+      rpc("community_delete_account", { p_token: session.token, p_confirm: "USUŃ KONTO" })
+        .then(function (data) {
+          if (seq !== generation) return;
+          if (!data || data.ok !== true) {
+            var code = data && data.error;
+            if (code === "confirmation_required") throw new Error("Potwierdzenie nie dotarło do serwera — spróbuj ponownie.");
+            if (code === "invalid_session") throw new Error("Sesja wygasła. Zaloguj się ponownie i spróbuj jeszcze raz.");
+            if (code === "bot_account") throw new Error("Konto bota nie może zostać usunięte z formularza.");
+            throw new Error("Nie udało się usunąć konta. Spróbuj ponownie albo napisz na kontakt@rejson59.pl.");
+          }
+          forget();
+          $("delete-confirm").value = "";
+          var notice = $("account-notice");
+          if (notice) {
+            notice.textContent = "Konto zostało usunięte. Dziękuję za czas spędzony na stronie — możesz założyć nowe konto w każdej chwili.";
+            notice.hidden = false;
+          }
+        })
+        .catch(function (err) { if (seq === generation) result.textContent = err.message || "Nie udało się usunąć konta."; })
+        .finally(function () { button.disabled = false; });
+    });
+  }
   $("account-retry").addEventListener("click", verify);
   window.addEventListener("storage", function (event) { if (event.key === SESSION || event.key === null) verify(); });
   /* Topbar jest teraz jeden dla całej witryny: te same id na każdej podstronie,

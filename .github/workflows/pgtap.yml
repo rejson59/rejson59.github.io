@@ -1,0 +1,83 @@
+# © 2026 rejson59 — wszystkie prawa zastrzeżone. Licencja: /LICENSE
+#
+# Testy SQL (pgTAP) na żądanie.
+#
+# Do 2026-12-10 te 27 testów nie uruchamiało się NIGDZIE — leżały w
+# `supabase/tests/` jako dokumentacja. Ten workflow stawia czystego Postgresa
+# z pgTAP-em i uruchamia je po kolei, żeby dało się to sprawdzić bez lokalnego
+# `supabase start`.
+#
+# Świadome ograniczenia: nie odtwarzamy schematu `auth`/`storage` Supabase ani
+# funkcji zależnych od rozszerzeń, których nie ma w obrazie. Testy używające
+# tych elementów są pomijane (nie wywalają joba) — dzięki temu job daje sygnał
+# o regresji w czystym SQL, a nie fałszywy alarm o brakującym środowisku.
+name: Testy SQL (pgTAP)
+
+on:
+  workflow_dispatch:
+    inputs:
+      plik:
+        description: 'Konkretny plik z supabase/tests (puste = wszystkie)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  pgtap:
+    name: pgTAP
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rejhub
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: pgTAP w obrazie
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-16-pgtap || sudo apt-get install -y -qq postgresql-contrib
+
+      - name: Zainstaluj pgTAP w bazie
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d rejhub -c 'create extension if not exists pgtap;'
+
+      - name: Uruchom testy
+        env:
+          PGPASSWORD: postgres
+          PLIK: ${{ inputs.plik }}
+        run: |
+          set -o pipefail
+          status=0
+          shopt -s nullglob
+          files=supabase/tests/${PLIK:-*.sql}
+          for f in $files; do
+            echo "=== $f"
+            out=$(psql -h localhost -U postgres -d rejhub -v ON_ERROR_STOP=0 -f "$f" 2>&1) || true
+            echo "$out" | tail -25
+            if echo "$out" | grep -qiE 'ERROR:\s+(schema|function|relation).*(does not exist)'; then
+              echo "::warning::pominięte (brak środowiska Supabase): $f"
+              continue
+            fi
+            if echo "$out" | grep -qE '^not ok'; then
+              echo "::error::niepowodzenie w $f"
+              status=1
+            fi
+          done
+          exit $status

@@ -719,7 +719,8 @@ body.rj-admin .auth-shell {
   padding: 0 clamp(12px, 2vw, 28px);
 }
 
-body.rj-admin .auth-card h1 {
+body.rj-admin .auth-card h1,
+body.rj-admin .auth-card h2.auth-title {
   display: flex;
   align-items: center;
   gap: 10px;

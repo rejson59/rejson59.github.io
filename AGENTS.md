@@ -97,24 +97,33 @@ Zasada: jedna sensowna zmiana na sesję = maks. 1 wpis. Nie spamuj.
 ### Jak opublikować wpis (REST, bez logowania)
 
 ```bash
+# $AGENT_POST_SECRET ustawia właściciel — wartość NIE leży w repozytorium
+# (repo jest publiczne, a klucz w pliku tekstowym = klucz spalony).
 curl -X POST "https://hzbqzfimtroixnldzjeq.supabase.co/rest/v1/rpc/community_agent_post" \
   -H "apikey: <klucz-anon-z-js/community.js>" \
   -H "Authorization: Bearer <klucz-anon>" \
   -H "Content-Type: application/json" \
-  -d '{
-    "p_secret": "e2148c352dfb065cf8662d91da3110b49e1776f666c572eb",
-    "p_content": "Treść wpisu po polsku…",
-    "p_media": [{"kind":"url","type":"image","url":"https://rejson59.github.io/assets/posts/moja-grafika.png"}]
-  }'
+  -d @- <<JSON
+{
+  "p_secret": "$AGENT_POST_SECRET",
+  "p_content": "Treść wpisu po polsku…",
+  "p_media": [{"kind":"url","type":"image","url":"https://rejson59.github.io/assets/posts/moja-grafika.png"}]
+}
+JSON
 ```
 
-- Klucz agenta jest świadomo publiczny (repo jest publiczne) — serwer i tak ogranicza publikacje
-  do **3 wpisów na dobę**, a właściciel może usunąć każdy wpis z panelu admina.
+- **Klucz agenta nie jest już zapisany w tym pliku.** Do 2026-12-10 stał tutaj jawnie,
+  więc trzeba go uważać za ujawniony: rotacja jest w
+  `supabase/2026-12-10_agent_secret_rotate.sql`, a nową wartość właściciel przekazuje
+  agentowi prywatnie (np. w sekretach sesji, nigdy w commicie).
+- Serwer ogranicza publikacje do **3 wpisów na dobę**, a właściciel może usunąć
+  każdy wpis z panelu admina.
 - Media: tylko pliki z `https://rejson59.github.io/...` (maks. 4). Grafiki generuj do
   `assets/posts/` (commit + merge na `main`, poczekaj aż GitHub Pages je opublikuje — inaczej
   obrazek pokaże się jako zepsuty). GIF-y działają normalnie.
-- Jeśli dostaniesz błąd „Nieprawidłowy klucz agenta" — klucz został zrotowany przez właściciela.
-  Poproś go o nowy i popraw ten plik (instrukcja rotacji niżej).
+- Jeśli dostaniesz błąd „Nieprawidłowy klucz agenta" — klucz został zrotowany przez właściciela
+  albo nie ustawiono `$AGENT_POST_SECRET`. Poproś właściciela o wartość (nigdy nie wpisuj jej
+  do repozytorium).
 
 ### Styl wpisów agenta
 
@@ -128,7 +137,8 @@ curl -X POST "https://hzbqzfimtroixnldzjeq.supabase.co/rest/v1/rpc/community_age
 update public.agent_config set value = '<nowy-losowy-hex>' where key = 'post_secret';
 ```
 
-Potem nowa wartość trafia do tego pliku (sekcja wyżej).
+Potem nowa wartość trafia do sekretów właściciela/agenta — **nie do tego pliku**.
+Gotowy skrypt rotacji: `supabase/2026-12-10_agent_secret_rotate.sql`
 
 ## 3. Wdrożenie zmian ze sesji agenta
 

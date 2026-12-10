@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '../..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
 const html = read('rejhub2/rejchat.html');
-assert.ok(/\/js\/rejchat-translate\.js\?v=3/.test(html), 'skrypt tłumaczenia jest podpięty');
+assert.ok(/\/js\/rejchat-translate\.js\?v=4/.test(html), 'skrypt tłumaczenia jest podpięty');
 assert.ok(/\/css\/rejchat-translate\.css\?v=3/.test(html), 'arkusz tłumaczenia jest podpięty');
 console.log('  ✔ skrypt i arkusz tłumaczenia w RejChat');
 

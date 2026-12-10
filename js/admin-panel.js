@@ -381,7 +381,16 @@
     if (!btn) return;
     btn.addEventListener("click", function () {
       try { window.RejsonCloud.setStoredSession(null); } catch (e) { /* ignorujemy */ }
-      window.location.reload();
+      /* Samo wyczyszczenie localStorage nie kończy sesji: bramę /admin
+         otwiera podpisane ciasteczko `rejhub_admin` (12 h). Bez tego
+         żądania „Wyloguj” wracał po odświeżeniu do panelu. DELETE jest
+         przyjmowany wyłącznie z naszej domeny (sprawdza Origin), a błąd
+         sieci nie może zatrzymać wylogowania — dlatego reload idzie dalej. */
+      var done = function () { window.location.reload(); };
+      try {
+        fetch("/api/session", { method: "DELETE", credentials: "same-origin" })
+          .then(done, done);
+      } catch (error) { done(); }
     });
   }
 

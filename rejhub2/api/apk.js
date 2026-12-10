@@ -57,8 +57,11 @@ export default async function handler(request, response) {
     accept: "*/*"
   };
 
-  /* Wznawianie pobrania (DownloadManager, przeglądarki) — przekazujemy dalej. */
-  const range = request.headers && request.headers.range;
+  /* Wznawianie pobrania (DownloadManager, przeglądarki) — przekazujemy dalej.
+     Node/Vercel podają nazwy nagłówków małymi literami, ale nie zakładamy tego
+     wprost: bez `Range` przerwane pobieranie zaczyna się od zera. */
+  const incoming = request.headers || {};
+  const range = incoming.range || incoming.Range;
   if (range) headers.range = range;
 
   let upstream = null;

@@ -45,7 +45,12 @@
   <meta name="twitter:card" content="summary_large_image">
   <title>RejChat — rozmowy na żywo</title>
   <meta name="description" content="RejChat — rozmowy na żywo o projektach Rejson59. Czat i prywatne wiadomości dostępne po zalogowaniu; profile pozostają publiczne.">
-  <meta name="robots" content="noindex, follow">
+  <!-- RejChat jest publiczną częścią serwisu (rozmowy widać po zalogowaniu,
+       ale strona opisuje aplikację i prowadzi do niej z wyszukiwarek), więc
+       NIE dajemy tu noindex. Wcześniej strona miała `noindex` I była w
+       `sitemap.xml` — sprzeczność, przez którą Search Console zgłasza
+       „Wykluczona przez noindex” dla adresu podanego w mapie. -->
+  <meta name="robots" content="index, follow">
 
   <link rel="canonical" href="/rejchat">
 
@@ -278,7 +283,7 @@
 
   <link rel="preconnect" href="https://hzbqzfimtroixnldzjeq.supabase.co" crossorigin>
 
-      <link rel="stylesheet" href="/hub/prime.css?v=12">
+      <link rel="stylesheet" href="/hub/prime.css?v=13">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="/css/rejchat-aura.css?v=2">
 
@@ -322,6 +327,7 @@
   <script defer src="/hub/prime.js?v=3"></script>
 </head>
 <body class="rj-community community-page">
+  <a class="skip-link" href="#tresc">Przejdź do treści</a>
     <div id="rj-page-loader" data-legacy="1" aria-hidden="true">
     <div class="rj-loader-box">
       <div class="loader-mark mark-orbit">
@@ -584,7 +590,7 @@
           <details class="nav-more" id="nav-more">
             <summary>Więcej <span class="rj-more-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
             <div class="nav-more-panel">
-              <span class="nav-more-label">ODKRYJ WIĘCEJ</span><a href="/aplikacje" class="nav-icon-link" title="Aplikacje" aria-label="Aplikacje — wszystkie aplikacje RejHuba"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span class="nav-label">Aplikacje</span></a><a href="/pobierz" class="nav-icon-link" title="Aplikacja Android" aria-label="Aplikacja Android — APK"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M10 5.5h4M12 18.4h.01"/></svg><span class="nav-label">Aplikacja</span></a>
+              <span class="nav-more-label">ODKRYJ WIĘCEJ</span><a href="/aplikacje" class="nav-icon-link" title="Aplikacje" aria-label="Aplikacje — wszystkie aplikacje RejHuba"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span class="nav-label">Aplikacje</span></a><a href="/pobierz" class="nav-icon-link" title="Aplikacja na Androida (APK)" aria-label="Aplikacja na Androida — plik APK"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M10 5.5h4M12 18.4h.01"/></svg><span class="nav-label">Aplikacja Android</span></a>
               <a href="/co-nowego" class="nav-icon-link" title="Co nowego" aria-label="Co nowego — ostatnie zmiany w RejHubie"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 3.5c.7 4.2 2 5.5 6.2 6.2-4.2.7-5.5 2-6.2 6.2-.7-4.2-2-5.5-6.2-6.2 4.2-.7 5.5-2 6.2-6.2Z"/><path d="M17.8 15.2c.35 2 .95 2.6 2.95 2.95-2 .35-2.6.95-2.95 2.95-.35-2-.95-2.6-2.95-2.95 2-.35 2.6-.95 2.95-2.95Z"/></svg><span class="nav-label">Co nowego</span></a><a href="/uslugi" class="nav-icon-link" title="Tworzenie stron" aria-label="Tworzenie stron"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="/assets/ui-icons.svg#partner"></use></svg><span class="nav-label">Tworzenie stron</span></a>
               <a href="/partnerstwo" class="nav-icon-link" title="Partnerstwo" aria-label="Partnerstwo"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="/assets/ui-icons.svg#partner"></use></svg><span class="nav-label">Partnerstwo</span></a>
               <a href="/licencja" class="nav-icon-link" title="Licencja" aria-label="Licencja i prawa autorskie"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="/assets/ui-icons.svg#file"></use></svg><span class="nav-label">Licencja</span></a>
@@ -602,7 +608,7 @@
     </div>
   </header>
 
-  <main class="container comm-main">
+  <main class="container comm-main" id="tresc">
 
     <section class="comm-hero" aria-labelledby="rejchat-heading">
       <div class="rc-hero-copy">
@@ -647,7 +653,7 @@
           </header>
           <div class="rc-search-panel" id="chat-search-panel" hidden><label class="rejchat-search"><span class="search-mark" aria-hidden="true">⌕</span><span class="sr-only">Szukaj we wczytanych wiadomościach</span><input class="comm-input" id="chat-search" type="search" maxlength="100" placeholder="Szukaj w wiadomościach…"></label><p class="rejchat-search-hint" id="chat-search-status" aria-live="polite">Widoczne są ostatnie wczytane wiadomości.</p><button type="button" class="rc-history-search" data-history-search="public">Szukaj w historii</button></div>
           <div class="rc-pinned" id="public-pinned" hidden></div>
-          <div class="comm-chat-list" id="chat-list" aria-live="polite">
+          <div class="comm-chat-list" id="chat-list" role="log" aria-live="polite" aria-relevant="additions" aria-atomic="false">
             <p class="comm-chat-empty">Zaloguj się, aby zobaczyć rozmowy.</p>
           </div>
           <p id="chat-save-status" class="comm-chat-note" role="status" aria-live="polite"></p><button type="button" class="chat-jump" id="chat-jump" hidden>↓ Nowe wiadomości</button>
@@ -684,7 +690,7 @@
             <form id="dm-new-form" class="dm-new-form"><label for="dm-username">Nowa rozmowa — nazwa konta</label><div><input id="dm-username" class="comm-input" autocomplete="off" maxlength="24" placeholder="Nazwa użytkownika" required><button class="btn btn-primary btn-sm" type="submit">Otwórz</button></div></form>
             <div id="dm-inbox" class="dm-inbox" aria-label="Twoje rozmowy"></div>
             <p id="dm-status" class="comm-chat-note" role="status" aria-live="polite"></p>
-            <div id="dm-thread" hidden><h3 id="dm-thread-title" class="dm-thread-title"></h3><button type="button" class="rc-history-search dm-history-search" data-history-search="private">⌕ Szukaj w historii</button><div class="rc-pinned" id="private-pinned" hidden></div><button type="button" class="dm-older" id="dm-older" hidden>Wczytaj starsze wiadomości</button><div id="dm-messages" class="comm-chat-list" aria-live="polite"></div><p id="dm-save-status" class="comm-chat-note" role="status" aria-live="polite"></p>
+            <div id="dm-thread" hidden><h3 id="dm-thread-title" class="dm-thread-title"></h3><button type="button" class="rc-history-search dm-history-search" data-history-search="private">⌕ Szukaj w historii</button><div class="rc-pinned" id="private-pinned" hidden></div><button type="button" class="dm-older" id="dm-older" hidden>Wczytaj starsze wiadomości</button><div id="dm-messages" class="comm-chat-list" role="log" aria-live="polite" aria-relevant="additions" aria-atomic="false"></div><p id="dm-save-status" class="comm-chat-note" role="status" aria-live="polite"></p>
               <div class="rejchat-compose-context" id="dm-compose-context" hidden><span id="dm-compose-label"></span><button type="button" id="dm-compose-cancel">Anuluj</button></div>
               <form id="dm-send-form" class="comm-chat-form"><textarea id="dm-input" class="comm-input" rows="2" maxlength="1000" placeholder="Napisz prywatną wiadomość…" aria-label="Prywatna wiadomość"></textarea>
                 <div class="rc-compose-tools"><div class="rejchat-photo-picker" id="dm-photo-picker"><label for="dm-photo" aria-label="Dodaj zdjęcie" title="JPG, PNG, WebP do 10 MiB, GIF do 1 MiB; zdjęcie wygasa po 14 dniach">+ <span>Zdjęcie</span></label><input id="dm-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><span id="dm-photo-name" aria-live="polite">Do 10 MiB (GIF do 1 MiB). Większe zdjęcia zmniejszymy do JPG. Wygasa po 14 dniach.</span><button id="dm-photo-clear" type="button" hidden>Usuń zdjęcie</button></div>
@@ -760,7 +766,7 @@
   <script defer src="/js/rejchat-scroll.js?v=3"></script>
   <script defer src="/js/rejchat-emoji.js?v=2"></script>
   <script defer src="/js/rejchat-message-ui.js?v=4"></script>
-  <script defer src="/js/rejchat-translate.js?v=3"></script>
+  <script defer src="/js/rejchat-translate.js?v=4"></script>
   <script defer src="/js/community.js?v=2026-12-04-moderator"></script>
   <script defer src="/js/rejchat.js?v=11"></script>
   <script defer src="/js/rejchat-reactions.js?v=7"></script>
@@ -790,7 +796,7 @@
     </a>
   </nav>
 
-  <p class="license-line" role="contentinfo">© 2026 rejson59 — <strong>wszystkie prawa zastrzeżone</strong>. Kopiowanie, modyfikowanie i ponowne użycie bez pisemnej zgody są zabronione. <a href="/licencja">Licencja</a> · <a href="/ai.txt">ai.txt</a></p>
+  <p class="license-line" role="contentinfo">© 2026 rejson59 — <strong>wszystkie prawa zastrzeżone</strong>. Kopiowanie, modyfikowanie i ponowne użycie bez pisemnej zgody są zabronione. <a href="/licencja">Licencja</a> · <a href="/prywatnosc">Prywatność</a> · <a href="/ai.txt">ai.txt</a></p>
   <script defer src="/js/text-filter.js?v=1"></script>
   <script defer src="/js/panic.js?v=4"></script>
   <script defer src="/js/push.js?v=4"></script>

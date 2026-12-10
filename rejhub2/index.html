@@ -283,12 +283,12 @@
 
   <link rel="preconnect" href="https://api.github.com" crossorigin>
 
-      <link rel="stylesheet" href="/hub/prime.css?v=12">
+      <link rel="stylesheet" href="/hub/prime.css?v=13">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
 <script src="/js/motion-unlock.js?v=1"></script>
   <script src="/js/shell-cache.js?v=1" defer></script>
-  <script defer src="/js/project-posters.js?v=1"></script>
   <script defer src="/js/loader.js?v=23"></script>
+  <script defer src="/js/project-posters.js?v=1"></script>
 
   <script defer src="/js/rj-net.js?v=2"></script>
   <script defer src="/js/rejchat-profiles.js?v=3"></script><script defer src="/js/rejchat-notifications.js?v=8"></script>
@@ -321,6 +321,7 @@
   <script defer src="/hub/prime.js?v=3"></script>
 </head>
 <body class="rj-home">
+  <a class="skip-link" href="#tresc">Przejdź do treści</a>
     <div id="rj-page-loader" data-legacy="1" aria-hidden="true">
     <div class="rj-loader-box">
       <div class="loader-mark mark-orbit">
@@ -583,7 +584,7 @@
           <details class="nav-more" id="nav-more">
             <summary>Więcej <span class="rj-more-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
             <div class="nav-more-panel">
-              <span class="nav-more-label">ODKRYJ WIĘCEJ</span><a href="/aplikacje" class="nav-icon-link" title="Aplikacje" aria-label="Aplikacje — wszystkie aplikacje RejHuba"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span class="nav-label">Aplikacje</span></a><a href="/pobierz" class="nav-icon-link" title="Aplikacja Android" aria-label="Aplikacja Android — APK"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M10 5.5h4M12 18.4h.01"/></svg><span class="nav-label">Aplikacja</span></a>
+              <span class="nav-more-label">ODKRYJ WIĘCEJ</span><a href="/aplikacje" class="nav-icon-link" title="Aplikacje" aria-label="Aplikacje — wszystkie aplikacje RejHuba"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span class="nav-label">Aplikacje</span></a><a href="/pobierz" class="nav-icon-link" title="Aplikacja na Androida (APK)" aria-label="Aplikacja na Androida — plik APK"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M10 5.5h4M12 18.4h.01"/></svg><span class="nav-label">Aplikacja Android</span></a>
               <a href="/co-nowego" class="nav-icon-link" title="Co nowego" aria-label="Co nowego — ostatnie zmiany w RejHubie"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 3.5c.7 4.2 2 5.5 6.2 6.2-4.2.7-5.5 2-6.2 6.2-.7-4.2-2-5.5-6.2-6.2 4.2-.7 5.5-2 6.2-6.2Z"/><path d="M17.8 15.2c.35 2 .95 2.6 2.95 2.95-2 .35-2.6.95-2.95 2.95-.35-2-.95-2.6-2.95-2.95 2-.35 2.6-.95 2.95-2.95Z"/></svg><span class="nav-label">Co nowego</span></a><a href="/uslugi" class="nav-icon-link" title="Tworzenie stron" aria-label="Tworzenie stron"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="/assets/ui-icons.svg#partner"></use></svg><span class="nav-label">Tworzenie stron</span></a>
               <a href="/partnerstwo" class="nav-icon-link" title="Partnerstwo" aria-label="Partnerstwo"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="/assets/ui-icons.svg#partner"></use></svg><span class="nav-label">Partnerstwo</span></a>
               <a href="/licencja" class="nav-icon-link" title="Licencja" aria-label="Licencja i prawa autorskie"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="/assets/ui-icons.svg#file"></use></svg><span class="nav-label">Licencja</span></a>
@@ -614,7 +615,7 @@
           >
             <span class="online-aura-dot" aria-hidden="true"></span>
             <span class="metric-badge-caption">Wszyscy</span>
-            <span id="site-total-online-count" class="online-count mono">1</span>
+            <span id="site-total-online-count" class="online-count mono">—</span>
           </button>
 
           <button
@@ -626,7 +627,7 @@
             aria-label="Liczba kliknięć na stronę dzisiaj"
           >
             <svg class="icon icon-click" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2v2"/><path d="M5.6 4.4l1.4 1.4"/><path d="M16.4 4.4l-1.4 1.4"/><path d="M9 13V8a2 2 0 0 1 4 0v3h2a4 4 0 0 1 4 4v1a6 6 0 0 1-6 6h-1.5a5.5 5.5 0 0 1-4.6-2.5L4.3 15.6a1.7 1.7 0 0 1 2.5-2.2L9 15V13z"/></svg>
-            <span id="site-views-count" class="views-count mono">0</span>
+            <span id="site-views-count" class="views-count mono">—</span>
           </button>
 
           <button
@@ -644,7 +645,7 @@
     </div>
   </section>
 
-  <main>
+  <main id="tresc">
     <!-- ============ HERO — REJ//ONE ============ -->
     <section class="hero container">
       <div class="hero-copy">
@@ -692,7 +693,7 @@
             <dd id="stat-langs">6</dd>
           </div>
         </dl>
-        <p class="profile-note mono" id="data-status">Dane: kopia zapasowa</p>
+        <p class="profile-note mono" id="data-status">Dane: wczytywanie…</p>
       </aside>
     </section>
 
@@ -729,7 +730,7 @@
         <a class="rjapp-card rjapp-appcard" href="/rejsejf">
           <span class="rjapp-appicon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>
           <strong>RejSejf</strong>
-          <span>Prywatne notatki i hasła.</span>
+          <span>Prywatne notatki i pliki.</span>
           <span class="rjapp-open">Otwórz →</span>
         </a>
         <a class="rjapp-card rjapp-appcard" href="/rejtools">
@@ -1321,7 +1322,7 @@
   <script defer src="/js/error-reporter.js?v=3"></script>
   <script defer src="/js/media-capture.js?v=2"></script>
   <script defer src="/js/preview-toggle.js?v=1"></script>
-  <script defer src="/js/app.js?v=2026-11-15-repos-backoff"></script>
+  <script defer src="/js/app.js?v=2026-12-10-uczciwe-liczniki"></script>
   <script defer src="/js/rocket-open.js?v=1"></script>
   <script defer src="/js/responsive.js?v=3"></script>
   <script defer src="/js/premium.js?v=15"></script>
@@ -1341,7 +1342,7 @@
     </a>
   </nav>
 
-  <p class="license-line" role="contentinfo">© 2026 rejson59 — <strong>wszystkie prawa zastrzeżone</strong>. Kopiowanie, modyfikowanie i ponowne użycie bez pisemnej zgody są zabronione. <a href="/licencja">Licencja</a> · <a href="/ai.txt">ai.txt</a></p>
+  <p class="license-line" role="contentinfo">© 2026 rejson59 — <strong>wszystkie prawa zastrzeżone</strong>. Kopiowanie, modyfikowanie i ponowne użycie bez pisemnej zgody są zabronione. <a href="/licencja">Licencja</a> · <a href="/prywatnosc">Prywatność</a> · <a href="/ai.txt">ai.txt</a></p>
   <script defer src="/js/text-filter.js?v=1"></script>
   <script defer src="/js/panic.js?v=4"></script>
   <script defer src="/js/push.js?v=4"></script>
