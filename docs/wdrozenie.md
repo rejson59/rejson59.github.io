@@ -36,6 +36,19 @@ Powłoka `hub/` (wyspa, tła, motywy) istnieje **w dwóch kopiach** i obie są �
 Zgodność pilnuje `npm run sync:hub:check` i test `scripts/jsdom/hub-copies.test.js`.
 Po edycji jednej kopii: `npm run sync:hub`.
 
+**Wyspa w pełnym ekranie projektu (pigułka na mconline, 2026-12-10).** Projekty
+wchodzą w pełny ekran na **własnym kontenerze**, nie na `documentElement` —
+mconline robi to na `#root` (`src/utils/screen.ts`, `requestFullscreen()`),
+a na telefonie automatycznie przy starcie rozgrywki. Przeglądarka rysuje wtedy
+wyłącznie zawartość elementu pełnoekranowego, więc host wyspy dopisany przez
+`sw.js` do `<body>` przestawał być widoczny: „pigułka znika na mconline”.
+`hub/island.js` przenosi teraz host do środka `document.fullscreenElement`
+(także `webkitFullscreenElement`) i wraca z nim do `<body>` po wyjściu;
+`watchdog` robi to samo co 2,5 s, bo część przeglądarek gubi zdarzenie przy
+zmianie orientacji. Ten sam `watchdog` odbudowuje wyspę, gdy aplikacja projektu
+skasuje drzewo (`#root.innerHTML = …` na ekranie błędu). Pilnuje tego
+`scripts/jsdom/island-fullscreen.test.js`; wersja wyspy to `?v=24`.
+
 ---
 
 ## 2. Zmienne środowiskowe (Vercel → Project → Settings → Environment Variables)
@@ -147,7 +160,7 @@ Trzy pliki, każdy niezależny — można je zastosować w dowolnej kolejności,
 npm run check            # składnia każdego pliku JS w repo (~290 plików)
 npm run lint:sql         # migracje: search_path, domknięte $$, parzystość
 npm run sync:hub:check   # obie kopie hub/ identyczne
-npm test                 # 87 plików testów jsdom (pełna lista na końcu)
+npm test                 # 88 plików testów jsdom (pełna lista na końcu)
 npm run kontrola         # wszystko powyżej po kolei
 ```
 

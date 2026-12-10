@@ -79,7 +79,7 @@ python3 -m http.server 8000        # podgląd katalogu repo (stare adresy → pr
 python3 scripts/preview-server.py  # podgląd jak na Vercelu (root = rejhub2) na :8000
 
 cd scripts/jsdom && npm install    # zależności testów (jsdom)
-npm test                           # 87 plików `*.test.js`; `npm test -- rejchat` = filtr
+npm test                           # 88 plików `*.test.js`; `npm test -- rejchat` = filtr
 npm run test:py                    # strażnicy w Pythonie: loader, SEO, mostek projektów
 npm run kontrola                   # składnia JS + lint SQL + hub/ + przekierowania + testy
 

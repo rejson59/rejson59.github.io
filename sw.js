@@ -169,14 +169,14 @@ self.addEventListener("fetch", function (event) {
                  z mapy ścieżek RejHuba. */
               var hasIslandScript = /<script\b[^>]*\bsrc\s*=\s*(["'])[^"']*\/hub\/island\.js(?:\?[^"']*)?\1/i.test(scriptHtml);
               if (!/<script\b[^>]*\bsrc\s*=\s*(["'])[^"']*\/js\/rejson-account\.js(?:\?[^"']*)?\1/i.test(scriptHtml)) {
-                inject += '\n<script src="/js/rejson-account.js?v=2" defer></script>';
+                inject += '\n<script src="/js/rejson-account.js?v=3" defer></script>';
               }
               if (!/<script\b[^>]*\bsrc\s*=\s*(["'])[^"']*\/js\/media-capture\.js(?:\?[^"']*)?\1/i.test(scriptHtml)) {
                 inject += '\n<script src="/js/media-capture.js?v=2" defer></script>';
               }
               if (!hasIslandScript) {
-                inject += '\n<script src="/hub/island.js?v=23" data-project="' + safeSlug + '" data-project-name="' + safeSlug + '" data-hub-base="https://rejhub.vercel.app" defer></script>';
-                inject += '\n<link rel="stylesheet" href="/hub/island.css?v=23">';
+                inject += '\n<script src="/hub/island.js?v=24" data-project="' + safeSlug + '" data-project-name="' + safeSlug + '" data-hub-base="https://rejhub.vercel.app" defer></script>';
+                inject += '\n<link rel="stylesheet" href="/hub/island.css?v=24">';
               }
               /* Ten sam projekt mógł wcześniej odwiedzić RejHub, gdzie
                  hub-shell wyrejestrował workera. Skoro strona właśnie

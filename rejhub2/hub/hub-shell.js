@@ -57,7 +57,7 @@
       document.querySelector('script[src*="hub/hub-shell.js"]');
     var dir = directoryOf(me && me.getAttribute("src"));
     var script = document.createElement("script");
-    script.src = dir + "island.js?v=23";
+    script.src = dir + "island.js?v=24";
     script.defer = true;
     script.setAttribute("data-project", "rejhub");
     script.setAttribute("data-project-name", "RejHub");
