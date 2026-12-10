@@ -40,3 +40,8 @@
 .rcmod-row-actions { flex:none; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
 .rcmod-photo { display:block; max-width:min(100%,240px); max-height:240px; margin-top:10px; border-radius:12px; border:1px solid var(--border); background:rgba(0,0,0,.35); }
 @media(max-width:480px){ .rcmod-row-actions { margin-left:auto; } .rcmod-photo { max-width:100%; } }
+.rcmod-ai-badge { display:block; margin-top:8px; padding:8px 10px; border:1px solid var(--border); border-radius:12px; background:color-mix(in srgb,var(--accent) 10%,var(--bg-elev)); font-size:12px; line-height:1.45; }
+.rcmod-ai-badge strong { display:block; }.rcmod-ai-badge small { display:block; color:var(--muted); margin-top:4px; }
+.rcmod-ai-badge.is-high { border-color:#c44; background:color-mix(in srgb,#c44 12%,var(--bg-elev)); }
+.rcmod-ai-badge.is-normal { border-color:#d59b2d; }
+.rcmod-ai-badge.is-low { opacity:.88; }

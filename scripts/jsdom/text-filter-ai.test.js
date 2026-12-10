@@ -4,8 +4,8 @@
    - reguła blokuje + AI uznaje "BLOKUJ" → blokada zostaje, notka to potwierdza,
    - reguła blokuje + AI nie odpowiada (sieć/limit) → blokada zostaje (fallback),
    - reguła przepuszcza → AI w ogóle nie jest pytane (zero dodatkowego ruchu),
-   - werdykty AI są pamiętane dla identycznego tekstu (limit darmowego serwisu).
-   Test nie dotyka sieci — oba fetch-e są zamockowane. */
+   - werdykty AI są pamiętane dla identycznego tekstu (jedna zgoda na treść).
+   Test nie dotyka sieci — oba fetch-e są zamockowane; sesję społeczności ustawiamy w localStorage. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -20,6 +20,7 @@ function boot(options) {
     <form id="f"><textarea id="msg" placeholder="Wiadomość"></textarea></form>
   </body></html>`, { url: 'https://rejhub.vercel.app/rejchat', runScripts: 'outside-only' });
   const w = dom.window;
+  w.localStorage.setItem('rejson_community_session_v1', JSON.stringify({ username: 'Tester', token: 't'.repeat(32) }));
   const calls = { rule: 0, ai: 0 };
 
   w.fetch = (url, opts) => {
@@ -31,12 +32,12 @@ function boot(options) {
         json: () => Promise.resolve(options.rule || { ok: true, matches: [] })
       });
     }
-    if (u.indexOf('text.pollinations.ai') !== -1) {
+    if (u.indexOf('functions/v1/rejchat-ai-moderate') !== -1) {
       calls.ai += 1;
       if (typeof options.ai === 'function') return options.ai();
       return Promise.resolve({
         ok: true,
-        json: () => Promise.resolve({ choices: [{ message: { content: options.ai || 'OK' } }] })
+        json: () => Promise.resolve({ verdict: options.ai || 'allow', allowance: options.ai !== 'block', confidence: 0.9 })
       });
     }
     return Promise.reject(new Error('nieznany adres: ' + u));
@@ -59,9 +60,9 @@ async function blurAndFlush(w, field) {
 }
 
 (async () => {
-  /* --- 1. reguła blokuje, AI mówi OK → pole odblokowane ------------------ */
+  /* --- 1. reguła blokuje, AI mówi allow → pole odblokowane ------------------ */
   {
-    const { w, calls, field } = boot({ rule: { ok: false, matches: ['kurw'] }, ai: 'OK', text: 'ale kurw złożona sprawa' });
+    const { w, calls, field } = boot({ rule: { ok: false, matches: ['kurw'] }, ai: 'allow', text: 'ale kurw złożona sprawa' });
     await blurAndFlush(w, field);
     assert.ok(calls.rule >= 1, 'reguła pyta');
     assert.equal(calls.ai, 1, 'AI pytane raz (wynik z cache)');
@@ -69,9 +70,9 @@ async function blurAndFlush(w, field) {
     assert.equal(field.dataset.rjFilter, 'ok');
   }
 
-  /* --- 2. reguła blokuje, AI mówi BLOKUJ → blokada zostaje --------------- */
+  /* --- 2. reguła blokuje, AI mówi block → blokada zostaje --------------- */
   {
-    const { w, calls, field } = boot({ rule: { ok: false, matches: ['kurw'] }, ai: 'BLOKUJ', text: 'kurwa, spierdzielaj stąd' });
+    const { w, calls, field } = boot({ rule: { ok: false, matches: ['kurw'] }, ai: 'block', text: 'kurwa, spierdzielaj stąd' });
     await blurAndFlush(w, field);
     assert.equal(calls.ai, 1);
     assert.equal(field.classList.contains('is-rj-filter-blocked'), true, 'AI potwierdziła — blokada zostaje');
@@ -94,7 +95,7 @@ async function blurAndFlush(w, field) {
 
   /* --- 4. reguła przepuszcza → AI nie jest pytane ------------------------- */
   {
-    const { w, calls, field } = boot({ rule: { ok: true, matches: [] }, ai: 'BLOKUJ', text: 'dzień dobry wszystkim' });
+    const { w, calls, field } = boot({ rule: { ok: true, matches: [] }, ai: 'block', text: 'dzień dobry wszystkim' });
     await blurAndFlush(w, field);
     assert.equal(calls.ai, 0, 'AI jest pytane tylko po zablokowaniu regułowym');
     assert.equal(field.dataset.rjFilter, 'ok');
@@ -102,7 +103,7 @@ async function blurAndFlush(w, field) {
 
   /* --- 5. powtórka tego samego tekstu nie pyta AI ponownie ---------------- */
   {
-    const { w, calls, field } = boot({ rule: { ok: false, matches: ['kurw'] }, ai: 'OK', text: 'powtórz kurw dokładnie to samo' });
+    const { w, calls, field } = boot({ rule: { ok: false, matches: ['kurw'] }, ai: 'allow', text: 'powtórz kurw dokładnie to samo' });
     await blurAndFlush(w, field);
     field.value = 'inna wiadomość zupełnie'; /* wymusza nowy, nieaktualny tekst */
     field.value = 'powtórz kurw dokładnie to samo';

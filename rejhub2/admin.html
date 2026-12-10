@@ -73,7 +73,7 @@
 
   <link rel="stylesheet" href="/css/admin-panel.css?v=2026-11-12-nogreen">
 
-  <link rel="stylesheet" href="/css/rejchat-moderation.css?v=5">
+  <link rel="stylesheet" href="/css/rejchat-moderation.css?v=6">
 
   <link rel="stylesheet" href="/css/admin-partner.css?v=1">
 
@@ -530,7 +530,7 @@
             <form id="rcmod-rename-form" class="rcmod-form"><label for="rcmod-rename-user">Obecna nazwa konta</label><input id="rcmod-rename-user" maxlength="32" required placeholder="Nazwa użytkownika"><label for="rcmod-rename-value">Nowa nazwa (2–32 znaki)</label><input id="rcmod-rename-value" maxlength="32" minlength="2" required placeholder="np. Konto_8c41"><label for="rcmod-rename-reason">Powód (widoczny dla użytkownika)</label><input id="rcmod-rename-reason" maxlength="200" placeholder="np. nazwa zawierała treści dyskryminujące"><button class="btn btn-primary btn-sm" type="submit">Zmień nazwę konta</button></form>
           </section>
           <section class="rcmod-section"><h3>Ostrzeżenie</h3><p>Odbiorca zobaczy powód we wspólnym dzwonku i potwierdzi odczyt. Ostrzeżenie nie nakłada kary; jest przechowywane około 180 dni.</p><form id="rcmod-warning-form" class="rcmod-form"><label for="rcmod-warning-user">Nazwa konta</label><input id="rcmod-warning-user" maxlength="24" required><label for="rcmod-warning-reason">Powód</label><input id="rcmod-warning-reason" minlength="3" maxlength="300" required><button class="btn btn-primary btn-sm" type="submit">Wyślij ostrzeżenie</button></form></section>
-          <section class="rcmod-section"><h3>Zgłoszenia</h3><p>Wyłącznie zgłoszone teksty, bez zdjęć. Zgłoszenia usuwane są po około 90 dniach. Rozpatrzenie nie nakłada kary.</p><div class="rcmod-actions"><label><input type="checkbox" id="rcmod-reports-all"> Zaznacz wszystkie</label><button type="button" id="rcmod-reports-resolve" class="btn btn-glass btn-sm" disabled>Rozpatrz zaznaczone</button><button type="button" id="rcmod-reports-refresh" class="btn btn-glass btn-sm">Odśwież zgłoszenia</button></div><p id="rcmod-reports-status" role="status"></p><div id="rcmod-reports" class="rcmod-list"></div></section>
+          <section class="rcmod-section"><h3>Zgłoszenia</h3><p>Wyłącznie zgłoszone teksty, bez zdjęć. Zgłoszenia usuwane są po około 90 dniach. Rozpatrzenie nie nakłada kary. AI tylko podpowiada priorytet i streszcza dowód — nie zamyka zgłoszeń ani nie wybiera kary.</p><div class="rcmod-actions"><label><input type="checkbox" id="rcmod-reports-all"> Zaznacz wszystkie</label><button type="button" id="rcmod-reports-resolve" class="btn btn-glass btn-sm" disabled>Rozpatrz zaznaczone</button><button type="button" id="rcmod-reports-refresh" class="btn btn-glass btn-sm">Odśwież zgłoszenia</button><button type="button" id="rcmod-reports-ai" class="btn btn-glass btn-sm">AI: oceń kolejkę</button></div><p id="rcmod-reports-status" role="status"></p><div id="rcmod-reports" class="rcmod-list"></div></section>
           <section class="rcmod-section rcmod-messages"><div class="rcmod-title"><div><h3>Ostatnie wiadomości publiczne</h3><p>Ostatnie 100 wiadomości. Możesz zaznaczyć kilka i usunąć je jednocześnie.</p></div><button type="button" id="rcmod-refresh" class="btn btn-glass btn-sm">Odśwież</button></div>
             <div class="rcmod-actions"><label><input type="checkbox" id="rcmod-select-all"> Zaznacz wszystkie</label><button type="button" id="rcmod-delete" class="btn btn-glass btn-sm" disabled>Usuń zaznaczone</button></div>
             <div id="rcmod-messages" class="rcmod-list"></div>
@@ -858,7 +858,7 @@
   <script src="/js/error-reporter.js?v=3" defer></script>
   <script src="/js/admin-errors.js?v=1"></script>
   <script src="/js/admin-partner.js?v=1"></script>
-  <script src="/js/admin-rejchat-moderation.js?v=9"></script>
+  <script src="/js/admin-rejchat-moderation.js?v=10"></script>
   <script src="/js/admin-panel.js?v=2026-11-24-owner"></script>
   <script defer src="/js/admin-memes.js?v=1"></script>
   <script defer src="/js/admin-server.js?v=2"></script>
@@ -879,7 +879,7 @@
   </nav>
 
   <p class="license-line" role="contentinfo">© 2026 rejson59 — <strong>wszystkie prawa zastrzeżone</strong>. Kopiowanie, modyfikowanie i ponowne użycie bez pisemnej zgody są zabronione. <a href="/licencja">Licencja</a> · <a href="/ai.txt">ai.txt</a></p>
-  <script defer src="/js/text-filter.js?v=1"></script>
+  <script defer src="/js/text-filter.js?v=2"></script>
   <script defer src="/js/panic.js?v=4"></script>
   <script defer src="/js/push.js?v=4"></script>
 <script defer src="/js/page-reveal.js?v=6"></script>
