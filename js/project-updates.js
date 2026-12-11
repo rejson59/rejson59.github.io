@@ -11,11 +11,12 @@
  * scripts/update-project-updates.py). Ręcznie edytuj TYLKO dopiski note.
  */
 window.PROJECT_UPDATES = {
+  "arena.ai-app": { version: "v2026.12.10" },
+  "ultron": { version: "v2026.12.10" },
+  "voice-typer": { version: "v2026.12.10" },
+  "rejson59.github.io": { version: "v2026.12.10", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
   "classhub": { version: "v2026.12.10" },
-  "arena.ai-app": { version: "v2026.12.09" },
-  "rejson59.github.io": { version: "v2026.12.09", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
   "mconline": { version: "v2026.12.09" },
-  "ultron": { version: "v2026.12.07" },
   "MicStudio": { version: "v2026.12.06" },
   "YouCut": { version: "v2026.12.06" },
   "FreshBlox": { version: "v2026.12.04" },
