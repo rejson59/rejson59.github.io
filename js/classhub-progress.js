@@ -1,7 +1,7 @@
 /* Postępy gościa i konta są oddzielne. Konto identyfikuje wyłącznie odpowiedź serwera. */
 (function(window,document){
  'use strict';
- var verbs=window.REJCLASS_VERBS||[],valid=new Set(verbs.map(function(v){return v[0];})),api=window.RJProfiles;
+ var verbs=window.CLASSHUB_VERBS||[],valid=new Set(verbs.map(function(v){return v[0];})),api=window.RJProfiles;
  var guestHard='rejclass-irregular-hard-v1',guestKnown='rejclass-irregular-known-v1',prefix='rejclass-progress-pending-v1:';
  var state={},pending={},session=null,userId=null,username='',ready=false,busy=false,refreshing=false,serial=0,revision=0,timer=null,error='',importError='',importing=false,storageOK=true,subscriber=function(){};
  function read(key,fallback){try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback));}catch(_){return fallback;}}

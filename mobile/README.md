@@ -63,7 +63,7 @@ woła pluginy bez bundlera. W przeglądarce skrypt kończy pracę w pierwszej li
 - **Powiadomienia FCM** — działają też przy zamkniętym RejHubie; dotknięcie
   otwiera właściwe miejsce w aplikacji.
 - **Blokada RejSejfu** odciskiem palca (tylko na tym telefonie).
-- **Widżet i skróty** pod ikoną: RejChat, RejFile, RejClass, RejPlanner.
+- **Widżet i skróty** pod ikoną: RejChat, RejFile, ClassHub, RejPlanner.
 
 ## Powiadomienia (Firebase)
 

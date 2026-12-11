@@ -35,12 +35,12 @@
     <shortcut
         android:enabled="true"
         android:icon="@mipmap/ic_launcher"
-        android:shortcutId="rejclass"
+        android:shortcutId="classhub"
         android:shortcutLongLabel="@string/rj_shortcut_class_long"
         android:shortcutShortLabel="@string/rj_shortcut_class">
         <intent
             android:action="android.intent.action.VIEW"
-            android:data="https://rejhub.vercel.app/rejclass"
+            android:data="https://rejhub.vercel.app/classhub"
             android:targetClass="pl.rejson59.rejhub.MainActivity"
             android:targetPackage="pl.rejson59.rejhub" />
     </shortcut>

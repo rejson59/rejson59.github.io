@@ -23,10 +23,28 @@ Ikona domku ma własny kształt SVG w HTML (nie zależy od pobrania zewnętrzneg
 
 Na starszych stronach przekierowujących i awaryjnych ekranach podróży domek jest osobnym odnośnikiem, bo te krótkotrwałe strony nie używają topbaru.
 
+## ClassHub zamiast RejClass (grudzień 2026)
+
+- Aplikacja do nauki nazywa się **ClassHub**. Nowa nazwa jest w topbarze, w wyszukiwarce wyspy,
+  w tytułach i opisach stron, na kartach `/aplikacje` i strony głównej, w skrótach Androida
+  oraz w dokumentacji.
+- Adres strony to **`/classhub`** (`rejhub2/classhub.html`). Stary `/rejclass`
+  (a także `/rejclass.html` i kopia na GitHub Pages) przekierowuje trwale na nowy adres,
+  więc zapisane linki i udostępnione notatki dalej działają.
+- Pliki aplikacji: `css/classhub.css`, `js/classhub.js`, `js/classhub-progress.js`,
+  `js/classhub-biology.js`, `js/classhub-biology-progress.js`, `js/classhub-countdown.js`,
+  `data/classhub-*.js`, `assets/classhub-biology/`.
+- **Świadomie bez zmian:** tabele i funkcje RPC w Supabase (`rejclass_progress`,
+  `rejclass_topic_progress`, `rejclass_progress_*`, `rejclass_topics_*`) oraz klucze
+  `localStorage` (`rejclass-irregular-hard-v1`, `rejclass-irregular-known-v1`,
+  `rejclass-biology-topics-guest-v1`…). Dzięki temu postępy zapisane na kontach
+  i w przeglądarkach nie giną; zmiana tych nazw wymagałaby migracji danych.
+- Nazwa klasy CSS `rj-class` / prefiks `rjc-` też zostaje (to wygląd, nie marka).
+
 ## Pozycje menu i szkło (październik 2026)
 
 - Pozycje główne (ikony): Konto, RejFile, RejSejf, RejChat, RejTools.
-- Panel „Więcej”: Tworzenie stron, Partnerstwo, **RejClass**, Licencja, „Szklane studio” (tylko administrator), GitHub.
+- Panel „Więcej”: Tworzenie stron, Partnerstwo, **ClassHub**, Licencja, „Szklane studio” (tylko administrator), GitHub.
 - Strona `/widzety` została usunięta razem z kopią w `rejhub2/`. Stare adresy (`/widzety`, `/widzety.html`, `/board`, `/rejson-widgets/board`) przekierowują trwale (301) na `/`, a odnośnik zniknął z menu, stopki reklam i `sitemap.xml`.
 - „Szklane studio” ma w topbarze atrybut `data-admin-only`. Domyślnie jest schowane (`css/shared-topbar.css`), a pokazuje je `html.rj-admin-session` ustawiana przez `js/shared-topbar.js` na podstawie czytelnej podpowiedzi `rejhub_admin_hint`. To wyłącznie warstwa wygody — dostęp do strony nadal chroni podpisane, HttpOnly ciasteczko `rejhub_admin` i `middleware.js` (brama obejmuje tylko panel: `/admin`, `/panel`, `/studio-source`, `/szklane-studio` i `/api/*`).
 - Szkło jest bardziej przezroczyste: mocniejszy obiektyw (`blur(26px) saturate(175%)`), jaśniejsze refleksy i wyraźniejsza krawędź, a tapeta pod spodem ma mniejsze przyciemnienie (`brightness(1)` i lżejsza zasłona). Czytelność tekstu zapewnia kontrast tokenów `--hub-ink`/`--hub-muted`, nie ciężka mgła.
@@ -40,13 +58,13 @@ Na starszych stronach przekierowujących i awaryjnych ekranach podróży domek j
 - **Pasek przewijania** (`css/scrollbar.css` + `js/scrollbar.js`) jest wspólny dla całego serwisu: zaokrąglona „kropla” na desktopie, na telefonie 4 px i prawie przezroczysta, dopóki strona stoi. Klasa `rj-scrolling` (dodawana na 700 ms po ruchu) rozjaśnia suwak tylko wtedy, gdy naprawdę się przewija.
 - Panel admina na telefonie: pozioma, przyklejona szyna zakładek (46 px, `scroll-snap`), a nie kolumna pigułek. Wcześniejsza reguła `grid` + `width: 100%` w `css/glass-last.css` działa teraz wyłącznie od 1101 px — na telefonie to ona rozdmuchiwała listę sekcji na cały ekran.
 
-## Profil 2.0, ikony RejTools i RejClass (listopad 2026)
+## Profil 2.0, ikony RejTools i ClassHub (listopad 2026)
 
-- **Nawigacja:** RejTools dostał ikonę narzędzi (`#tools` w `assets/ui-icons.svg`), a RejClass — książkę
-  (`#book`). RejClass wyszedł z panelu „Odkryj więcej” i stoi teraz w głównym pasku, zaraz po RejTools,
+- **Nawigacja:** RejTools dostał ikonę narzędzi (`#tools` w `assets/ui-icons.svg`), a ClassHub — książkę
+  (`#book`). ClassHub wyszedł z panelu „Odkryj więcej” i stoi teraz w głównym pasku, zaraz po RejTools,
   czyli z resztą podstron zaczynających się na „Rej”. Kolejność na każdej stronie:
-  Konto · RejFile · RejSejf · RejChat · RejTools · RejClass · Więcej.
-- **Adresy:** pozycja RejClass w pasku ma być zawsze `/rejclass` (bezwzględny) — pilnuje tego
+  Konto · RejFile · RejSejf · RejChat · RejTools · ClassHub · Więcej.
+- **Adresy:** pozycja ClassHub w pasku ma być zawsze `/classhub` (bezwzględny) — pilnuje tego
   `scripts/jsdom/profile-studio.test.js`.
 - **Profil (`/profil`)** to teraz dwie zakładki: *Profil* (to, co widzą inni) i *Edytuj* (ten sam
   ekran, w którym podgląd na żywo zmienia się razem z wyborami). Nowy arkusz `css/profile-studio.css`
@@ -282,7 +300,7 @@ Na starszych stronach przekierowujących i awaryjnych ekranach podróży domek j
 
 #### 2. Jedna lista aplikacji
 - `/aplikacje`: dziesięć kart w jednej siatce (`rjapp-grid--apps`) — RejChat, RejFile, RejSejf,
-  RejTools, RejClass, RejPlanner, RejGames, RejMusic, RejMeme i RejAsystent (przycisk).
+  RejTools, ClassHub, RejPlanner, RejGames, RejMusic, RejMeme i RejAsystent (przycisk).
   Etykieta „NOWE W REJHUBIE” zniknęła; nagłówek mówi „Wszystkie aplikacje RejHuba”.
 - Strona główna: ta sama dziesiątka w sekcji „Aplikacje RejHuba” („Wszystko w jednym miejscu”),
   zamiast pięciu kart obok osobnej listy starych podstron.

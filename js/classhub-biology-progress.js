@@ -1,7 +1,7 @@
 /* Postęp tematów jest oddzielny dla gościa oraz każdego konta. */
 (function(window){
  'use strict';
- var api=window.RJProfiles,valid=new Set((window.REJCLASS_BIOLOGY||[]).map(function(t){return t.id;}));
+ var api=window.RJProfiles,valid=new Set((window.CLASSHUB_BIOLOGY||[]).map(function(t){return t.id;}));
  var guestKey='rejclass-biology-topics-guest-v1',pendingPrefix='rejclass-biology-pending-v1:';
  var state={},pending={},session=null,userId=null,username='',ready=false,busy=false,serial=0,timer=null,error='',storageOK=true,subscriber=function(){};
  function read(key){try{return JSON.parse(localStorage.getItem(key)||'{}');}catch(_){return {};}}

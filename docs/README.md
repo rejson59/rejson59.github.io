@@ -26,7 +26,7 @@ Krótki przewodnik po `docs/`. Wszystko po polsku, bo tak mówi reszta repozytor
 | [rejfile-notatki.md](rejfile-notatki.md) | notatki na tym samym mechanizmie dostępu co plik |
 | [rejsejf.md](rejsejf.md) | prywatna przestrzeń notatek i plików właściciela |
 | [rejtools.md](rejtools.md) | publiczna lista narzędzi z wyszukiwaniem |
-| [rejclass-postepy.md](rejclass-postepy.md) | fiszki i quiz czasowników nieregularnych |
+| [classhub-postepy.md](classhub-postepy.md) | fiszki i quiz czasowników nieregularnych |
 | [prywatne-studio.md](prywatne-studio.md) | `/szklane-studio`: treść wyłącznie w bazie |
 
 ## Strona, konto, ruch

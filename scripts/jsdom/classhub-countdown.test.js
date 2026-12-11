@@ -3,12 +3,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
 const root = path.resolve(__dirname, '../..');
-const html = fs.readFileSync(path.join(root, 'rejhub2/rejclass.html'), 'utf8');
-const source = fs.readFileSync(path.join(root, 'js/rejclass-countdown.js'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'rejhub2/classhub.html'), 'utf8');
+const source = fs.readFileSync(path.join(root, 'js/classhub-countdown.js'), 'utf8');
 const english = Date.parse('2026-11-09T10:10:00Z'); // 11:10 w Polsce, CET
 const biology = Date.parse('2026-11-10T08:20:00Z'); // 9:20 w Polsce, CET
 function setup(now) {
-  const dom = new JSDOM(html, { url: 'https://rejson59.github.io/rejclass', runScripts: 'outside-only' });
+  const dom = new JSDOM(html, { url: 'https://rejson59.github.io/classhub', runScripts: 'outside-only' });
   const w = dom.window, d = w.document; let current = now, next = 0; const timers = new Map();
   Object.defineProperty(d, 'visibilityState', {value: 'visible', configurable: true});
   w.Date.now = () => current;

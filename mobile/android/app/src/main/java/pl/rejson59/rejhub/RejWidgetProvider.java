@@ -34,7 +34,7 @@ public class RejWidgetProvider extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.rj_widget_chat, open(context, "/rejchat", 101));
         views.setOnClickPendingIntent(R.id.rj_widget_file, open(context, "/rejfile", 102));
         views.setOnClickPendingIntent(R.id.rj_widget_sejf, open(context, "/rejsejf", 103));
-        views.setOnClickPendingIntent(R.id.rj_widget_class, open(context, "/rejclass", 104));
+        views.setOnClickPendingIntent(R.id.rj_widget_class, open(context, "/classhub", 104));
         return views;
     }
 

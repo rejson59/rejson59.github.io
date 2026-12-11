@@ -1,5 +1,5 @@
 /* Autorskie objaśnienia do działu „Chemiczne podstawy życia”. Nie są kopią podręcznika. */
-window.REJCLASS_BIOLOGY_NOTES = {
+window.CLASSHUB_BIOLOGY_NOTES = {
  'bio2-1': {
   definitions:[
    ["Atom","Bardzo mała cząstka, z której zbudowana jest materia."],

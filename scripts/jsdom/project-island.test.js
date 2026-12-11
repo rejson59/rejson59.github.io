@@ -70,7 +70,7 @@ async function checkInjection() {
     'bez duplikatu wyspy');
 
   /* Strony RejHuba 2.0 w ogóle nie są ruszane (osobny test legacy-island). */
-  const hubPage = await injectFor('/rejhub2/rejclass.html', plain);
+  const hubPage = await injectFor('/rejhub2/classhub.html', plain);
   assert.equal(hubPage, null, 'RejHub 2.0 nie jest projektem');
 }
 
@@ -177,7 +177,7 @@ async function checkAccountBoot() {
   preview.w.close();
 
   /* (c) strony RejHuba pod tym adresem: własna kopia, nie dopisujemy drugiej. */
-  for (const url of ['https://rejson59.github.io/rejhub2/rejclass.html',
+  for (const url of ['https://rejson59.github.io/rejhub2/classhub.html',
     'https://rejson59.github.io/rejson-widgets/']) {
     const page = mount(url);
     await wait(20);
@@ -187,7 +187,7 @@ async function checkAccountBoot() {
   }
 
   /* (d) na Vercelu wyspa jest w HTML — skrypt nie dopisuje nic. */
-  const vercel = mount('https://rejhub.vercel.app/rejclass');
+  const vercel = mount('https://rejhub.vercel.app/classhub');
   await wait(20);
   assert.equal(vercel.added.filter((x) => /island\.(js|css)/.test(x.src || x.css || '')).length, 0,
     'na RejHubie nie montujemy drugi raz');
