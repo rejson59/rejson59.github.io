@@ -296,10 +296,10 @@ console.log('\n=== G. MENU, SZKŁO I PANEL BEZ ZBĘDNYCH PRZEŁĄCZNIKÓW ===');
   const PAGES2 = fs.readdirSync(path.join(root, 'rejhub2')).filter((file) =>
     file.endsWith('.html') && read('rejhub2/' + file).includes('rj-shared-header'));
 
-  check('menu „Więcej” prowadzi do RejClass, a Widżety zniknęły z serwisu', () => {
+  check('menu „Więcej” prowadzi do ClassHub, a Widżety zniknęły z serwisu', () => {
     PAGES2.forEach((file) => {
       const html = read('rejhub2/' + file);
-      assert.ok(html.includes('href="/rejclass"'), file + ': brak RejClass w menu');
+      assert.ok(html.includes('href="/classhub"'), file + ': brak ClassHub w menu');
       assert.ok(!html.includes('/widzety'), file + ': został odnośnik do Widżetów');
     });
     assert.ok(!fs.existsSync(path.join(root, 'widzety.html')), 'została strona /widzety');

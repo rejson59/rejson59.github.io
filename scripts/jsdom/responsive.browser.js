@@ -85,7 +85,7 @@ const server = http.createServer((req, res) => {
     await page.setViewportSize({width:1440,height:850});
     await page.locator('#nav-more summary').click();
     assert.equal(await page.locator('#nav-more').evaluate(el => el.open),true);
-    for (const href of ['partnerstwo','rejclass','https://github.com/rejson59']) assert.equal(await page.locator('#nav-more a[href="'+href+'"]').isVisible(),true);
+    for (const href of ['partnerstwo','classhub','https://github.com/rejson59']) assert.equal(await page.locator('#nav-more a[href="'+href+'"]').isVisible(),true);
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#nav-more').evaluate(el => el.open),false);
     await page.locator('#nav-more summary').click();

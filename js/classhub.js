@@ -1,7 +1,7 @@
 /* Nauka z polskiego: tłumaczenie, następnie odmiana. Postępy konta lub gościa. */
 (function(window,document){
  'use strict';
- var verbs=window.REJCLASS_VERBS;if(!Array.isArray(verbs)||!verbs.length)return;
+ var verbs=window.CLASSHUB_VERBS;if(!Array.isArray(verbs)||!verbs.length)return;
  var $=function(id){return document.getElementById(id);},hard=new Set(),known=new Set(),source=$('practice-source'),size=$('practice-size'),mode='cards',progress=window.RJClassProgress,practiceReady=false;
  function updateProgress(info){
   hard=new Set();known=new Set();Object.keys(info.entries).forEach(function(k){if(info.entries[k]==='hard')hard.add(k);else if(info.entries[k]==='known')known.add(k);});practiceReady=info.ready&&!info.importing;
@@ -13,7 +13,7 @@
   $('sync-status').textContent=status;
   if(info.reset){startCards();startQuiz();}else {if(cards.length){$('card-repeat').disabled=!practiceReady||cardStage<2;$('card-know').disabled=!practiceReady||cardStage<2;}[$('quiz-base'),$('quiz-past'),$('quiz-participle')].forEach(function(el){el.disabled=!practiceReady||checked;});$('quiz-check').disabled=!practiceReady;}
  }
- $('progress-login').addEventListener('click',function(){try{sessionStorage.setItem('rejson_account_return_v1',JSON.stringify({path:'/rejclass',at:Date.now()}));this.href='/logowanie?powrot=1';}catch(_){this.href='/logowanie';}});
+ $('progress-login').addEventListener('click',function(){try{sessionStorage.setItem('rejson_account_return_v1',JSON.stringify({path:'/classhub',at:Date.now()}));this.href='/logowanie?powrot=1';}catch(_){this.href='/logowanie';}});
  $('progress-retry').addEventListener('click',function(){progress.retry();});
  $('progress-import').addEventListener('click',function(){if(!window.confirm('Przenieść lokalne postępy na to konto? Istniejące wyniki konta nie zostaną nadpisane.'))return;var n=progress.importGuest();if(!n)$('sync-status').textContent='Wszystkie lokalne słówka są już zapisane na tym koncie.';});
  function mark(verb,status){progress.set(verb,status);}
@@ -23,7 +23,7 @@
  function setProgress(prefix,done,total){$(prefix+'-progress-bar').style.width=(total?Math.round(done/total*100):0)+'%';}
  function button(text,fn){var b=document.createElement('button');b.type='button';b.className='rjc-secondary';b.textContent=text;b.addEventListener('click',fn);return b;}
  function showEmpty(id,title,description,actionText,action){var box=$(id),strong=document.createElement('strong'),text=document.createElement('p');box.replaceChildren();strong.textContent=title;text.textContent=description;box.append(strong,text);if(action)box.appendChild(button(actionText,action));box.hidden=false;}
- $('share-class').addEventListener('click',async function(){var url='https://rejson59.github.io/rejclass#angielski';try{if(!navigator.clipboard||!navigator.clipboard.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(url);$('share-fallback').hidden=true;$('share-status').textContent='Link skopiowany — możesz wysłać go klasie!';}catch(_){$('share-fallback').hidden=false;$('share-url').focus();$('share-url').select();$('share-status').textContent='Skopiuj zaznaczony adres i wyślij go klasie.';}});
+ $('share-class').addEventListener('click',async function(){var url='https://rejson59.github.io/classhub#angielski';try{if(!navigator.clipboard||!navigator.clipboard.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(url);$('share-fallback').hidden=true;$('share-status').textContent='Link skopiowany — możesz wysłać go klasie!';}catch(_){$('share-fallback').hidden=false;$('share-url').focus();$('share-url').select();$('share-status').textContent='Skopiuj zaznaczony adres i wyślij go klasie.';}});
  var cards=[],cardsTotal=0,cardsDone=0,cardStage=0;
  function renderCards(){
   if(!cards.length){$('cards-play').hidden=true;if(!cardsTotal)showEmpty('cards-empty','Na razie brak trudnych słówek.','Wybierz wszystkie słówka albo oznacz fiszkę „Jeszcze raz”.');else showEmpty('cards-empty','Zestaw ukończony! ✨','Świetna robota — możesz wylosować kolejną porcję.', 'Nowy zestaw',startCards);return;}

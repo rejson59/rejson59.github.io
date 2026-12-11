@@ -10,8 +10,8 @@
     <string name="rj_shortcut_chat_long">Otwórz RejChat</string>
     <string name="rj_shortcut_file">RejFile</string>
     <string name="rj_shortcut_file_long">Wyślij plik w RejFile</string>
-    <string name="rj_shortcut_class">RejClass</string>
-    <string name="rj_shortcut_class_long">Ucz się w RejClass</string>
+    <string name="rj_shortcut_class">ClassHub</string>
+    <string name="rj_shortcut_class_long">Ucz się w ClassHub</string>
     <string name="rj_shortcut_planner">Planer</string>
     <string name="rj_shortcut_planner_long">Zaplanuj dzień w RejPlanner</string>
 

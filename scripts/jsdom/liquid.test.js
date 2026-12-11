@@ -31,7 +31,7 @@ const home = new JSDOM(read('rejhub2/index.html')).window.document;
    siatce aplikacji. */
 assert.equal(home.querySelector('.universe-nav'), null, 'stary pasek „w twoim zasięgu” nadal istnieje');
 assert.ok(home.querySelector('.rjapps-more[href="#projekty"]'), 'brak skrótu do projektów');
-for (const app of ['rejchat','rejfile','rejsejf','rejtools','rejclass','rejplanner','rejgames','rejmusic','rejmeme']) {
+for (const app of ['rejchat','rejfile','rejsejf','rejtools','classhub','rejplanner','rejgames','rejmusic','rejmeme']) {
   assert.ok(home.querySelector(`.rjapp-grid--apps a[href="/${app}"]`), `brak kafelka ${app}`);
   assert.ok(home.querySelector(`header .site-nav a[href="/${app}"]`), `brak ${app} w topbarze`);
 }

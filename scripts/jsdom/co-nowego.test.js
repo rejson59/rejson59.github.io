@@ -52,7 +52,7 @@ check('zmiany są datowane i ułożone od najnowszej', () => {
   assert.ok(dates.length >= 5, 'za mało wpisów: ' + dates.length);
   const sorted = dates.slice().sort().reverse();
   assert.deepEqual(dates, sorted, 'wpisy nie są od najnowszego');
-  assert.ok(dates.every((date) => /^2026-11-\d{2}$/.test(date)), 'data spoza listopada 2026');
+  assert.ok(dates.every((date) => /^2026-(11|12)-\d{2}$/.test(date)), 'data spoza listopada–grudnia 2026');
 });
 
 check('strona nie ma inline event handlerów (CSP: script-src-attr none)', () => {

@@ -7,7 +7,7 @@ const {chromium}=require('playwright-core'),assert=require('assert');
    await ctx.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8889/')?r.continue():r.abort());
    const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.addInitScript(t=>localStorage.setItem('theme',t),theme);
-   await page.goto('http://127.0.0.1:8889/rejclass.html',{waitUntil:'domcontentloaded'});
+   await page.goto('http://127.0.0.1:8889/classhub.html',{waitUntil:'domcontentloaded'});
    await page.locator('#biology-area').waitFor();assert.equal(await page.locator('#bio-topics button').count(),7);
    assert.match(await page.locator('#bio-lesson').innerText(),/CHONPS/);
    const files=new Set();

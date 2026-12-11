@@ -54,7 +54,7 @@ async function checkWorker() {
   const visit = runServiceWorker();
 
   /* Każda podstrona starej kopii wychodzi nietknięta — bez widgetu. */
-  for (const page of ['/rejhub2/', '/rejhub2/rejclass.html', '/rejhub2/rejchat.html',
+  for (const page of ['/rejhub2/', '/rejhub2/classhub.html', '/rejhub2/rejchat.html',
     '/rejhub2/podroz/', '/rejhub2/portal/', '/rejhub2/rejchat/regulamin.html']) {
     const html = await visit(page);
     assert.equal(html, null, page + ': worker nie powinien przechwytywać tej strony');
@@ -91,7 +91,7 @@ function mountShell({ islandLoaded }) {
   const dom = new JSDOM(
     '<!doctype html><html><head></head><body>' +
     '<script src="/hub/hub-shell.js?v=4"></script></body></html>',
-    { url: 'https://rejson59.github.io/rejhub2/rejclass.html', runScripts: 'outside-only', virtualConsole }
+    { url: 'https://rejson59.github.io/rejhub2/classhub.html', runScripts: 'outside-only', virtualConsole }
   );
   const w = dom.window;
   const requested = [];

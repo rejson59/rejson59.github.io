@@ -42,7 +42,7 @@ function checkSources() {
   assert.match(source, /Wgraj plik/, 'RejFile proponuje wgranie pliku');
   assert.match(source, /Napisz na czacie/, 'RejChat proponuje napisanie na czacie');
   assert.ok(!source.includes('Nowy wpis'), 'RejChat proponuje usunięte wpisy');
-  assert.match(source, /Kontynuuj lekcję/, 'RejClass proponuje lekcję');
+  assert.match(source, /Kontynuuj lekcję/, 'ClassHub proponuje lekcję');
 
   /* 5. kolejka offline */
   assert.match(source, /function queueReport/, 'jest kolejka offline');

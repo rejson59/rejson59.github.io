@@ -1,5 +1,5 @@
 /* Formy przepisane ze zdjęcia listy „Irregular verbs”; polskie znaczenia są pomocnicze. */
-window.REJCLASS_VERBS = [
+window.CLASSHUB_VERBS = [
 ['arise','arose','arisen','powstawać'],
 ['awake','awoke','awoken','budzić się'],
 ['be','was|were','been','być'],

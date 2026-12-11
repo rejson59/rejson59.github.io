@@ -1199,8 +1199,8 @@
         { label: "Napisz na czacie", icon: "chat", selector: "#chat-input", focus: true, href: "/rejchat#czat" },
         { label: "Powiadomienia czatu", icon: "alerts", state: "alerts" }
       ],
-      "/rejclass": [
-        { label: "Kontynuuj lekcję", icon: "note", selector: "#nauka", href: "/rejclass#nauka" },
+      "/classhub": [
+        { label: "Kontynuuj lekcję", icon: "note", selector: "#nauka", href: "/classhub#nauka" },
         { label: "Zgłoś błąd w pytaniu", icon: "report", state: "report" }
       ],
       "/rejsejf": [
@@ -2128,7 +2128,7 @@
     { title: "RejFile", url: "/rejfile", aliases: ["pliki", "rejfile", "file"], desc: "Wysyłanie i udostępnianie plików." },
     { title: "RejSejf", url: "/rejsejf", aliases: ["sejf", "hasla", "rejsejf"], desc: "Prywatne notatki i sejf." },
     { title: "RejTools", url: "/rejtools", aliases: ["narzedzia", "tools", "rejtools"], desc: "PDF, konwersje, QR i obliczenia." },
-    { title: "RejClass", url: "/rejclass", aliases: ["lekcje", "nauka", "rejclass"], desc: "Lekcje i materiały do nauki." },
+    { title: "ClassHub", url: "/classhub", aliases: ["lekcje", "nauka", "classhub"], desc: "Lekcje i materiały do nauki." },
     { title: "Aplikacje", url: "/aplikacje", aliases: ["aplikacje", "apps", "wszystkie aplikacje"], desc: "Wszystkie aplikacje RejHuba w jednym miejscu." },
     { title: "RejPlanner", url: "/rejplanner", aliases: ["planer", "kalendarz", "planner", "zadania"], desc: "Kalendarz, wydarzenia i zadania." },
     { title: "RejGames", url: "/rejgames", aliases: ["gry", "games", "rejgames"], desc: "Wszystkie gry w jednym miejscu." },

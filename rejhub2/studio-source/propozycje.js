@@ -295,7 +295,7 @@
     "<div class='art'><i></i><i></i><i></i></div></section>",
     "<div class='grid'><article class='card'><b>RejStream</b><p>Niezależna animacja i filmy z oficjalnych źródeł.</p><span>PROJEKT 01</span></article>",
     "<article class='card'><b>RejTools</b><p>Szybkie narzędzia w jednym szklanym panelu.</p><span>PROJEKT 02</span></article>",
-    "<article class='card'><b>RejClass</b><p>Notatki, quizy i licznik do sprawdzianu.</p><span>PROJEKT 03</span></article></div></div>",
+    "<article class='card'><b>ClassHub</b><p>Notatki, quizy i licznik do sprawdzianu.</p><span>PROJEKT 03</span></article></div></div>",
     "<footer>Podgląd urządzenia · Szklane studio</footer></body></html>"
   ].join("");
 

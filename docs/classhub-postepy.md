@@ -1,4 +1,4 @@
-# RejClass — nauka i postępy
+# ClassHub — nauka i postępy
 
 Fiszka najpierw pokazuje polskie znaczenie, po kliknięciu angielski bezokolicznik, a po kolejnym II i III formę. Quiz podaje polskie znaczenie i prosi o trzy angielskie formy. Dla znaczeń wspólnych kilku czasowników z listy akceptuje także inne pasujące słowo wraz z jego formami; inne poprawne tłumaczenia spoza listy warto sprawdzić z nauczycielem.
 

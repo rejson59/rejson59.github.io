@@ -350,7 +350,7 @@ await check('RejAsystent mieszka w wyspie, a nie na osobnej podstronie', async (
 });
 
 await check('wszystkie aplikacje są na jednej liście — bez podziału na nowe i stare', async () => {
-  const names = ['RejChat', 'RejFile', 'RejSejf', 'RejTools', 'RejClass', 'RejPlanner', 'RejGames', 'RejMusic', 'RejMeme', 'RejAsystent'];
+  const names = ['RejChat', 'RejFile', 'RejSejf', 'RejTools', 'ClassHub', 'RejPlanner', 'RejGames', 'RejMusic', 'RejMeme', 'RejAsystent'];
   const apps = read('rejhub2/aplikacje.html');
   names.forEach((name) => assert.ok(apps.includes('<strong>' + name + '</strong>'), 'brak karty ' + name + ' na liście'));
   assert.ok(!/NOWE W REJHUBIE/.test(apps), 'strona nadal dzieli aplikacje na „nowe” i resztę');

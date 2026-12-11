@@ -4,7 +4,7 @@
 
 Repozytorium `rejson59/rejson59.github.io` jest od teraz **hostem treści**
 dla RejHub 2.0 (Vercel, Root Directory `rejhub2/`) oraz domem samodzielnych
-projektów w podkatalogach (`/OffChat/`, `/RejSearch/`, `/RejClass/` itd.).
+projektów w podkatalogach (`/OffChat/`, `/RejSearch/`, `/ClassHub/` itd.).
 
 ## Co się stało ze starą stroną
 
@@ -39,7 +39,7 @@ rejhub2/             # cały serwis RejHub 2.0 (deploy: Vercel, Root = rejhub2)
 hub/                 # ta sama powłoka dla GitHub Pages (`npm run sync:hub`)
 js/                  # wspólne skrypty serwisu (Vercel przepisuje je tutaj)
 css/                 # wspólne arkusze
-data/                # dane treści (np. RejClass)
+data/                # dane treści (np. ClassHub)
 assets/              # grafiki, awatary, emoji
 vendor/              # gotowe biblioteki (pdf-lib, ffmpeg) ładowane z przeglądarki
 mobile/              # powłoka Android (Capacitor) + klucz podpisu
@@ -61,7 +61,7 @@ RejHuba 2.0** i nie zmieniamy ich stąd.
 Brama serwerowa (`rejhub2/middleware.js`) nie ukrywa już całego serwisu.
 Publicznie działa wszystko poza logiką administracyjną:
 
-- **publiczne:** `/`, `/aplikacje`, `/rejchat`, `/rejclass`, `/rejfile`,
+- **publiczne:** `/`, `/aplikacje`, `/rejchat`, `/classhub`, `/rejfile`,
   `/rejgames`, `/rejmeme`, `/rejmusic`, `/rejplanner`, `/rejsejf`, `/rejtools`,
   `/spolecznosc`, `/uslugi`, `/partnerstwo`, `/pobierz`, `/licencja`,
   `/logowanie`, `/konto-demo`, `/profil`,

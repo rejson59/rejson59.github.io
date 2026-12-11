@@ -19,7 +19,7 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const PAGES = [
   '404.html', 'admin.html', 'aplikacje.html', 'co-nowego.html', 'index.html', 'konto-demo.html',
   'licencja.html', 'logowanie.html', 'panel.html', 'partnerstwo.html', 'pobierz.html', 'profil.html',
-  'rejchat.html', 'rejclass.html', 'rejfile.html', 'rejgames.html',
+  'rejchat.html', 'classhub.html', 'rejfile.html', 'rejgames.html',
   'rejmeme.html', 'rejmusic.html', 'rejplanner.html', 'rejsejf.html', 'rejtools.html',
   'uslugi.html', 'rejchat/regulamin.html'
 ];
@@ -99,7 +99,7 @@ function headerOf(html) {
 
   check('topbar pokazuje wszystkie aplikacje RejHuba — nic nie chowa się w „Więcej”', () => {
     const header = headers[0].header;
-    ['/rejchat', '/rejfile', '/rejsejf', '/rejtools', '/rejclass', '/rejplanner', '/rejgames', '/rejmusic', '/rejmeme']
+    ['/rejchat', '/rejfile', '/rejsejf', '/rejtools', '/classhub', '/rejplanner', '/rejgames', '/rejmusic', '/rejmeme']
       .forEach((href) => assert.ok(header.includes('href="' + href + '"'), 'brak ' + href + ' w pasku'));
     assert.ok(header.includes('data-island="assistant"'), 'brak RejAsystenta w pasku');
     const more = header.slice(header.indexOf('<details class="nav-more"'));

@@ -1,5 +1,5 @@
 /* Autorskie opracowanie według zakresu rozdziału 2, NOWA Biologia na czasie 1, ZP (2024). */
-window.REJCLASS_BIOLOGY = [
+window.CLASSHUB_BIOLOGY = [
  {id:'bio2-1',number:'2.1',title:'Skład chemiczny organizmów',short:'Pierwiastki i związki',intro:'Życie zaczyna się od pierwiastków, z których powstają związki budujące komórki.',points:[
   ['Pierwiastki biogenne','C, H, O, N, P i S (węgiel, wodór, tlen, azot, fosfor, siarka) budują najważniejsze związki organiczne. Skrót do zapamiętania: CHONPS.'],
   ['Makro- i mikroelementy','Podział dotyczy ilości w organizmie, nie ważności. Makroelementy występują w większej ilości; mikroelementy w śladowej, ale też są niezbędne.'],

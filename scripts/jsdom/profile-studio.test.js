@@ -173,18 +173,18 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   console.log('\n=== C. NAWIGACJA ===');
 
-  await check('RejTools ma ikonę narzędzi, a RejClass książkę w głównym pasku', () => {
-    const pages = ['rejhub2/index.html', 'rejhub2/index.html', 'rejhub2/profil.html', 'rejhub2/rejclass.html'];
+  await check('RejTools ma ikonę narzędzi, a ClassHub książkę w głównym pasku', () => {
+    const pages = ['rejhub2/index.html', 'rejhub2/index.html', 'rejhub2/profil.html', 'rejhub2/classhub.html'];
     pages.forEach((file) => {
       const doc = new JSDOM(read(file)).window.document;
       const nav = doc.querySelector('.rj-shared-header .site-nav');
       const tools = nav.querySelector(':scope > a[href="/rejtools"], :scope > a[href="rejtools"]');
-      const klass = nav.querySelector(':scope > a[href="/rejclass"], :scope > a[href="rejclass"]');
+      const klass = nav.querySelector(':scope > a[href="/classhub"], :scope > a[href="classhub"]');
       assert.ok(tools, file + ': RejTools poza głównym paskiem');
       assert.match(tools.innerHTML, /ui-icons\.svg#tools/, file + ': RejTools bez ikony narzędzi');
-      assert.ok(klass, file + ': RejClass poza głównym paskiem');
-      assert.match(klass.innerHTML, /ui-icons\.svg#book/, file + ': RejClass bez ikony książki');
-      assert.equal(nav.querySelector('.nav-more-panel a[href="/rejclass"]'), null, file + ': RejClass nadal w „Odkryj więcej”');
+      assert.ok(klass, file + ': ClassHub poza głównym paskiem');
+      assert.match(klass.innerHTML, /ui-icons\.svg#book/, file + ': ClassHub bez ikony książki');
+      assert.equal(nav.querySelector('.nav-more-panel a[href="/classhub"]'), null, file + ': ClassHub nadal w „Odkryj więcej”');
     });
   });
 
