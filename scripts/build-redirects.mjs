@@ -35,8 +35,11 @@ const PAGES = [
   ['partnerstwo.html', '/partnerstwo'],
   ['profil.html', '/profil'],
   ['rejchat.html', '/rejchat'],
-  ['rejclass.html', '/classhub'],
-  ['classhub.html', '/classhub'],
+  /* Do pierwszego wdrożenia po zmianie nazwy (limit deployów Vercela) stary adres
+     /rejclass nadal odpowiada — dlatego stuby prowadzą tam, a Vercel sam przerzuci
+     dalej na /classhub po wdrożeniu. Potem wystarczy zmienić cel na '/classhub'. */
+  ['rejclass.html', '/rejclass'],
+  ['classhub.html', '/rejclass'],
   ['rejfile.html', '/rejfile'],
   ['rejsejf.html', '/rejsejf'],
   ['rejtools.html', '/rejtools'],

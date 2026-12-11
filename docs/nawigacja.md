@@ -40,6 +40,16 @@ Na starszych stronach przekierowujących i awaryjnych ekranach podróży domek j
   `rejclass-biology-topics-guest-v1`…). Dzięki temu postępy zapisane na kontach
   i w przeglądarkach nie giną; zmiana tych nazw wymagałaby migracji danych.
 - Nazwa klasy CSS `rj-class` / prefiks `rjc-` też zostaje (to wygląd, nie marka).
+- **Przejściowo (do pierwszego wdrożenia po zmianie):** konto Vercel Hobby ma limit
+  100 wdrożeń na dobę i merge zmiany nazwy nie doczekał się deployu. Dopóki na Vercelu
+  stoi budowa sprzed zmiany, stare pliki (`css/rejclass.css`, `js/rejclass*.js`,
+  `data/rejclass-*.js`, `assets/rejclass-biology/`) leżą w repo jako **kopie zgodności** —
+  bez nich działająca jeszcze strona `/rejclass` straciłaby style i skrypty. Strony
+  przekierowań na GitHub Pages prowadzą tymczasowo na `/rejclass` (Vercel sam przerzuci
+  dalej na `/classhub` po wdrożeniu).
+- **Po udanym wdrożeniu `/classhub`:** usunąć kopie zgodności, ustawić cel stubów
+  (`scripts/build-redirects.mjs` + `scripts/jsdom/przeniesienie.test.js`) na `/classhub`
+  i uruchomić `npm run build:redirects`.
 
 ## Pozycje menu i szkło (październik 2026)
 
