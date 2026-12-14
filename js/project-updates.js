@@ -11,9 +11,9 @@
  * scripts/update-project-updates.py). Ręcznie edytuj TYLKO dopiski note.
  */
 window.PROJECT_UPDATES = {
+  "rejson59.github.io": { version: "v2026.12.13", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
   "voice-typer": { version: "v2026.12.12" },
   "ultron": { version: "v2026.12.12" },
-  "rejson59.github.io": { version: "v2026.12.12", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
   "classhub": { version: "v2026.12.11" },
   "arena.ai-app": { version: "v2026.12.10" },
   "mconline": { version: "v2026.12.09" },
