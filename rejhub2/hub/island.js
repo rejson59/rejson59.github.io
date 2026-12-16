@@ -2926,7 +2926,7 @@
     "#rj-island-root .rj-ball:hover,#rj-island-root .rj-ball:focus-visible{background:rgba(255,255,255,.09);outline:none}" +
     "#rj-island-root .rj-island:not(.is-min-play) .rj-handle,#rj-island-root .rj-island:not(.is-min-play) .rj-handle-play,#rj-island-root .rj-island:not(.is-min-play) .rj-handle-bar{display:none!important}" +
     "#rj-island-root .rj-island.is-min-play .rj-ball{display:none!important}" +
-    "#rj-island-root .rj-view--min{display:flex;align-items:center;gap:0;padding:0;position:relative;justify-content:center;overflow:hidden}" +
+    "#rj-island-root .rj-view--min{display:flex;align-items:center;gap:0;padding:0;justify-content:center;overflow:hidden}" +
     "#rj-island-root .rj-island.is-min-play .rj-view--min{justify-content:flex-start;gap:7px;padding:0 9px}" +
     "#rj-island-root .rj-island.is-min-play{bottom:0;border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}" +
     "#rj-island-root .rj-handle{display:inline-flex;align-items:center;gap:6px;flex:1 1 auto;" +

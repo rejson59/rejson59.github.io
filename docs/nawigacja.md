@@ -341,5 +341,5 @@ Na starszych stronach przekierowujących i awaryjnych ekranach podróży domek j
   zamiast pięciu kart obok osobnej listy starych podstron.
 - Ikony kart to spójne SVG (czat, plik, sejf, narzędzia, książka, kalendarz, pad, nuta, obraz,
   iskra). Karta-przycisk dostaje `font: inherit; text-align: left` w `css/rejapps.css`.
-- Wersje: `island.js?v=24`, `island.css?v=24`, `rejapps.css?v=5` (podbijaj `?v=` przy każdej
+- Wersje: `island.js?v=25`, `island.css?v=25`, `rejapps.css?v=5` (podbijaj `?v=` przy każdej
   zmianie pliku w `hub/`, inaczej przeglądarki trzymają starą kopię z cache).
