@@ -257,8 +257,9 @@
    się do ekranu). Gdy gra muzyka, wyspa dostaje klasę `is-min-play`
    i wraca szerszy uchwyt z tytułem, pauzą i paskiem postępu. */
 
+/* Widok zostaje position:absolute;inset:0 z bazowej reguły .rj-view
+   (pozycjonowany rodzic dla badge/kropki sieci) — poniżej tylko układ. */
 #rj-island-root .rj-view--min {
-  position: relative;
   justify-content: center;
   gap: 0;
   padding: 0;
