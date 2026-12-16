@@ -206,10 +206,11 @@
   /* ------------------------------------------------------------- rozmiary */
 
   var SIZES = {
-    /* Schowana wyspa to mały uchwyt przyklejony do dolnej krawędzi ekranu —
-       wciąż widoczny (żeby dało się ją przywrócić), ale nie zasłania treści. */
-    min: { w: 132, h: 28, r: 14 },
-    /* Schowany uchwyt pokazujący, co gra — szerszy i wyższy, żeby zmieścił
+    /* Schowana wyspa to kulka: samo logo w czarnym kółku, unosi się nad
+       dolną krawędzią jak pigułka. Klik rozwija wyspę; w rogu pokazuje
+       licznik nieprzeczytanych, a mała kropka — stan sieci. */
+    min: { w: 46, h: 46, r: 23 },
+    /* Schowana wyspa pokazująca, co gra — szerszy uchwyt, żeby zmieścił
        tytuł, pasek postępu i pauzę. */
     minPlay: { w: 244, h: 34, r: 17 },
     idle: { w: 216, h: 46, r: 23 },
@@ -693,7 +694,7 @@
     if (!island) return;
     var vp = viewport();
     var availH = Math.max(120, vp.h - vp.kb);
-    /* Schowany uchwyt jest niższy niż dolny limit zwykłej wyspy. */
+    /* Schowana wyspa (kulka) może być niższa niż dolny limit zwykłej. */
     var floorH = state === "min" ? 18 : 40;
     var w = Math.min(Math.max(finite(box.w, 172), 40), vp.w);
     var h = Math.min(Math.max(finite(box.h, 46), floorH), availH);
@@ -834,16 +835,20 @@
           '<button class="rj-collapse" type="button" data-collapse title="Schowaj wyspę" aria-label="Schowaj wyspę">' + ICONS.down + "</button>" +
         "</div>" +
 
-        /* Schowana: uchwyt przy dolnej krawędzi. Pokazuje, co się właśnie
-           stało (4 s), liczbę nieprzeczytanych, a gdy coś gra — tytuł
-           z pauzą i paskiem postępu. */
+        /* Schowana: kulka z samym logo. Gdy gra muzyka (klasa is-min-play),
+           wraca szerszy uchwyt z tytułem, pauzą i paskiem postępu. Licznik
+           nieprzeczytanych (nadal [data-handle-badge]) wisi w rogu — w obu
+           trybach. */
         '<div class="rj-view rj-view--min">' +
+          '<button class="rj-ball" type="button" data-expand aria-label="Pokaż wyspę" title="Pokaż wyspę">' +
+            '<span class="rj-orb" aria-hidden="true"><img src="/hub/brand-mark.svg?v=1" alt=""></span>' +
+          "</button>" +
           '<button class="rj-handle-play" type="button" data-media="play" data-handle-play hidden aria-label="Pauza">' + ICONS.pause + "</button>" +
           '<button class="rj-handle" type="button" data-expand aria-label="Pokaż wyspę" title="Pokaż wyspę">' +
             '<span class="rj-handle-up" aria-hidden="true">' + ICONS.up + "</span>" +
             '<span class="rj-handle-text" data-handle-text>' + esc(projectName) + "</span>" +
-            '<span class="rj-handle-badge" data-handle-badge hidden aria-hidden="true"></span>' +
           "</button>" +
+          '<span class="rj-handle-badge" data-handle-badge hidden aria-hidden="true"></span>' +
           '<span class="rj-handle-net" data-net title="Internet działa" aria-hidden="true"></span>' +
           '<span class="rj-handle-bar" data-handle-bar hidden aria-hidden="true"><i data-handle-progress></i></span>' +
         "</div>" +
@@ -1083,7 +1088,7 @@
   function toast(text) {
     if (text) {
       announce(text);
-      /* Schowany uchwyt też mówi, co się stało — inaczej po schowaniu wyspy
+      /* Schowany stan też mówi, co się stało (uchwyt muzyki albo toast) — inaczej po schowaniu wyspy
          użytkownik nie wie, czy akcja doszła do skutku. */
       if (state === "min") handleText(text);
     }
@@ -1111,6 +1116,14 @@
   function handlePlaying() {
     var media = currentMedia();
     return Boolean(media && !media.paused && !media.ended);
+  }
+
+  /* Tryb schowanej wyspy: sama kulka z logo albo (gdy gra muzyka) szerszy
+     uchwyt z tytułem, pauzą i paskiem postępu. Klasa steruje CSS-em —
+     stan to zawsze "min", zmienia się tylko rozmiar z sizeFor("min"). */
+  function syncMinMode() {
+    if (!island) return;
+    island.classList.toggle("is-min-play", state === "min" && handlePlaying());
   }
 
   /* Krótka informacja na uchwycie (np. „Zgłoszenie wysłane”). Po 4 s wraca
@@ -1152,7 +1165,10 @@
       var percent = duration ? Math.min(100, (media.currentTime / duration) * 100) : 0;
       fill.style.width = percent.toFixed(1) + "%";
     }
-    if (state === "min") springTo("min");
+    if (state === "min") {
+      syncMinMode();
+      springTo("min");
+    }
   }
 
   function syncNetBadge() {
@@ -1305,7 +1321,7 @@
     now: 1, profile: 1, quick: 1, theme: 1, tasks: 1, panic: 1
   };
 
-  /* Czy wyspa jest schowana do uchwytu przy dolnej krawędzi. Pamiętane
+  /* Czy wyspa jest schowana do kulki. Pamiętane
      w przeglądarce, więc zostaje schowana także na kolejnych podstronach. */
   function isCollapsed() {
     return store(COLLAPSE_KEY) === "1";
@@ -1338,6 +1354,7 @@
     /* Rysowanie paneli jest w osłonie: wyjątek w danych nie może zostawić
        czarnej wyspy bez treści i bez wyjścia. */
     island.classList.toggle("is-min", name === "min");
+    syncMinMode();
     island.setAttribute("aria-expanded", String(name !== "min"));
     applyCorner();
     try {
@@ -2904,24 +2921,26 @@
     "width:26px;height:26px;padding:0;border:0;border-radius:50%;" +
     "background:rgba(255,255,255,.08);color:#eef5ff;flex:none}" +
     "#rj-island-root .rj-collapse svg{width:15px;height:15px}" +
-    "#rj-island-root .rj-view--min{justify-content:center;padding:0 8px}" +
-    "#rj-island-root .rj-handle{display:inline-flex;align-items:center;gap:6px;padding:0;" +
-    "border:0;background:transparent;color:rgba(240,246,255,.85);" +
-    "font:600 10px/1 system-ui,sans-serif}" +
-    "#rj-island-root .rj-handle svg{width:13px;height:13px}" +
-    "#rj-island-root .rj-island.is-min{bottom:0;border-bottom-left-radius:0!important;" +
-    "border-bottom-right-radius:0!important}" +
-    "#rj-island-root .rj-view--min{display:flex;align-items:center;gap:7px;padding:0 9px}" +
+    "#rj-island-root .rj-ball{display:grid;place-items:center;width:100%;height:100%;padding:0;" +
+    "border:0;border-radius:50%;background:transparent;cursor:pointer}" +
+    "#rj-island-root .rj-ball:hover,#rj-island-root .rj-ball:focus-visible{background:rgba(255,255,255,.09);outline:none}" +
+    "#rj-island-root .rj-island:not(.is-min-play) .rj-handle,#rj-island-root .rj-island:not(.is-min-play) .rj-handle-play,#rj-island-root .rj-island:not(.is-min-play) .rj-handle-bar{display:none!important}" +
+    "#rj-island-root .rj-island.is-min-play .rj-ball{display:none!important}" +
+    "#rj-island-root .rj-view--min{display:flex;align-items:center;gap:0;padding:0;position:relative;justify-content:center;overflow:hidden}" +
+    "#rj-island-root .rj-island.is-min-play .rj-view--min{justify-content:flex-start;gap:7px;padding:0 9px}" +
+    "#rj-island-root .rj-island.is-min-play{bottom:0;border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}" +
     "#rj-island-root .rj-handle{display:inline-flex;align-items:center;gap:6px;flex:1 1 auto;" +
     "min-width:0;height:100%;padding:0;border:0;background:transparent;color:#eef5ff;" +
     "font:600 10.5px/1 system-ui,sans-serif}" +
     "#rj-island-root .rj-handle-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
     "#rj-island-root .rj-handle svg{width:13px;height:13px}" +
-    "#rj-island-root .rj-handle-badge{display:inline-grid;place-items:center;min-width:16px;" +
+    "#rj-island-root .rj-handle-badge{position:absolute;top:1px;right:1px;z-index:3;display:inline-grid;place-items:center;min-width:16px;" +
     "height:16px;padding:0 4px;border-radius:999px;background:#ff453a;color:#fff;" +
     "font:700 9.5px/1 system-ui,sans-serif}" +
+    "#rj-island-root .rj-island.is-min-play .rj-handle-badge{top:1px;right:23px}" +
     "#rj-island-root .rj-handle-net{width:7px;height:7px;flex:none;border-radius:50%;" +
     "background:#6ea8ff}" +
+    "#rj-island-root .rj-island:not(.is-min-play) .rj-handle-net{position:absolute;right:3px;bottom:3px;z-index:3}" +
     "#rj-island-root .rj-handle-net.is-offline{background:#8e8e93}" +
     "#rj-island-root .rj-handle-play{display:grid;place-items:center;width:24px;height:24px;" +
     "flex:none;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff}" +

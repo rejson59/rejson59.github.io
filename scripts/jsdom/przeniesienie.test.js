@@ -16,9 +16,12 @@ const { JSDOM } = require('jsdom');
 const root = path.resolve(__dirname, '../..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-/* Stare adresy → ścieżki na nowej stronie. */
+/* Stare adresy → adresy docelowe. Ścieżka bezwzględna = ścieżka na nowej
+   stronie (rejhub.vercel.app); pełny URL = stub prowadzi poza nią
+   (ClassHub przeniósł się do samodzielnego projektu na GitHub Pages). */
 const MAPA = {
   'index.html': '/',
+  '404.html': '/',
   'admin.html': '/admin',
   'konto-demo.html': '/konto-demo',
   'licencja.html': '/licencja',
@@ -26,8 +29,8 @@ const MAPA = {
   'partnerstwo.html': '/partnerstwo',
   'profil.html': '/profil',
   'rejchat.html': '/rejchat',
-  'rejclass.html': '/rejclass',
-  'classhub.html': '/rejclass',
+  'rejclass.html': 'https://rejson59.github.io/classhub/',
+  'classhub.html': 'https://rejson59.github.io/classhub/',
   'rejfile.html': '/rejfile',
   'rejsejf.html': '/rejsejf',
   'rejtools.html': '/rejtools',
@@ -52,12 +55,13 @@ function check(name, fn) {
 
 console.log('\n=== A. STARE ADRESY PRZEKIEROWUJĄ ===');
 for (const [file, target] of Object.entries(MAPA)) {
+  const expected = /^https?:\/\//.test(target) ? target : 'https://rejhub.vercel.app' + target;
   check(file + ' → ' + target, () => {
     const html = read(file);
-    assert.ok(html.includes('data-przeniesienie="' + target + '"'), 'brak znacznika docelowej ścieżki');
-    assert.match(html, /<meta http-equiv="refresh" content="0; url=https:\/\/rejhub\.vercel\.app/,
+    assert.ok(html.includes('data-przeniesienie="' + target + '"'), 'brak znacznika docelowego adresu');
+    assert.ok(html.includes('<meta http-equiv="refresh" content="0; url=' + expected + '">'),
       'przekierowanie musi działać też bez JavaScriptu');
-    assert.match(html, /<link rel="canonical" href="https:\/\/rejhub\.vercel\.app/);
+    assert.ok(html.includes('<link rel="canonical" href="' + expected + '">'));
     assert.match(html, /name="robots" content="noindex, follow"/, 'stare adresy nie mają być indeksowane');
     assert.match(html, /\/js\/przeniesienie\.js\?v=1/, 'brak wspólnego skryptu przeniesienia');
     assert.ok(html.includes('Wszystkie prawa zastrzeżone') || html.includes('wszystkie prawa zastrzeżone'),
@@ -118,6 +122,10 @@ check('parametry i kotwica nie giną', () => {
 check('znacznik z HTML ma pierwszeństwo nad adresem', () => {
   assert.equal(przeniesienie('/cokolwiek.html', '', '', '/uslugi'), 'https://rejhub.vercel.app/uslugi');
 });
+check('znacznik bezwzględny prowadzi wprost (ClassHub poza Vercel)', () => {
+  assert.equal(przeniesienie('/classhub.html', '?sekcja=biologia', '#fiszki', 'https://rejson59.github.io/classhub/'),
+    'https://rejson59.github.io/classhub/?sekcja=biologia#fiszki');
+});
 check('adres nie prowadzi w pętlę (nowa domena, replace)', () => {
   const source = read('js/przeniesienie.js');
   assert.match(source, /NEW_ORIGIN = "https:\/\/rejhub\.vercel\.app"/);
@@ -145,6 +153,15 @@ check('strona „w budowie” zniknęła', () => {
   const vercel = JSON.parse(read('rejhub2/vercel.json'));
   const redirect = vercel.redirects.find((rule) => rule.source === '/w-budowie');
   assert.ok(redirect && redirect.destination === '/', 'stary adres musi prowadzić na stronę główną');
+});
+check('ClassHub i RejClass trwale przekierowują na samodzielny projekt', () => {
+  const vercel = JSON.parse(read('rejhub2/vercel.json'));
+  for (const source of ['/rejclass', '/rejclass.html', '/classhub', '/classhub.html']) {
+    const rule = vercel.redirects.find((entry) => entry.source === source);
+    assert.ok(rule, 'brak przekierowania ' + source);
+    assert.equal(rule.destination, 'https://rejson59.github.io/classhub/', source + ' prowadzi w złe miejsce');
+    assert.equal(rule.permanent, true, source + ' musi być trwałe (308)');
+  }
 });
 check('manifest i zasoby nowej strony istnieją', () => {
   for (const file of ['rejhub2/index.html', 'rejhub2/manifest.webmanifest', 'rejhub2/pobierz.html', 'rejhub2/assetlinks.json']) {
@@ -180,6 +197,7 @@ check('nowa strona ma własny sitemap z podstronami', () => {
   for (const page of ['/aplikacje', '/rejchat', '/pobierz', '/licencja']) {
     assert.ok(sitemap.includes('https://rejhub.vercel.app' + page + '</loc>'), 'brakuje ' + page);
   }
+  assert.ok(!sitemap.includes('<loc>https://rejhub.vercel.app/classhub</loc>'), 'sitemap reklamuje przekierowany adres ClassHub');
   assert.match(read('rejhub2/robots.txt'), /Sitemap: https:\/\/rejhub\.vercel\.app\/sitemap\.xml/);
 });
 

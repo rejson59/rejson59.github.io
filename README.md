@@ -4,7 +4,7 @@
 
 Repozytorium `rejson59/rejson59.github.io` jest od teraz **hostem treści**
 dla RejHub 2.0 (Vercel, Root Directory `rejhub2/`) oraz domem samodzielnych
-projektów w podkatalogach (`/OffChat/`, `/RejSearch/`, `/ClassHub/` itd.).
+projektów w podkatalogach (`/OffChat/`, `/classhub/` itd.).
 
 ## Co się stało ze starą stroną
 
@@ -20,6 +20,7 @@ odwiedzającego na ten sam adres w nowym serwisie — razem z parametrami
 | `rejson59.github.io/profil` | `rejhub.vercel.app/profil` |
 | `rejson59.github.io/uslugi` | `rejhub.vercel.app/uslugi` |
 | `rejson59.github.io/podroz/` | `rejhub.vercel.app/podroz` |
+| `rejson59.github.io/classhub` · `.html` (oraz `rejclass`) | `rejson59.github.io/classhub/` — samodzielny projekt (od 2026-12) |
 | … | … (pełna lista w `js/przeniesienie.js` i `scripts/jsdom/przeniesienie.test.js`) |
 
 Przekierowanie działa bez JavaScriptu (`<meta http-equiv="refresh">`),
@@ -61,10 +62,13 @@ RejHuba 2.0** i nie zmieniamy ich stąd.
 Brama serwerowa (`rejhub2/middleware.js`) nie ukrywa już całego serwisu.
 Publicznie działa wszystko poza logiką administracyjną:
 
-- **publiczne:** `/`, `/aplikacje`, `/rejchat`, `/classhub`, `/rejfile`,
+- **publiczne:** `/`, `/aplikacje`, `/rejchat`, `/rejfile`,
   `/rejgames`, `/rejmeme`, `/rejmusic`, `/rejplanner`, `/rejsejf`, `/rejtools`,
   `/spolecznosc`, `/uslugi`, `/partnerstwo`, `/pobierz`, `/licencja`,
   `/logowanie`, `/konto-demo`, `/profil`,
+- **ClassHub** to samodzielny projekt <https://rejson59.github.io/classhub/>;
+  `/classhub` (także `/classhub.html` oraz `/rejclass`) na Vercelu trwale
+  przekierowują tam (308), a stuby na GitHub Pages prowadzą bezpośrednio,
 - **za sesją administratora:** `/admin`, `/panel`, `/studio-source`,
   `/szklane-studio` oraz `/api/*` poza `/api/session` i `/api/push-send`,
 - po zalogowaniu na `/login` brama wraca dokładnie pod żądany adres (`?next=`).

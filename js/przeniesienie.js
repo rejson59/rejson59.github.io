@@ -32,16 +32,22 @@
 
   var body = document.body;
   var explicit = body ? body.getAttribute("data-przeniesienie") : null;
-  var path = explicit ? cleanPath(explicit) : cleanPath(window.location.pathname);
+  /* Znacznik może wskazywać ścieżkę na tej stronie ("/rejchat") albo pełny
+     adres ("https://rejson59.github.io/classhub/") — np. ClassHub przeniósł
+     się do samodzielnego projektu. Adres bezwzględny zostaje w całości. */
+  var isAbsolute = !!explicit && /^https?:\/\//i.test(explicit);
+  var path = isAbsolute ? explicit : cleanPath(explicit || window.location.pathname);
 
-  var target = NEW_ORIGIN + path + window.location.search + window.location.hash;
+  var target = isAbsolute
+    ? explicit + window.location.search + window.location.hash
+    : NEW_ORIGIN + path + window.location.search + window.location.hash;
 
   /* Podgląd adresu i przycisk działają także wtedy, gdy przeglądarka
      zablokuje automatyczne przekierowanie. */
   var link = document.getElementById("rj-przeniesienie-link");
   if (link) link.href = target;
   var shown = document.getElementById("rj-przeniesienie-adres");
-  if (shown) shown.textContent = "rejhub.vercel.app" + path;
+  if (shown) shown.textContent = isAbsolute ? explicit.replace(/^https?:\/\//i, "") : "rejhub.vercel.app" + path;
 
   /* Przycisk kopiowania adresu — wygoda, gdy przekierowanie nie rusza
      (np. skrypt zablokowany agresywnym blokerem). Bez JS przycisk

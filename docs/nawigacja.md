@@ -28,9 +28,15 @@ Na starszych stronach przekierowujących i awaryjnych ekranach podróży domek j
 - Aplikacja do nauki nazywa się **ClassHub**. Nowa nazwa jest w topbarze, w wyszukiwarce wyspy,
   w tytułach i opisach stron, na kartach `/aplikacje` i strony głównej, w skrótach Androida
   oraz w dokumentacji.
-- Adres strony to **`/classhub`** (`rejhub2/classhub.html`). Stary `/rejclass`
-  (a także `/rejclass.html` i kopia na GitHub Pages) przekierowuje trwale na nowy adres,
-  więc zapisane linki i udostępnione notatki dalej działają.
+- **Aktualnie (2026-12-16):** ClassHub przeniósł się do samodzielnego projektu pod
+  **<https://rejson59.github.io/classhub/>**. Adresy `/classhub`, `/classhub.html`,
+  `/rejclass` i `/rejclass.html` na Vercelu trwale przekierowują tam (308), a stuby
+  na GitHub Pages (`classhub.html`, `rejclass.html`) prowadzą bezpośrednio — zapisane
+  linki i udostępnione notatki dalej działają. Pliki aplikacji (`rejhub2/classhub.html`
+  i skrypty) tymczasowo zostają w repo, ale strona nie jest już serwowana.
+- **Wcześniej:** adres strony to **`/classhub`** (`rejhub2/classhub.html`). Stary `/rejclass`
+  (a także `/rejclass.html` i kopia na GitHub Pages) przekierowywał trwale na nowy adres,
+  więc zapisane linki i udostępnione notatki dalej działały.
 - Pliki aplikacji: `css/classhub.css`, `js/classhub.js`, `js/classhub-progress.js`,
   `js/classhub-biology.js`, `js/classhub-biology-progress.js`, `js/classhub-countdown.js`,
   `data/classhub-*.js`, `assets/classhub-biology/`.
@@ -40,16 +46,35 @@ Na starszych stronach przekierowujących i awaryjnych ekranach podróży domek j
   `rejclass-biology-topics-guest-v1`…). Dzięki temu postępy zapisane na kontach
   i w przeglądarkach nie giną; zmiana tych nazw wymagałaby migracji danych.
 - Nazwa klasy CSS `rj-class` / prefiks `rjc-` też zostaje (to wygląd, nie marka).
-- **Przejściowo (do pierwszego wdrożenia po zmianie):** konto Vercel Hobby ma limit
+- **Przejściowo (stan sprzed 2026-12):** konto Vercel Hobby miało limit
   100 wdrożeń na dobę i merge zmiany nazwy nie doczekał się deployu. Dopóki na Vercelu
-  stoi budowa sprzed zmiany, stare pliki (`css/rejclass.css`, `js/rejclass*.js`,
-  `data/rejclass-*.js`, `assets/rejclass-biology/`) leżą w repo jako **kopie zgodności** —
+  stała budowa sprzed zmiany, stare pliki (`css/rejclass.css`, `js/rejclass*.js`,
+  `data/rejclass-*.js`, `assets/rejclass-biology/`) leżały w repo jako **kopie zgodności** —
   bez nich działająca jeszcze strona `/rejclass` straciłaby style i skrypty. Strony
-  przekierowań na GitHub Pages prowadzą tymczasowo na `/rejclass` (Vercel sam przerzuci
-  dalej na `/classhub` po wdrożeniu).
-- **Po udanym wdrożeniu `/classhub`:** usunąć kopie zgodności, ustawić cel stubów
-  (`scripts/build-redirects.mjs` + `scripts/jsdom/przeniesienie.test.js`) na `/classhub`
-  i uruchomić `npm run build:redirects`.
+  przekierowań na GitHub Pages prowadziły tymczasowo na `/rejclass` (Vercel przerzucał
+  dalej na `/classhub`).
+- **Zrobione (2026-12-16):** stuby (`scripts/build-redirects.mjs` +
+  `scripts/jsdom/przeniesienie.test.js`) prowadzą wprost na
+  `https://rejson59.github.io/classhub/`; `/rejclass(.html)` i `/classhub(.html)` na Vercelu
+  przekierowują tam trwale (308); `/classhub` zniknął z `rejhub2/sitemap.xml`.
+- **Nadal do zrobienia:** usunąć kopie zgodności (`css/rejclass.css`, `js/rejclass*.js`,
+  `data/rejclass-*.js`, `assets/rejclass-biology/`) oraz odnośniki do ClassHuba z topbaru,
+  wyspy i kart aplikacji — teraz prowadzą na `/classhub`, czyli na przekierowanie.
+  To osobny krok; testy nadal pinują linki `/classhub` w nawigacji.
+
+## Wyspa — schowana wyspa to kulka z logo (grudzień 2026)
+
+- Schowana wyspa (strzałka w dół albo przesunięcie palcem w dół) nie wkleja się już do dolnej
+  krawędzi jako wąski uchwyt. Kurczy się do **kulki 46 × 46 px z samym logo** — tyle samo, co
+  wysokość pigułki — i unosi się nad krawędzią jak zwykła wyspa. Klik w kulkę rozwija wyspę.
+- Kulka pokazuje **licznik nieprzeczytanych** (czerwony, w prawym górnym rogu) i **kropkę stanu
+  sieci** (niebieska = online, szara = offline, żółta = kolejka) w prawym dolnym rogu.
+- Gdy gra muzyka, schowana wyspa zostaje szerszym uchwytem jak wcześniej (tytuł, pauza, pasek
+  postępu) i tylko wtedy klei się do dolnej krawędzi — klasa `is-min-play` na wyspie
+  (`syncMinMode()` w `island.js`). Pauza/koniec utworu przywraca kulkę.
+- `SIZES.min` = `{ w: 46, h: 46, r: 23 }`; `minPlay` bez zmian. Stan zostaje zapamiętywany
+  jak wcześniej (`rj_island_collapsed_v1`). Dotyczy obu kopii powłoki (`hub/` i `rejhub2/hub/`,
+  `npm run sync:hub`).
 
 ## Pozycje menu i szkło (październik 2026)
 
@@ -316,5 +341,5 @@ Na starszych stronach przekierowujących i awaryjnych ekranach podróży domek j
   zamiast pięciu kart obok osobnej listy starych podstron.
 - Ikony kart to spójne SVG (czat, plik, sejf, narzędzia, książka, kalendarz, pad, nuta, obraz,
   iskra). Karta-przycisk dostaje `font: inherit; text-align: left` w `css/rejapps.css`.
-- Wersje: `island.js?v=21`, `island.css?v=21`, `rejapps.css?v=5` (podbijaj `?v=` przy każdej
+- Wersje: `island.js?v=24`, `island.css?v=24`, `rejapps.css?v=5` (podbijaj `?v=` przy każdej
   zmianie pliku w `hub/`, inaczej przeglądarki trzymają starą kopię z cache).

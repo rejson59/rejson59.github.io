@@ -78,15 +78,20 @@ function checkSources() {
   assert.match(source, /color-scheme:dark/, 'wyspa deklaruje ciemny schemat kolorów (bez auto-inwersji)');
   assert.match(source, /STATES\.map/, 'każdy stan ma awaryjną regułę widoczności');
 
-  /* --- schowanie do uchwytu przy dolnej krawędzi --- */
-  assert.match(source, /min: \{ w: 132, h: 28, r: 14 \}/, 'jest osobny rozmiar dla schowanej wyspy');
+  /* --- schowanie do kulki z logo --- */
+  assert.match(source, /min: \{ w: 46, h: 46, r: 23 \}/, 'schowana wyspa to kulka z logo');
+  assert.match(source, /is-min-play/, 'uchwyt muzyki włącza się klasą is-min-play');
+  assert.match(source, /syncMinMode/, 'tryb schowania (kulka / uchwyt) jest synchronizowany');
   assert.match(source, /COLLAPSE_KEY/, 'stan schowania jest zapamiętywany');
   assert.equal((source.match(/data-collapse/g) || []).length >= 2, true, 'strzałka w dół jest w idle i w docku');
-  assert.match(source, /data-expand/, 'uchwyt rozwija wyspę');
-  /* `:not(.is-free)` jest opcjonalne: gdy wyspę przeciągnięto w inne miejsce,
-     uchwyt zostaje tam (tryb swobodny), a klasyczne klejenie do dołu obowiązuje
-     tylko poza nim. */
-  assert.match(css, /\.rj-island\.is-min(?::not\(\.is-free\))?\s*\{[^}]*bottom:\s*env\(safe-area-inset-bottom/, 'schowana wyspa klei się do dolnej krawędzi');
+  assert.match(source, /data-expand/, 'kulka rozwija wyspę');
+  assert.match(source, /rj-ball/, 'schowany stan ma własny przycisk-kulkę');
+  /* Kulka unosi się nad krawędzią jak pigułka — klejenie do dołu dotyczy
+     wyłącznie uchwytu muzyki (is-min-play). `:not(.is-free)` jest opcjonalne:
+     gdy wyspę przeciągnięto w inne miejsce, zostaje tam (tryb swobodny). */
+  assert.doesNotMatch(css, /\.rj-island\.is-min(?::not\(\.is-free\))?\s*\{[^}]*bottom:\s*env\(safe-area-inset-bottom/, 'kulka nie klei się do dolnej krawędzi');
+  assert.match(css, /\.rj-island\.is-min-play(?::not\(\.is-free\))?\s*\{[^}]*bottom:\s*env\(safe-area-inset-bottom/, 'uchwyt muzyki zostaje przy dolnej krawędzi');
+  assert.match(css, /\.rj-ball\s*\{/, 'kulka ma własny styl');
   assert.match(css, /\.rj-collapse\s*\{/, 'strzałka ma własny styl');
   assert.match(css, /\.rj-handle\s*\{/, 'uchwyt ma własny styl');
 
@@ -189,19 +194,19 @@ async function checkPhone() {
   await wait(420);
 
   assert.equal(island.dataset.state, 'min', 'strzałka chowa wyspę');
-  assert.ok(island.classList.contains('is-min'), 'schowana wyspa dostaje klasę is-min (klejenie do dołu)');
+  assert.ok(island.classList.contains('is-min'), 'schowana wyspa dostaje klasę is-min');
+  assert.ok(!island.classList.contains('is-min-play'), 'bez muzyki schowana wyspa jest kulką');
   const min = size(island);
-  assert.ok(min.w <= 140 && min.w >= 100, 'uchwyt jest wąski: ' + min.w);
-  assert.ok(min.h <= 34 && min.h >= 18, 'uchwyt jest niski: ' + min.h);
+  assert.ok(Math.abs(min.w - 46) <= 8 && Math.abs(min.h - 46) <= 8, 'kulka ma 46 × 46: ' + min.w + '×' + min.h);
   assert.equal(w.localStorage.getItem('rj_island_collapsed_v1'), '1', 'schowanie jest zapamiętane');
   assert.equal(w.RejIsland.health(), 'ok', 'schowana wyspa jest zdrowa');
 
-  const handle = ui('[data-expand]');
-  assert.ok(handle, 'uchwyt ma przycisk rozwinięcia');
+  const handle = ui('.rj-ball');
+  assert.ok(handle, 'schowana wyspa ma przycisk-kulkę');
   handle.click();
   await wait(420);
-  assert.equal(island.dataset.state, 'idle', 'uchwyt rozwija wyspę');
-  assert.ok(!island.classList.contains('is-min'), 'po rozwinięciu wraca cień i zaokrąglenie dołu');
+  assert.equal(island.dataset.state, 'idle', 'kulka rozwija wyspę');
+  assert.ok(!island.classList.contains('is-min'), 'po rozwinięciu wraca pigułka');
   assert.equal(w.localStorage.getItem('rj_island_collapsed_v1'), '0', 'rozwinięcie też jest zapamiętane');
 
   /* Uchwyt ma być też w docku — tam wyspa bywa najczęściej. */
