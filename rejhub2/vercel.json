@@ -203,12 +203,22 @@
   "redirects": [
     {
       "source": "/rejclass",
-      "destination": "/classhub",
+      "destination": "https://rejson59.github.io/classhub/",
       "permanent": true
     },
     {
       "source": "/rejclass.html",
-      "destination": "/classhub",
+      "destination": "https://rejson59.github.io/classhub/",
+      "permanent": true
+    },
+    {
+      "source": "/classhub",
+      "destination": "https://rejson59.github.io/classhub/",
+      "permanent": true
+    },
+    {
+      "source": "/classhub.html",
+      "destination": "https://rejson59.github.io/classhub/",
       "permanent": true
     },
     {

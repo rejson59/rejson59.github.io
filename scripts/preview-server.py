@@ -12,6 +12,8 @@ Dodatkowo, jak Vercel z `cleanUrls: true`:
   * `/rejchat`       → `rejhub2/rejchat.html`
   * `/dokument/xxx`  → `rejhub2/dokument/xxx.html`
   * katalog bez index.html (np. `/rejchat/`) → strona 404 (nigdy lista plików)
+  * `/classhub` i `/rejclass` (+ `.html`) → 308 na https://rejson59.github.io/classhub/
+    (jak `rejhub2/vercel.json` — ClassHub przeniósł się do samodzielnego projektu)
 Wszystkie 404 pokazują `rejhub2/404.html`.
 
 Uruchomienie:  python3 scripts/preview-server.py [port]
@@ -30,6 +32,15 @@ PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
 FALLBACK = ("/css/", "/js/", "/assets/", "/data/", "/vendor/", "/rejson-widgets/")
 
 NOT_FOUND_PAGE = os.path.join(SITE, "404.html")
+
+# Vercel trwale przekierowuje te adresy poza serwis (patrz rejhub2/vercel.json) —
+# podgląd robi to samo.
+EXTERNAL_REDIRECTS = {
+    "/classhub": "https://rejson59.github.io/classhub/",
+    "/classhub.html": "https://rejson59.github.io/classhub/",
+    "/rejclass": "https://rejson59.github.io/classhub/",
+    "/rejclass.html": "https://rejson59.github.io/classhub/",
+}
 
 
 def _safe_join(base, rel):
@@ -68,6 +79,27 @@ def resolve(path):
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
+    def _external_redirect(self):
+        raw = self.path.split("?", 1)[0].split("#", 1)[0]
+        target = EXTERNAL_REDIRECTS.get(urllib.parse.unquote(raw))
+        if not target:
+            return False
+        query = self.path.split("?", 1)[1] if "?" in self.path else ""
+        self.send_response(308)
+        self.send_header("Location", target + (("?" + query) if query else ""))
+        self.send_header("Content-Length", "0")
+        self.send_header("Cache-Control", "no-store, must-revalidate")
+        self.end_headers()
+        return True
+
+    def do_GET(self):
+        if not self._external_redirect():
+            super().do_GET()
+
+    def do_HEAD(self):
+        if not self._external_redirect():
+            super().do_HEAD()
+
     def translate_path(self, path):
         resolved = resolve(path)
         # Brak pliku → zwróć nieistniejącą ścieżkę; do_GET odda wtedy 404.html

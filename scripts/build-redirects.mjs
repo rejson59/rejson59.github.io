@@ -22,9 +22,24 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const check = process.argv.includes('--check');
 
 const NEW_ORIGIN = 'https://rejhub.vercel.app';
+/* ClassHub przeniósł się do samodzielnego projektu pod
+   https://rejson59.github.io/classhub/ — stuby prowadzą wprost tam,
+   bez podwójnego skoku przez /rejclass i /classhub na Vercelu. */
+const CLASSHUB_DEST = 'https://rejson59.github.io/classhub/';
+const CLASSHUB_STUB = {
+  title: 'ClassHub — nowy adres',
+  description: 'ClassHub działa teraz jako samodzielny projekt pod adresem rejson59.github.io/classhub/. Stara strona przekierowuje automatycznie.',
+  ogDescription: 'ClassHub działa teraz jako samodzielny projekt pod adresem rejson59.github.io/classhub/.',
+  h1: 'ClassHub ma <span class="grad">własny adres</span>',
+  lead: 'ClassHub — fiszki, zadania i materiały do nauki — przeniósł się do samodzielnego projektu pod adresem <strong>rejson59.github.io/classhub</strong>.',
+  button: 'Przejdź do ClassHub',
+  shown: 'rejson59.github.io/classhub/'
+};
 
-/* Plik → ścieżka na nowej stronie. Właścicielem mapy jest
-   scripts/jsdom/przeniesienie.test.js — obie listy muszą się zgadzać. */
+/* Plik → adres docelowy. Ścieżka względna = origin nowej strony; adres
+   bezwzględny (http…) = stub prowadzi poza rejhub.vercel.app.
+   Właścicielem mapy jest scripts/jsdom/przeniesienie.test.js —
+   obie listy muszą się zgadzać. */
 const PAGES = [
   ['index.html', '/'],
   ['404.html', '/'],
@@ -35,11 +50,9 @@ const PAGES = [
   ['partnerstwo.html', '/partnerstwo'],
   ['profil.html', '/profil'],
   ['rejchat.html', '/rejchat'],
-  /* Do pierwszego wdrożenia po zmianie nazwy (limit deployów Vercela) stary adres
-     /rejclass nadal odpowiada — dlatego stuby prowadzą tam, a Vercel sam przerzuci
-     dalej na /classhub po wdrożeniu. Potem wystarczy zmienić cel na '/classhub'. */
-  ['rejclass.html', '/rejclass'],
-  ['classhub.html', '/rejclass'],
+  /* ClassHub (i jego poprzednik RejClass) to samodzielny projekt. */
+  ['rejclass.html', CLASSHUB_DEST, CLASSHUB_STUB],
+  ['classhub.html', CLASSHUB_DEST, CLASSHUB_STUB],
   ['rejfile.html', '/rejfile'],
   ['rejsejf.html', '/rejsejf'],
   ['rejtools.html', '/rejtools'],
@@ -49,9 +62,16 @@ const PAGES = [
   ['portal/index.html', '/portal'],
 ];
 
-function page(target) {
-  const url = NEW_ORIGIN + target;
-  const shown = 'rejhub.vercel.app' + (target === '/' ? '/' : target);
+function page(target, overrides = {}) {
+  const absolute = /^https?:\/\//.test(target);
+  const url = absolute ? target : NEW_ORIGIN + target;
+  const shown = overrides.shown || url.replace(/^https?:\/\//, '');
+  const title = overrides.title || 'RejHub — nowy adres';
+  const description = overrides.description || 'RejHub działa teraz pod adresem rejhub.vercel.app. Stara strona przekierowuje automatycznie.';
+  const ogDescription = overrides.ogDescription || 'RejHub działa teraz pod adresem rejhub.vercel.app.';
+  const h1 = overrides.h1 || 'RejHub działa pod <span class="grad">nowym adresem</span>';
+  const lead = overrides.lead || 'Cały serwis — aplikacje, RejChat, konto i ustawienia — jest teraz pod adresem <strong>rejhub.vercel.app</strong>.';
+  const button = overrides.button || 'Przejdź do RejHub';
   return `<!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -74,13 +94,13 @@ function page(target) {
     in whole or in part, without prior written permission is prohibited.
     Use for AI training is not permitted (TDM reserved). See /LICENSE, /ai.txt.
   -->
-  <title>RejHub — nowy adres</title>
-  <meta name="description" content="RejHub działa teraz pod adresem rejhub.vercel.app. Stara strona przekierowuje automatycznie.">
+  <title>${title}</title>
+  <meta name="description" content="${description}">
   <meta name="theme-color" content="#05070e">
   <meta name="robots" content="noindex, follow">
   <link rel="canonical" href="${url}">
-  <meta property="og:title" content="RejHub — nowy adres">
-  <meta property="og:description" content="RejHub działa teraz pod adresem rejhub.vercel.app.">
+  <meta property="og:title" content="${title}">
+  <meta property="og:description" content="${ogDescription}">
   <meta property="og:url" content="${url}">
   <meta property="og:type" content="website">
   <!-- Przekierowanie działa także bez JavaScriptu. -->
@@ -92,8 +112,8 @@ function page(target) {
   <main class="przeniesienie-card">
     <div class="mark" aria-hidden="true">RJ</div>
     <p class="eyebrow-line">Strona przeniesiona</p>
-    <h1>RejHub działa pod <span class="grad">nowym adresem</span></h1>
-    <p class="lead">Cały serwis — aplikacje, RejChat, konto i ustawienia — jest teraz pod adresem <strong>rejhub.vercel.app</strong>.</p>
+    <h1>${h1}</h1>
+    <p class="lead">${lead}</p>
     <div class="adres-row">
       <span class="adres" id="rj-przeniesienie-adres">${shown}</span>
       <button type="button" class="copy-btn" id="rj-przeniesienie-copy" aria-label="Kopiuj adres ${shown}" hidden>
@@ -101,7 +121,7 @@ function page(target) {
         <svg class="icon-check" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 10 18 19.5 6.5"/></svg>
       </button>
     </div>
-    <a class="btn" id="rj-przeniesienie-link" href="${url}" rel="noopener">Przejdź do RejHub <span aria-hidden="true">→</span></a>
+    <a class="btn" id="rj-przeniesienie-link" href="${url}" rel="noopener">${button} <span aria-hidden="true">→</span></a>
     <div class="progress" aria-hidden="true"></div>
     <p class="status"><span class="dot" aria-hidden="true"></span> Przekierowujemy automatycznie…</p>
   </main>
@@ -119,9 +139,9 @@ function page(target) {
 }
 
 let failures = 0;
-for (const [file, target] of PAGES) {
+for (const [file, target, overrides] of PAGES) {
   const full = path.join(root, file);
-  const next = page(target);
+  const next = page(target, overrides);
   if (check) {
     const current = fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : null;
     if (current !== next) {

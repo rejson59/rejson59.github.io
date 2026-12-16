@@ -49,7 +49,7 @@
   contain: layout style;
   overscroll-behavior: contain;
   touch-action: manipulation;
-  /* Schowanie: wyspa zjeżdża do dolnej krawędzi jako mały uchwyt. */
+  /* Schowanie: wyspa kurczy się do kulki z logo. */
   transition: bottom 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: auto;
   font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -135,7 +135,7 @@
   cursor: pointer;
 }
 
-/* mała strzałka w dół — schowanie wyspy do uchwytu przy dolnej krawędzi */
+/* mała strzałka w dół — schowanie wyspy do kulki */
 #rj-island-root .rj-collapse {
   margin-left: auto;
   /* Stała szerokość i brak kurczenia: tytuł zwęża się pierwszy, więc
@@ -249,13 +249,60 @@
   background: rgba(255, 255, 255, 0.07);
 }
 
-/* ---------- schowana: uchwyt przy dolnej krawędzi ---------- */
+/* ---------- schowana: kulka z samym logo ----------
+
+   Domyślny tryb schowanej wyspy to kulka 46 × 46 z logo — tyle samo, co
+   wysokość pigułki, więc zwijanie wygląda jak „kurczenie się do logo”.
+   Kulka unosi się nad dolną krawędzią jak zwykła pigułka (nie wkleja
+   się do ekranu). Gdy gra muzyka, wyspa dostaje klasę `is-min-play`
+   i wraca szerszy uchwyt z tytułem, pauzą i paskiem postępu. */
 
 #rj-island-root .rj-view--min {
+  position: relative;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+#rj-island-root .rj-ball {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+#rj-island-root .rj-ball:hover,
+#rj-island-root .rj-ball:focus-visible {
+  background: rgba(255, 255, 255, 0.09);
+  outline: none;
+}
+
+#rj-island-root .rj-ball:active {
+  transform: scale(0.92);
+}
+
+/* uchwyt odtwarzacza (tytuł + pauza + pasek) zamiast kulki, gdy gra */
+#rj-island-root .rj-island:not(.is-min-play) .rj-handle,
+#rj-island-root .rj-island:not(.is-min-play) .rj-handle-play,
+#rj-island-root .rj-island:not(.is-min-play) .rj-handle-bar {
+  display: none !important;
+}
+
+#rj-island-root .rj-island.is-min-play .rj-ball {
+  display: none !important;
+}
+
+#rj-island-root .rj-island.is-min-play .rj-view--min {
   justify-content: flex-start;
   gap: 7px;
   padding: 0 9px;
-  overflow: hidden;
 }
 
 #rj-island-root .rj-handle {
@@ -297,8 +344,13 @@
   color: rgba(240, 246, 255, 0.5);
 }
 
-/* licznik nieprzeczytanych widoczny także wtedy, gdy wyspa jest schowana */
+/* Licznik nieprzeczytanych wisi w rogu — w kulce w samym narożniku,
+   w uchwycie muzyki przy prawej krawędzi obok kropki sieci. */
 #rj-island-root .rj-handle-badge {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  z-index: 3;
   display: inline-grid;
   place-items: center;
   flex: none;
@@ -310,9 +362,17 @@
   color: #fff;
   font: 700 9.5px/1 system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
-/* kropka stanu sieci: zielona = działa, szara = brak */
+#rj-island-root .rj-island.is-min-play .rj-handle-badge {
+  top: 1px;
+  right: 23px;
+}
+
+/* Kropka stanu sieci: niebieska = działa, szara = brak.
+   W kulce wisi w prawym dolnym rogu; w uchwycie muzyki zostaje
+   statycznym elementem rzędu. */
 #rj-island-root .rj-handle-net {
   width: 7px;
   height: 7px;
@@ -321,6 +381,13 @@
   background: #6ea8ff;
   box-shadow: 0 0 0 2px rgba(110, 168, 255, 0.18);
   transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+#rj-island-root .rj-island:not(.is-min-play) .rj-handle-net {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  z-index: 3;
 }
 
 #rj-island-root .rj-handle-net.is-offline {
@@ -583,8 +650,11 @@
   height: 13px;
 }
 
-/* Przyklejenie do dołu: bez marginesu, dolne rogi proste, lżejszy cień. */
-#rj-island-root .rj-island.is-min:not(.is-free) {
+/* Schowana wyspa to kulka unosząca się nad krawędzią jak zwykła pigułka —
+   zaokrąglenie się zamyka, cień jak w pigułce. Przyklejenie do dołu
+   dotyczy wyłącznie uchwytu muzyki (is-min-play), który zostaje przy
+   dolnej krawędzi. */
+#rj-island-root .rj-island.is-min-play:not(.is-free) {
   bottom: env(safe-area-inset-bottom, 0px);
   border-bottom-left-radius: 0 !important;
   border-bottom-right-radius: 0 !important;

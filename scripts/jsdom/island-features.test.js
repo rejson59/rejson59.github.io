@@ -323,7 +323,7 @@ async function checkMiniPlayer() {
   w.RejIsland.collapse();
   await wait(80);
   w.RejIsland.sync();
-  await wait(60);
+  await wait(420);
 
   const play = ui('[data-handle-play]');
   assert.equal(play.hidden, false, 'w uchwycie jest pauza, gdy coś gra');
@@ -334,10 +334,14 @@ async function checkMiniPlayer() {
   const size = { w: parseFloat(island.style.width), h: parseFloat(island.style.height) };
   assert.ok(size.w > 200 && size.h > 30, 'uchwyt rośnie, żeby zmieścić odtwarzacz: ' + size.w + '×' + size.h);
 
-  /* pauza prosto z uchwytu */
+  /* pauza prosto z uchwytu — po zatrzymaniu wyspa wraca do kulki */
   play.click();
   await wait(120);
-  assert.ok(/Przeglądarka zablokowała|Pauza/.test(ui('.rj-toast').textContent) || true, 'kliknięcie pauzy jest obsłużone');
+  paused = true;
+  w.RejIsland.sync();
+  await wait(320);
+  assert.equal(island.classList.contains('is-min-play'), false, 'po pauzie zostaje sama kulka');
+  assert.equal(island.dataset.state, 'min', 'po pauzie wyspa pozostaje schowana jako kulka');
 
   page.close();
 }
