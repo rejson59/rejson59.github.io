@@ -11,13 +11,12 @@
  * scripts/update-project-updates.py). Ręcznie edytuj TYLKO dopiski note.
  */
 window.PROJECT_UPDATES = {
-  "super-rejson-bros": { version: "v2026.12.15" },
-  "classhub": { version: "v2026.12.15" },
-  "voice-typer": { version: "v2026.12.14" },
+  "mconline": { version: "v2026.12.16" },
+  "classhub": { version: "v2026.12.16" },
+  "voice-typer": { version: "v2026.12.15" },
+  "rejson59.github.io": { version: "v2026.12.15", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
   "ultron": { version: "v2026.12.14" },
-  "rejson59.github.io": { version: "v2026.12.14", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
   "arena.ai-app": { version: "v2026.12.10" },
-  "mconline": { version: "v2026.12.09" },
   "MicStudio": { version: "v2026.12.06" },
   "YouCut": { version: "v2026.12.06" },
   "FreshBlox": { version: "v2026.12.04" },
