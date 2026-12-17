@@ -102,6 +102,8 @@ function headerOf(html) {
     ['/rejchat', '/rejfile', '/rejshare', '/rejsejf', '/rejcode', '/rejtools', '/classhub', '/rejplanner', '/rejgames', '/rejmusic', '/rejmeme']
       .forEach((href) => assert.ok(header.includes('href="' + href + '"'), 'brak ' + href + ' w pasku'));
     assert.ok(!header.includes('data-island="assistant"'), 'RejAsystent nie powinien być w topbarze');
+    assert.ok(!header.includes('href="/spolecznosc"'), 'menu nie powinno prowadzić przez przestarzały przekierowujący alias');
+    assert.ok(!header.includes('SPOŁECZNOŚĆ I INFORMACJE'), 'nagłówek menu nie powinien sugerować osobnej, usuniętej sekcji');
     assert.ok(header.indexOf('href="/rejfile"') < header.indexOf('href="/rejshare"'), 'RejShare nie jest obok RejFile');
     assert.ok(header.indexOf('href="/rejcode"') < header.indexOf('href="/rejtools"'), 'RejCode nie jest obok narzędzi');
     assert.match(header, /href="\/rejfile" class="nav-icon-link nav-group-start"/, 'brak początku grupy transferu');

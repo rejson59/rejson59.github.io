@@ -1,7 +1,7 @@
 /* © 2026 rejson59 — wszystkie prawa zastrzeżone / all rights reserved.
    Licencja: /LICENSE, /licencja */
 /*!
- * RejHub 2.0 — wspólna obsługa topbaru (v12).
+ * RejHub 2.0 — wspólna obsługa topbaru (v13).
  *
  * Jeden binder dla wszystkich podstron: menu mobilne, panel „Więcej”, Escape
  * i podświetlenie bieżącej strony. Znaczniki są identyczne w każdej podstronie
@@ -208,7 +208,7 @@
     var entries = [
       { name: "Strona główna", href: "/", detail: "Projekty i najważniejsze skróty", words: "home start główna" },
       { name: "Wszystkie aplikacje", href: "/aplikacje", detail: "Katalog aplikacji RejHuba", words: "katalog apps lista" },
-      { name: "RejChat", href: "/rejchat", detail: "Czat publiczny i prywatne rozmowy", words: "czat wiadomości rozmowa dm" },
+      { name: "RejChat", href: "/rejchat", detail: "Czat publiczny i prywatne rozmowy", words: "czat wiadomości rozmowa dm community spolecznosc" },
       { name: "RejFile", href: "/rejfile", detail: "Wyślij plik lub notatkę", words: "plik wysyłanie udostępnianie" },
       { name: "RejShare", href: "/rejshare", detail: "Połącz urządzenia i prześlij plik lub tekst", words: "transfer plik tekst telefon komputer parowanie kod p2p" },
       { name: "RejSejf", href: "/rejsejf", detail: "Prywatne notatki i pliki", words: "sejf notatki przechowuj" },
@@ -219,7 +219,6 @@
       { name: "RejMusic", href: "/rejmusic", detail: "Muzyka i odtwarzacze", words: "muzyka utwory audio" },
       { name: "RejMeme", href: "/rejmeme", detail: "Galeria memów społeczności", words: "memy galeria obrazki" },
       { name: "RejAsystent", action: "assistant", detail: "Otwórz asystenta w wyspie", words: "ai pytanie pomoc asystent" },
-      { name: "Społeczność", href: "/spolecznosc", detail: "Wpisy i rozmowy społeczności", words: "posty wpisy community" },
       { name: "Co nowego", href: "/co-nowego", detail: "Ostatnie zmiany i aktualizacje", words: "nowości aktualizacje changelog" },
       { name: "Profil i konto", href: "/profil", detail: "Ustawienia profilu i sesji", words: "konto logowanie profil" },
       { name: "Pobierz aplikację Android", href: "/pobierz", detail: "RejHub na telefonie", words: "apk android telefon instalacja" },
@@ -231,7 +230,7 @@
     var previousFocus = null;
 
     function normalize(value) {
-      return String(value || "").toLocaleLowerCase("pl-PL").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      return String(value || "").toLocaleLowerCase("pl-PL").replace(/ł/g, "l").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     }
 
     function render() {
