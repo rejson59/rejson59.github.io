@@ -379,6 +379,12 @@ async function checkBehaviour() {
   ui('[data-close]').click();
   await wait(10);
   card.remove();
+  w.RejIsland.openAssistant();
+  await wait(300);
+  assert.equal(island.dataset.state, 'assistant', 'API otwiera asystenta również z globalnej palety poleceń');
+  assert.ok(ui('#rj-island-ai-input'), 'API renderuje pole rozmowy');
+  ui('[data-close]').click();
+  await wait(10);
 
   /* — ustawienia: pionowa wyspa i start schowany — */
   ui('[data-close]').click();
