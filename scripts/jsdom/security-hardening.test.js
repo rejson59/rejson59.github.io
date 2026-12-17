@@ -54,6 +54,7 @@ const check = async (name, fn) => {
       '/logowanie',
       '/api/session',
       '/api/push-send',
+      '/api/rejshare',
       '/js/view-tracker.js',
       '/.well-known/assetlinks.json',
       '/.well-known/security.txt',
@@ -65,6 +66,8 @@ const check = async (name, fn) => {
     for (const url of allowed) {
       assert.equal(shield.blockedRequest('GET', url, ''), null, 'zablokowano ' + url);
     }
+    const publicShareApi = await shield.default(new Request('https://rejhub.vercel.app/api/rejshare', { method: 'POST' }));
+    assert.equal(publicShareApi, undefined, 'RejShare API ma własną kontrolę dostępu, nie wymaga ciasteczka administratora');
   });
 
   await check('łapie przejście katalogów, SQLi i XSS w adresie', async () => {
