@@ -311,6 +311,13 @@ async function checkBehaviour() {
   assert.equal(planned.length, 1, 'zadanie trafiło do planera');
   assert.equal(planned[0].title, 'kupić kawę', 'tytuł zadania zachowuje polskie znaki');
   assert.equal(planned[0].kind, 'task', 'asystent dodaje zadanie, nie wydarzenie');
+  ui('#rj-island-ai-input').value = 'co mam jutro';
+  ui('#rj-island-ai-form').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+  await wait(30);
+  const agendaReply = [...uiAll('#rj-island-ai .rj-ai-msg--bot')].pop();
+  assert.match(agendaReply.textContent, /Plan na jutro/);
+  assert.match(agendaReply.textContent, /kupić kawę/, 'asystent pokazuje zadania zapisane na jutro');
+  assert.ok(agendaReply.querySelector('a[href="/rejplanner"]'), 'odpowiedź prowadzi do planera');
   ui('#rj-island-ai-input').value = 'włącz jasny motyw';
   ui('#rj-island-ai-form').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
   await wait(20);

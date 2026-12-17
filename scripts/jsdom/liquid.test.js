@@ -35,7 +35,8 @@ for (const app of ['rejchat','rejfile','rejsejf','rejtools','classhub','rejplann
   assert.ok(home.querySelector(`.rjapp-grid--apps a[href="/${app}"]`), `brak kafelka ${app}`);
   assert.ok(home.querySelector(`header .site-nav a[href="/${app}"]`), `brak ${app} w topbarze`);
 }
-assert.ok(home.querySelector('header .site-nav [data-island="assistant"]'), 'brak asystenta w topbarze');
+assert.equal(home.querySelector('header [data-island="assistant"]'), null, 'asystent nie powinien być w topbarze');
+assert.match(read('rejhub2/hub/island.js'), /data-open="assistant"/, 'asystent jest dostępny w wyspie');
 assert.ok(home.querySelector('[data-tilt]'), 'zachowany efekt 3D');
 const comm = new JSDOM(read('rejhub2/rejchat.html')).window.document;
 for (const id of ['login-card','comm-online','chat-list','chat-form']) assert.equal(comm.querySelectorAll(`#${id}`).length, 1, id);

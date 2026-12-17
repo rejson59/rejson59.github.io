@@ -2230,6 +2230,7 @@
       "• otwierać strony — np. „otwórz RejChat”, „pokaż gry”,\n" +
       "• przełączać motyw — „włącz jasny motyw”,\n" +
       "• dodawać zadania — „dodaj zadanie kupić kawę na jutro”,\n" +
+      "• sprawdzać plan dnia — „co mam dzisiaj” albo „co mam jutro”,\n" +
       "• szukać w serwisie — „szukaj sejf”,\n" +
       "• odpowiadać na pytania o RejHub i podpowiadać, gdzie co jest.\n" +
       "Wszystko liczy się w tej przeglądarce — nic nie wychodzi na serwer.";
@@ -2273,6 +2274,35 @@
     }
   }
 
+  /* Czyta lokalny plan dnia — dane zostają w przeglądarce, tak jak same
+     zadania. Obsługujemy również uszkodzony lub starszy format bez awarii. */
+  function aiAgendaReply(dayOffset) {
+    var day = aiDayKey(dayOffset);
+    var items = [];
+    try {
+      var raw = localStorage.getItem(AI_PLANNER_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) items = parsed;
+    } catch (error) { /* poniżej pokażemy pusty plan */ }
+    var todays = items.filter(function (item) {
+      return item && String(item.date || "") === day && !item.done;
+    });
+    var label = dayOffset ? "jutro" : "dzisiaj";
+    if (!todays.length) {
+      aiReply("Nie masz zaplanowanych zadań na " + label + ".", [
+        { title: "Otwórz RejPlanner", url: "/rejplanner" }
+      ]);
+      return;
+    }
+    var lines = todays.slice(0, 8).map(function (item) {
+      return "• " + (item.time ? item.time + " — " : "") + String(item.title || "Zadanie");
+    });
+    if (todays.length > lines.length) lines.push("…i jeszcze " + (todays.length - lines.length) + ".");
+    aiReply("Plan na " + label + ":\n" + lines.join("\n"), [
+      { title: "Otwórz RejPlanner", url: "/rejplanner" }
+    ]);
+  }
+
   /* Warstwa lokalna: rozumie polskie polecenia bez żadnego klucza i bez
      internetu. Zwraca true, gdy odpowiedź została dodana. */
   function aiLocalReply(raw) {
@@ -2280,6 +2310,12 @@
     var page;
 
     if (!text) return true;
+    var agenda = /^(?:co mam|jakie mam|pokaz|lista)(?:\s+(?:zadania|plan|rzeczy))?\s+(dzis|dzisiaj|jutro)(?:\s|$)|^moje zadania na (dzis|dzisiaj|jutro)$/.exec(text);
+    if (agenda) {
+      var requestedDay = agenda[1] || agenda[2];
+      aiAgendaReply(requestedDay === "jutro" ? 1 : 0);
+      return true;
+    }
     if (/^(czesc|hej|siema|dzien dobry|hello|hi)\b/.test(text)) {
       aiReply("Cześć! Jestem RejAsystentem. Powiedz, co chcesz zrobić — mogę otworzyć stronę, dodać zadanie albo podpowiedzieć, gdzie co jest.");
       return true;
