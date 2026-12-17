@@ -210,6 +210,7 @@
       { name: "Wszystkie aplikacje", href: "/aplikacje", detail: "Katalog aplikacji RejHuba", words: "katalog apps lista" },
       { name: "RejChat", href: "/rejchat", detail: "Czat publiczny i prywatne rozmowy", words: "czat wiadomości rozmowa dm" },
       { name: "RejFile", href: "/rejfile", detail: "Wyślij plik lub notatkę", words: "plik wysyłanie udostępnianie" },
+      { name: "RejShare", href: "/rejshare", detail: "Połącz urządzenia i prześlij plik lub tekst", words: "transfer plik tekst telefon komputer parowanie kod p2p" },
       { name: "RejSejf", href: "/rejsejf", detail: "Prywatne notatki i pliki", words: "sejf notatki przechowuj" },
       { name: "RejTools", href: "/rejtools", detail: "PDF, konwersje, QR i narzędzia", words: "pdf konwerter qr kalkulator" },
       { name: "ClassHub", href: "/classhub", detail: "Nauka, lekcje i fiszki", words: "nauka lekcje szkoła fiszki" },

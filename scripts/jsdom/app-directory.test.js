@@ -27,8 +27,8 @@ const filters = Array.from(window.document.querySelectorAll('[data-app-filter]')
 const count = window.document.getElementById('rjapp-directory-count');
 const empty = window.document.getElementById('rjapp-directory-empty');
 
-assert.equal(cards.length, 11, 'katalog pokazuje wszystkie aplikacje');
-assert.match(count.textContent, /^11 aplikacji/);
+assert.equal(cards.length, 12, 'katalog pokazuje wszystkie aplikacje');
+assert.match(count.textContent, /^12 aplikacji/);
 
 input.value = 'qr';
 input.dispatchEvent(new window.Event('input', { bubbles: true }));

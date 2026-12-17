@@ -35,9 +35,9 @@ const COOKIE_NAME = "rejhub_admin";
    podstrony (`/admin/...`, `/panel/...`). */
 const PRIVATE_PREFIXES = ["/admin", "/panel", "/studio-source", "/szklane-studio"];
 
-/* API z własną kontrolą dostępu — brama cookie musi je przepuścić, inaczej
-   harmonogram powiadomień dostawał 401, zanim żądanie dotarło do funkcji. */
-const PUBLIC_API_PREFIXES = ["/api/session", "/api/push-send", "/api/apk"];
+/* API z własną kontrolą dostępu — sesja admina nie jest ich mechanizmem.
+   RejShare ma własny limit IP, same-origin i RPC dostępne wyłącznie przez service_role. */
+const PUBLIC_API_PREFIXES = ["/api/session", "/api/push-send", "/api/apk", "/api/rejshare"];
 
 /* ---------- Tarcza: czego strona nigdy nie potrzebuje ---------- */
 

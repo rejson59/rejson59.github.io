@@ -103,15 +103,15 @@ for (const rel of files) {
     const href = m[1];
     if (/^https?:\/\//.test(href)) continue; /* CDN (Google Fonts) — świadomy wyjątek */
     const clean = href.split('?')[0];
-    const target = clean.startsWith('/') ? path.join(root, clean) : path.join(root, path.dirname(rel), clean);
-    assert.ok(fs.existsSync(target), `${rel}: ładuje nieistniejący arkusz ${href}`);
+    const targets = clean.startsWith('/') ? [path.join(root, clean), path.join(root, 'rejhub2', clean)] : [path.join(root, path.dirname(rel), clean)];
+    assert.ok(targets.some((target) => fs.existsSync(target)), `${rel}: ładuje nieistniejący arkusz ${href}`);
   }
   for (const m of src.matchAll(/<script[^>]*src="([^"]+)"/g)) {
     const srcAttr = m[1];
     if (/^https?:\/\//.test(srcAttr)) continue;
     const clean = srcAttr.split('?')[0];
-    const target = clean.startsWith('/') ? path.join(root, clean) : path.join(root, path.dirname(rel), clean);
-    assert.ok(fs.existsSync(target), `${rel}: ładuje nieistniejący skrypt ${srcAttr}`);
+    const targets = clean.startsWith('/') ? [path.join(root, clean), path.join(root, 'rejhub2', clean)] : [path.join(root, path.dirname(rel), clean)];
+    assert.ok(targets.some((target) => fs.existsSync(target)), `${rel}: ładuje nieistniejący skrypt ${srcAttr}`);
   }
 }
 

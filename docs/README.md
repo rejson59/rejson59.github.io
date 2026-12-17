@@ -23,6 +23,7 @@ Krótki przewodnik po `docs/`. Wszystko po polsku, bo tak mówi reszta repozytor
 | [rejchat-powiadomienia.md](rejchat-powiadomienia.md) | dzwonek: polubienia, komentarze, odpowiedzi |
 | [rejchat-propozycja-tablica.md](rejchat-propozycja-tablica.md) | wnioski z publicznego zgłoszenia o edycji wiadomości |
 | [rejfile.md](rejfile.md) | plik do 100 MiB na 3 dni, link z sekretem we fragmencie URL |
+| [rejshare.md](rejshare.md) | krótkotrwałe parowanie WebRTC, QR, transfer P2P, rate limit i ograniczenia sieci |
 | [rejfile-notatki.md](rejfile-notatki.md) | notatki na tym samym mechanizmie dostępu co plik |
 | [rejsejf.md](rejsejf.md) | prywatna przestrzeń notatek i plików właściciela |
 | [rejtools.md](rejtools.md) | publiczna lista narzędzi z wyszukiwaniem |
