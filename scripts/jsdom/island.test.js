@@ -71,6 +71,7 @@ function checkStructure() {
   assert.ok(/dockedBottom/.test(source), 'wyspa liczy reklamy tylko przyklejone do dołu (nie lewituje)');
   assert.ok(/ICONS\.send/.test(source), 'czat ma przycisk wysyłania');
   assert.ok(/data-open="assistant" title="RejAsystent"/.test(source), 'RejAsystent jest w docku');
+  assert.ok(/data-ask="Co mam dzisiaj\?"/.test(source), 'w podpowiedziach jest szybki podgląd planu dnia');
   assert.ok(/ICONS\.assistant/.test(source), 'asystent ma własną ikonę (iskrę)');
   assert.ok(/id="rj-island-ai"/.test(source), 'panel asystenta ma listę rozmowy');
   assert.ok(/rj_planner_v1/.test(source), 'asystent dodaje zadania do planera');
@@ -318,6 +319,41 @@ async function checkBehaviour() {
   assert.match(agendaReply.textContent, /Plan na jutro/);
   assert.match(agendaReply.textContent, /kupić kawę/, 'asystent pokazuje zadania zapisane na jutro');
   assert.ok(agendaReply.querySelector('a[href="/rejplanner"]'), 'odpowiedź prowadzi do planera');
+
+  const expectedDate = offset => {
+    const date = new Date();
+    date.setDate(date.getDate() + offset);
+    return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+  };
+  const daysUntilMonday = (1 - new Date().getDay() + 7) % 7 || 7;
+  ui('#rj-island-ai-input').value = 'dodaj zadanie oddać książkę w przyszły poniedziałek.';
+  ui('#rj-island-ai-form').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+  await wait(30);
+  let plannedAfterWeekday = JSON.parse(w.localStorage.getItem('rj_planner_v1'));
+  assert.equal(plannedAfterWeekday[1].title, 'oddać książkę', 'data nie zostaje w tytule zadania');
+  assert.equal(plannedAfterWeekday[1].date, expectedDate(daysUntilMonday), '„w przyszły poniedziałek” wyznacza kolejny poniedziałek');
+
+  ui('#rj-island-ai-input').value = 'dodaj zadanie sprawdzian z biologii za 3 dni';
+  ui('#rj-island-ai-form').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+  await wait(30);
+  const plannedAfterRelativeDate = JSON.parse(w.localStorage.getItem('rj_planner_v1'));
+  assert.equal(plannedAfterRelativeDate[2].date, expectedDate(3), '„za 3 dni” oblicza prawidłową datę');
+
+  const daysUntilWednesday = (3 - new Date().getDay() + 7) % 7;
+  ui('#rj-island-ai-input').value = 'dodaj zadanie plan audytu w środę';
+  ui('#rj-island-ai-form').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+  await wait(30);
+  const plannedAfterWeekdayCase = JSON.parse(w.localStorage.getItem('rj_planner_v1'));
+  assert.equal(plannedAfterWeekdayCase[3].title, 'plan audytu', 'rozpoznaje odmienioną nazwę dnia tygodnia');
+  assert.equal(plannedAfterWeekdayCase[3].date, expectedDate(daysUntilWednesday));
+
+  ui('#rj-island-ai-input').value = 'dodaj zadanie raport na 2026-02-30';
+  ui('#rj-island-ai-form').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+  await wait(30);
+  const invalidDateReply = [...uiAll('#rj-island-ai .rj-ai-msg--bot')].pop();
+  assert.match(invalidDateReply.textContent, /Nie rozpoznałem tej daty/, 'nieprawidłowa data nie trafia cicho do planera');
+  assert.equal(JSON.parse(w.localStorage.getItem('rj_planner_v1')).length, 4, 'błędna data nie zapisuje zadania');
+
   ui('#rj-island-ai-input').value = 'włącz jasny motyw';
   ui('#rj-island-ai-form').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
   await wait(20);
