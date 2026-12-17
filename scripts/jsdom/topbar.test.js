@@ -174,7 +174,12 @@ function headerOf(html) {
 
     check('menu aplikacji pokazuje 12 kafelków w launcherze', () => {
       const grid = d.querySelector('.rj-app-launcher-grid');
+      const mobileLauncher = d.querySelector('.site-nav > .rj-mobile-app-launcher');
+      const desktopLauncher = d.querySelector('.nav-more-panel > .rj-app-launcher');
       assert.ok(grid, 'brak siatki aplikacji');
+      assert.ok(mobileLauncher, 'hamburger nie zawiera siatki aplikacji');
+      assert.ok(desktopLauncher, 'menu desktopowe nie zawiera siatki aplikacji');
+      assert.equal(mobileLauncher.querySelectorAll('.rj-app-launcher-item').length, 12, 'menu mobilne zawiera 12 aplikacji');
       assert.equal(grid.querySelectorAll('.rj-app-launcher-item').length, 12, 'siatka zawiera 12 aplikacji');
       assert.equal(grid.querySelector('[data-island="assistant"] .rj-app-launcher-name').textContent, 'RejAsystent');
       const targets = Array.from(grid.querySelectorAll('a')).map((item) => item.getAttribute('href'));
@@ -252,6 +257,9 @@ function headerOf(html) {
   check('launcher aplikacji ma trzy kolumny i przewijalny panel', () => {
     assert.match(PRIME, /\.rj-app-launcher-grid\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/s);
     assert.match(PRIME, /\.nav-more-panel\s*\{[^}]*max-height:\s*min\(78vh, 680px\)[^}]*overflow-y:\s*auto/s);
+    assert.match(PRIME, /\.site-nav > \.nav-icon-link\s*\{\s*display:\s*none/);
+    assert.match(PRIME, /\.site-nav \.rj-mobile-app-launcher\s*\{\s*display:\s*block/);
+    assert.match(PRIME, /\.site-nav \.nav-more-panel > \.rj-app-launcher\s*\{\s*display:\s*none/);
   });
 
   check('wszystkie strony mają tę samą wersję arkusza REJ//ONE', () => {
