@@ -1,7 +1,7 @@
 /* © 2026 rejson59 — wszystkie prawa zastrzeżone / all rights reserved.
    Licencja: /LICENSE, /licencja */
 /*!
- * RejHub 2.0 — wspólna obsługa topbaru (v14).
+ * RejHub 2.0 — wspólna obsługa topbaru (v15).
  *
  * Jeden binder dla wszystkich podstron: menu mobilne, panel „Więcej”, Escape
  * i podświetlenie bieżącej strony. Znaczniki są identyczne w każdej podstronie
@@ -76,8 +76,18 @@
     panel.dataset.rjLauncherBuilt = "1";
 
     var summary = more.querySelector("summary");
-    if (summary && summary.firstChild && summary.firstChild.nodeType === 3) {
-      summary.firstChild.nodeValue = "Aplikacje ";
+    var mobileQuery = window.matchMedia ? window.matchMedia("(max-width: 1180px)") : null;
+    function labelMoreMenu() {
+      if (summary && summary.firstChild && summary.firstChild.nodeType === 3) {
+        summary.firstChild.nodeValue = mobileQuery && mobileQuery.matches ? "Więcej " : "Aplikacje ";
+      }
+    }
+    labelMoreMenu();
+    if (mobileQuery) {
+      if (mobileQuery.addEventListener) mobileQuery.addEventListener("change", labelMoreMenu);
+      else if (mobileQuery.addListener) mobileQuery.addListener(labelMoreMenu);
+    }
+    if (summary) {
       var glyph = summary.querySelector(".rj-more-icon svg");
       if (glyph) {
         glyph.replaceChildren();
@@ -162,6 +172,15 @@
     });
     launcher.appendChild(grid);
     panel.insertBefore(launcher, panel.firstChild);
+
+    /* Na telefonie właściwym menu aplikacji jest hamburger, nie „Więcej”.
+       Umieszczamy w nim tę samą siatkę, a nawigacyjne duplikaty ukrywa CSS. */
+    var nav = header.querySelector(".site-nav");
+    if (nav && !nav.querySelector(".rj-mobile-app-launcher")) {
+      var mobileLauncher = launcher.cloneNode(true);
+      mobileLauncher.classList.add("rj-mobile-app-launcher");
+      nav.insertBefore(mobileLauncher, nav.firstChild);
+    }
 
     var firstLabel = panel.querySelector(".nav-more-label");
     if (firstLabel) firstLabel.textContent = "PROJEKTY I WIĘCEJ";

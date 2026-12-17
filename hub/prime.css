@@ -412,6 +412,7 @@ html { -webkit-tap-highlight-color: transparent; }
   gap: 2px;
   animation: rj-pop-in .38s var(--spring);
 }
+.rj-mobile-app-launcher { display: none; }
 .rj-app-launcher { padding: 0 2px 8px; }
 .rj-app-launcher-heading {
   display: flex;
@@ -565,6 +566,9 @@ html { -webkit-tap-highlight-color: transparent; }
     box-shadow: var(--shadow-soft), var(--glass-edge), 0 0 0 100vmax rgba(16, 24, 40, .35);
   }
   .site-nav.is-open { display: flex; }
+  .site-nav > .nav-icon-link { display: none; }
+  .site-nav .rj-mobile-app-launcher { display: block; }
+  .site-nav .nav-more-panel > .rj-app-launcher { display: none; }
   .site-nav .nav-icon-link {
     flex-direction: row;
     gap: 12px;
