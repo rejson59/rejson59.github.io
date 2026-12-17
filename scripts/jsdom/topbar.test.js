@@ -101,7 +101,7 @@ function headerOf(html) {
     const header = headers[0].header;
     ['/rejchat', '/rejfile', '/rejshare', '/rejsejf', '/rejcode', '/rejtools', '/classhub', '/rejplanner', '/rejgames', '/rejmusic', '/rejmeme']
       .forEach((href) => assert.ok(header.includes('href="' + href + '"'), 'brak ' + href + ' w pasku'));
-    assert.ok(header.includes('data-island="assistant"'), 'brak RejAsystenta w pasku');
+    assert.ok(!header.includes('data-island="assistant"'), 'RejAsystent nie powinien być w topbarze');
     assert.ok(header.indexOf('href="/rejfile"') < header.indexOf('href="/rejshare"'), 'RejShare nie jest obok RejFile');
     assert.ok(header.indexOf('href="/rejcode"') < header.indexOf('href="/rejtools"'), 'RejCode nie jest obok narzędzi');
     assert.match(header, /href="\/rejfile" class="nav-icon-link nav-group-start"/, 'brak początku grupy transferu');
