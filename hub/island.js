@@ -936,6 +936,7 @@
               '<button type="button" class="rj-ai-chip" data-ask="Co potrafisz?">Co potrafisz?</button>' +
               '<button type="button" class="rj-ai-chip" data-ask="Co nowego w RejHubie?">Co nowego?</button>' +
               '<button type="button" class="rj-ai-chip" data-ask="Otwórz planer">Otwórz planer</button>' +
+              '<button type="button" class="rj-ai-chip" data-ask="Co mam dzisiaj?">Plan na dziś</button>' +
             "</div>" +
             '<div class="rj-chat-list rj-ai-list" id="rj-island-ai" role="log" aria-live="polite" aria-label="Rozmowa z RejAsystentem"></div>' +
             '<form class="rj-chat-form" id="rj-island-ai-form">' +
@@ -2180,6 +2181,40 @@
     return Number(parts[2]) + " " + (months[Number(parts[1]) - 1] || "") + " " + parts[0];
   }
 
+  function aiResolveDate(phrase) {
+    var value = norm(String(phrase || "")).trim().replace(/^(?:na|w|we|za)\s+/, "").replace(/^(?:w|we)\s+/, "");
+    var future = /^(?:przyszly|nastepny)\s+/.test(value);
+    value = value.replace(/^(?:(?:przyszly|nastepny|najblizszy|ten))\s+/, "");
+    if (/^(dzis|dzisiaj)$/.test(value)) return aiDayKey(0);
+    if (value === "jutro") return aiDayKey(1);
+    if (value === "pojutrze") return aiDayKey(2);
+
+    var iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (iso) {
+      var year = Number(iso[1]), month = Number(iso[2]), day = Number(iso[3]);
+      var date = new Date(year, month - 1, day);
+      if (year >= 1000 && year <= 9999 && date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day) return value;
+      return null;
+    }
+
+    var relative = /^(\d+)\s+(dni|dnia|dzien|tydzien|tygodnie|tygodni)$/.exec(value);
+    if (/^tydzien$/.test(value)) relative = [value, "1", "tydzien"];
+    if (relative) {
+      var amount = Number(relative[1]);
+      var offset = /tydzien|tygodnie|tygodni/.test(relative[2]) ? amount * 7 : amount;
+      return amount > 0 && offset <= 365 ? aiDayKey(offset) : null;
+    }
+
+    var weekdays = { "niedziela": 0, "niedziele": 0, "poniedzialek": 1, "wtorek": 2, "sroda": 3, "srode": 3, "czwartek": 4, "piatek": 5, "sobota": 6, "sobote": 6 };
+    if (Object.prototype.hasOwnProperty.call(weekdays, value)) {
+      var today = new Date().getDay();
+      var daysAhead = (weekdays[value] - today + 7) % 7;
+      if (future && daysAhead === 0) daysAhead = 7;
+      return aiDayKey(daysAhead);
+    }
+    return null;
+  }
+
   /* Jedna wiadomość w panelu: akapit (albo kilka) plus linki do stron.
      Wszystko przez textContent — treść od użytkownika nigdy nie trafia do
      HTML-a, więc nie da się wstrzyknąć znaczników. */
@@ -2229,7 +2264,7 @@
     return "Umiem:\n" +
       "• otwierać strony — np. „otwórz RejChat”, „pokaż gry”,\n" +
       "• przełączać motyw — „włącz jasny motyw”,\n" +
-      "• dodawać zadania — „dodaj zadanie kupić kawę na jutro”,\n" +
+      "• dodawać zadania na polskie daty — „dodaj zadanie kupić kawę w środę” albo „… za 3 dni”,\n" +
       "• sprawdzać plan dnia — „co mam dzisiaj” albo „co mam jutro”,\n" +
       "• szukać w serwisie — „szukaj sejf”,\n" +
       "• odpowiadać na pytania o RejHub i podpowiadać, gdzie co jest.\n" +
@@ -2375,11 +2410,19 @@
       var title = task[1];
       var date = aiDayKey(0);
       var when = "";
-      if (/\sna\s+(dziś|dzisiaj)\b/i.test(" " + title)) when = "dziś";
-      if (/\sna\s+jutro\b/i.test(" " + title)) { date = aiDayKey(1); when = "jutro"; }
-      var iso = /\sna\s+(\d{4}-\d{2}-\d{2})/.exec(" " + title);
-      if (iso) { date = iso[1]; when = aiLongDate(date); }
-      title = title.replace(/\s+na\s+(dziś|dzisiaj|jutro|\d{4}-\d{2}-\d{2}).*$/i, "").trim();
+      var normalizedTitle = norm(title).replace(/[.!?,;:]+$/, "");
+      var dateSuffix = /(?:^|\s)(?:(?:na|w|we|za)\s+)?(?:(?:w|we)\s+)?(?:(?:przyszly|nastepny|najblizszy|ten)\s+)?(?:dzis(?:iaj)?|jutro|pojutrze|\d{4}-\d{2}-\d{2}|\d+\s+(?:dni|dnia|dzien|tydzien|tygodnie|tygodni)|tydzien|tygodnie|tygodni|niedziela|niedziele|poniedzialek|wtorek|sroda|srode|czwartek|piatek|sobota|sobote)$/i.exec(normalizedTitle);
+      if (dateSuffix) {
+        var phrase = normalizedTitle.slice(dateSuffix.index).trim();
+        var resolvedDate = aiResolveDate(phrase);
+        if (!resolvedDate) {
+          aiReply("Nie rozpoznałem tej daty. Spróbuj np. „na piątek”, „w przyszły poniedziałek”, „za 3 dni” albo podaj datę RRRR-MM-DD.");
+          return true;
+        }
+        date = resolvedDate;
+        when = aiLongDate(date);
+        title = title.slice(0, dateSuffix.index).trim();
+      }
       if (title.length < 2) {
         aiReply("Podaj, co mam dodać — np. „dodaj zadanie kupić kawę na jutro”.");
         return true;
