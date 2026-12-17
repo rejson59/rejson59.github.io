@@ -5,6 +5,7 @@
   const KEY = 'rejcode.project.v1';
   const ACCOUNT_KEY = 'rejson_community_session_v1';
   const ACCOUNT_API = 'https://hzbqzfimtroixnldzjeq.supabase.co/rest/v1/rpc/';
+  const ZIP_MAX_BYTES = 5_000_000, ZIP_MAX_FILES = 128, ZIP_MAX_FILE_BYTES = 500_000, ZIP_MAX_TOTAL_BYTES = 3_000_000, ZIP_MAX_RATIO = 200;
   const ACCOUNT_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6YnF6ZmltdHJvaXhubGR6amVxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1OTYzOTEsImV4cCI6MjEwODE3MjM5MX0.oeZWOaNd6p3wZBZQQu3QWjRHlrkxV_BFQRNSN-6YntE';
   const starter = {
     'index.html': '<!doctype html>\n<html lang="pl">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Mój pierwszy projekt</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <main class="card">\n    <span class="eyebrow">REJCODE STARTER</span>\n    <h1>Cześć, świecie! <span>✦</span></h1>\n    <p>To jest Twój mały projekt. Zmień kod i uruchom podgląd.</p>\n    <button id="hello">Kliknij mnie</button>\n    <p id="message" aria-live="polite"></p>\n  </main>\n  <script src="app.js"></script>\n</body>\n</html>\n',
@@ -15,6 +16,13 @@
   const area = $('code-editor');
   const state = { files: {}, active: '', dirty: new Set(), editor: null, timer: 0, toastTimer: 0, opened: new Set(), project: 'Moj-projekt', suppressChange: false, cloud: {token:null, username:'', epoch:0, busy:false, dirty:false, rev:0, timer:0, activeId:null, updatedAt:null, activeName:'', projects:[]} };
   const safeName = (name) => String(name || '').replace(/\\/g, '/').split('/').filter((part) => part && part !== '.' && part !== '..').join('/').slice(0, 140);
+  function safeProjectPath(raw, allowDirectory=false) {
+    if(typeof raw!=='string'||!raw||raw.length>140||raw.includes('\\')||raw.startsWith('/')||/^[a-z]:/i.test(raw)||/[\u0000-\u001f\u007f]/.test(raw)) throw new Error('Archiwum zawiera niebezpieczną lub nieprawidłową ścieżkę pliku.');
+    const directory=allowDirectory&&raw.endsWith('/'), clean=directory?raw.slice(0,-1):raw;
+    const parts=clean.split('/');
+    if(!clean||parts.some(part=>!part||part==='.'||part==='..'||part.startsWith('.')||/[<>:"|?*]/.test(part)||/[. ]$/.test(part)||/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part)||part.length>100)) throw new Error('Archiwum zawiera niebezpieczną lub nieprawidłową ścieżkę pliku.');
+    return parts.join('/')+(directory?'/':'');
+  }
   const fileMode = (name) => {
     const ext = name.split('.').pop().toLowerCase();
     return ({html:'htmlmixed', htm:'htmlmixed', css:'css', js:'javascript', mjs:'javascript', cjs:'javascript', json:'javascript', md:'markdown', markdown:'markdown', py:'python'})[ext] || 'text/plain';
@@ -153,7 +161,7 @@
   }
   function exportZip() {
     syncEditor(); saveNow();
-    try { const bytes=fflate.zipSync(Object.fromEntries(Object.entries(state.files).map(([n,v])=>[n,fflate.strToU8(v)])),{level:6}); const blob=new Blob([bytes],{type:'application/zip'}); download(blob,projectName()+'.zip'); }
+    try { const bytes=projectZip(); if(bytes.length>ZIP_MAX_BYTES)throw new Error('Archiwum przekracza limit 5 MB.'); const blob=new Blob([bytes],{type:'application/zip'}); download(blob,projectName()+'.zip'); }
     catch (_) { toast('Nie udało się spakować projektu'); }
   }
   function download(blob,name) { const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
@@ -226,6 +234,7 @@
   }
   function projectZip() {
     syncEditor();
+    assertProjectLimits(state.files);
     return fflate.zipSync(Object.fromEntries(Object.entries(state.files).map(([name,text])=>[name,fflate.strToU8(text)])),{level:6});
   }
   function bytesToBase64(bytes) {
@@ -233,7 +242,7 @@
     return btoa(binary);
   }
   function base64ToBytes(value) {
-    if(typeof value!=='string'||value.length>7_000_000)throw new Error('Archiwum projektu jest nieprawidłowe lub za duże.');
+    if(typeof value!=='string'||value.length>6_666_668)throw new Error('Archiwum projektu jest nieprawidłowe lub za duże.');
     const binary=atob(value),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return bytes;
   }
   function scheduleCloudSave() {
@@ -271,8 +280,8 @@
     try {
       const data=await accountRpc('rejsejf_get',{p_id:item.id},token,2);if(epoch!==state.cloud.epoch||token!==state.cloud.token)return;
       if(!data||data.kind!=='file'||!data.title.startsWith('RejCode - ')||!data.title.toLowerCase().endsWith('.zip'))throw new Error('To nie jest archiwum RejCode.');
-      const bytes=base64ToBytes(data.content);checkZipSize(bytes);
-      const entries=fflate.unzipSync(bytes),files={};Object.entries(entries).forEach(([name,content])=>{if(!name.endsWith('/')&&content.length<=500_000){const text=fflate.strFromU8(content);if(!text.includes('\u0000'))files[name]=text;}});
+      const bytes=base64ToBytes(data.content);
+      const files=safeUnzip(bytes);
       setProject(files,data.title.slice(10,-4),true);state.cloud.activeId=data.id;state.cloud.updatedAt=data.updated_at;state.cloud.activeName=data.title.slice(10,-4);state.cloud.dirty=false;
       renderCloudProjects();cloudControls();cloudStatus('Otworzono „'+state.cloud.activeName+'”. Zmiany będą synchronizowane automatycznie.');
     } catch(error) { if(epoch===state.cloud.epoch)cloudStatus('Nie udało się otworzyć projektu: '+error.message); }
@@ -291,32 +300,117 @@
     finally { if(epoch===state.cloud.epoch){state.cloud.busy=false;cloudControls();} }
   }
   function checkZipSize(bytes) {
-    let end=-1; for (let i=bytes.length-22; i>=Math.max(0,bytes.length-65557); i--) if (bytes[i]===0x50&&bytes[i+1]===0x4b&&bytes[i+2]===0x05&&bytes[i+3]===0x06) { end=i; break; }
-    if (end<0) throw new Error('Nie znaleziono katalogu ZIP.');
-    const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength); const count=view.getUint16(end+10,true); const offset=view.getUint32(end+16,true);
-    if (count>128 || count===0xffff || offset===0xffffffff) throw new Error('ZIP zawiera zbyt wiele plików lub używa nieobsługiwanego formatu.');
-    let pos=offset,total=0;
+    if(!(bytes instanceof Uint8Array)||bytes.length<22||bytes.length>ZIP_MAX_BYTES) throw new Error('ZIP musi mieć maksymalnie 5 MB.');
+    const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    let end=-1;
+    for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65_557);i--) {
+      if(view.getUint32(i,true)===0x06054b50&&i+22+view.getUint16(i+20,true)===bytes.length){end=i;break;}
+    }
+    if(end<0) throw new Error('Nie znaleziono poprawnego katalogu ZIP.');
+    if(view.getUint16(end+4,true)!==0||view.getUint16(end+6,true)!==0||view.getUint16(end+8,true)!==view.getUint16(end+10,true)) throw new Error('Wieloczęściowe archiwa ZIP nie są obsługiwane.');
+    const count=view.getUint16(end+10,true),centralSize=view.getUint32(end+12,true),offset=view.getUint32(end+16,true);
+    if(count>ZIP_MAX_FILES||count===0xffff||centralSize===0xffffffff||offset===0xffffffff) throw new Error('ZIP zawiera zbyt wiele plików lub używa nieobsługiwanego formatu.');
+    const centralEnd=offset+centralSize;
+    if(centralEnd<offset||centralEnd>end) throw new Error('Uszkodzony katalog ZIP.');
+    let pos=offset,total=0; const localOffsets=new Set(),seenNames=new Set(),entries=[];
     for(let i=0;i<count;i++) {
-      if(pos+46>bytes.length||view.getUint32(pos,true)!==0x02014b50) throw new Error('Uszkodzony katalog ZIP.');
-      const flags=view.getUint16(pos+8,true), compressed=view.getUint32(pos+20,true), expanded=view.getUint32(pos+24,true);
-      const nameLen=view.getUint16(pos+28,true), extraLen=view.getUint16(pos+30,true), commentLen=view.getUint16(pos+32,true);
-      if(flags&1||expanded===0xffffffff||compressed===0xffffffff) throw new Error('ZIP jest zaszyfrowany lub używa nieobsługiwanego formatu.');
-      total+=expanded; if(expanded>500_000||total>3_000_000) throw new Error('Projekt ZIP przekracza limit 3 MB po rozpakowaniu.');
-      pos+=46+nameLen+extraLen+commentLen; if(pos>bytes.length) throw new Error('Uszkodzony katalog ZIP.');
+      if(pos+46>centralEnd||view.getUint32(pos,true)!==0x02014b50) throw new Error('Uszkodzony katalog ZIP.');
+      const flags=view.getUint16(pos+8,true),method=view.getUint16(pos+10,true),compressed=view.getUint32(pos+20,true),expanded=view.getUint32(pos+24,true);
+      const nameLen=view.getUint16(pos+28,true),extraLen=view.getUint16(pos+30,true),commentLen=view.getUint16(pos+32,true),localOffset=view.getUint32(pos+42,true);
+      const allowedFlags=0x0808|(method===8?0x0006:0);
+      if(!nameLen||nameLen>512||(flags&~allowedFlags)||![0,8].includes(method)||expanded===0xffffffff||compressed===0xffffffff||localOffset===0xffffffff) throw new Error('ZIP jest zaszyfrowany lub używa nieobsługiwanego formatu.');
+      const next=pos+46+nameLen+extraLen+commentLen;
+      if(next>centralEnd||localOffsets.has(localOffset)||localOffset+30>offset||view.getUint32(localOffset,true)!==0x04034b50) throw new Error('Uszkodzony katalog ZIP.');
+      const nameBytes=bytes.subarray(pos+46,pos+46+nameLen);
+      if(!(flags&0x0800)&&nameBytes.some(byte=>byte>0x7f)) throw new Error('ZIP używa nieobsługiwanej nazwy pliku.');
+      let rawName;
+      try { rawName=typeof TextDecoder==='function'?new TextDecoder('utf-8',{fatal:true}).decode(nameBytes):fflate.strFromU8(nameBytes); } catch (_) { throw new Error('ZIP zawiera nazwę pliku w nieprawidłowym kodowaniu.'); }
+      const name=safeProjectPath(rawName,true),directory=name.endsWith('/'),key=directory?name.slice(0,-1):name;
+      if(seenNames.has(key)) throw new Error('ZIP zawiera powtórzoną ścieżkę pliku.');
+      seenNames.add(key);
+      localOffsets.add(localOffset);
+      const localFlags=view.getUint16(localOffset+6,true),localMethod=view.getUint16(localOffset+8,true),localNameLen=view.getUint16(localOffset+26,true),localExtraLen=view.getUint16(localOffset+28,true),dataStart=localOffset+30+localNameLen+localExtraLen;
+      if(localFlags!==flags||localMethod!==method||localNameLen!==nameLen||dataStart+compressed>offset) throw new Error('Uszkodzone dane pliku w ZIP.');
+      for(let j=0;j<nameLen;j++) if(bytes[localOffset+30+j]!==nameBytes[j]) throw new Error('Nazwy plików w ZIP nie są zgodne.');
+      if(method===0&&compressed!==expanded) throw new Error('Rozmiar wpisu ZIP jest niespójny.');
+      if(directory&&expanded!==0) throw new Error('Nieprawidłowy wpis katalogu w ZIP.');
+      if(expanded>ZIP_MAX_FILE_BYTES) throw new Error('Plik w ZIP przekracza limit 500 KB.');
+      total+=expanded;
+      if(total>ZIP_MAX_TOTAL_BYTES) throw new Error('Projekt ZIP przekracza limit 3 MB po rozpakowaniu.');
+      if(expanded>65_536&&(!compressed||expanded/compressed>ZIP_MAX_RATIO)) throw new Error('ZIP ma podejrzanie wysoki współczynnik kompresji.');
+      entries.push({name,directory,method,compressed,expanded,dataStart});
+      pos=next;
+    }
+    if(pos!==centralEnd) throw new Error('Nieprawidłowy lub rozszerzony katalog ZIP.');
+    return entries;
+  }
+  function safeUnzip(bytes) {
+    const entries=checkZipSize(bytes),files={}; let total=0;
+    for(const entry of entries) {
+      if(entry.directory) continue;
+      let data;
+      if(entry.method===0) data=bytes.subarray(entry.dataStart,entry.dataStart+entry.compressed);
+      else {
+        let expanded=0; const chunks=[];
+        const inflater=new fflate.Inflate({},(chunk)=>{
+          if(!chunk||!chunk.length)return;
+          expanded+=chunk.length;
+          if(expanded>ZIP_MAX_FILE_BYTES) throw new Error('Rzeczywisty rozmiar pliku ZIP przekracza limit 500 KB.');
+          chunks.push(new Uint8Array(chunk));
+        });
+        const chunkSize=64,end=entry.dataStart+entry.compressed;
+        for(let pos=entry.dataStart;pos<end;pos+=chunkSize) inflater.push(bytes.subarray(pos,Math.min(end,pos+chunkSize)),Math.min(end,pos+chunkSize)===end);
+        if(entry.compressed===0) throw new Error('Pusty strumień DEFLATE w ZIP.');
+        if(expanded!==entry.expanded) throw new Error('Rozmiar rozpakowanego pliku nie zgadza się z katalogiem ZIP.');
+        data=new Uint8Array(expanded);let offset=0;
+        for(const part of chunks){data.set(part,offset);offset+=part.length;}
+      }
+      if(data.length!==entry.expanded||data.length>ZIP_MAX_FILE_BYTES) throw new Error('Rozmiar rozpakowanego pliku nie zgadza się z katalogiem ZIP.');
+      total+=data.length;
+      if(total>ZIP_MAX_TOTAL_BYTES) throw new Error('Projekt ZIP przekracza limit 3 MB po rozpakowaniu.');
+      const text=fflate.strFromU8(data);
+      if(!text.includes('\u0000')) files[entry.name]=text;
+    }
+    if(!Object.keys(files).length) throw new Error('ZIP nie zawiera plików tekstowych do edycji.');
+    return files;
+  }
+  function assertProjectLimits(files) {
+    const names=Object.keys(files);
+    if(names.length>ZIP_MAX_FILES) throw new Error('Projekt przekracza limit 128 plików.');
+    let total=0;
+    for(const name of names) {
+      safeProjectPath(name,false);
+      const value=files[name];
+      if(typeof value!=='string') throw new Error('Projekt zawiera nieprawidłową zawartość pliku.');
+      const size=value.length*2;
+      if(size>ZIP_MAX_FILE_BYTES) throw new Error('Plik przekracza limit 500 KB.');
+      total+=size;
+      if(total>ZIP_MAX_TOTAL_BYTES) throw new Error('Projekt przekracza limit 3 MB po rozpakowaniu.');
     }
   }
   function importZip(file) {
-    if (!file || file.size > 5_000_000) { toast('ZIP może mieć maksymalnie 5 MB'); return; }
+    if (!file || file.size > ZIP_MAX_BYTES) { toast('ZIP może mieć maksymalnie 5 MB'); return; }
     file.arrayBuffer().then(buf => {
-      const bytes=new Uint8Array(buf); checkZipSize(bytes);
-      const entries=fflate.unzipSync(bytes); const files={};
-      Object.entries(entries).forEach(([name,data])=>{if(name.endsWith('/')||data.length>500_000)return;const content=fflate.strFromU8(data);if(!content.includes('\u0000'))files[name]=content;});
+      const files=safeUnzip(new Uint8Array(buf));
       setProject(files,file.name.replace(/\.zip$/i,''));
     }).catch(e=>toast(e.message||'Nie udało się odczytać ZIP'));
   }
   function importFiles(list) {
-    const files={...state.files}; const jobs=Array.from(list).slice(0,128).filter(f=>f.size<500_000).map(file=>file.text().then(text=>{const name=safeName(file.webkitRelativePath||file.name);if(name&&!name.split('/').some(p=>p.startsWith('.')))files[name]=text;}));
-    Promise.all(jobs).then(()=>setProject(files,state.project)).catch(e=>toast(e.message||'Nie udało się dodać plików'));
+    const selected=Array.from(list||[]);
+    if(selected.length>ZIP_MAX_FILES){toast('Możesz dodać maksymalnie 128 plików naraz');return;}
+    let total=0;const names=new Set();
+    try {
+      for(const file of selected) {
+        if(file.size>ZIP_MAX_FILE_BYTES)throw new Error('Pojedynczy plik może mieć maksymalnie 500 KB.');
+        total+=file.size;if(total>ZIP_MAX_TOTAL_BYTES)throw new Error('Łączny rozmiar dodawanych plików nie może przekroczyć 3 MB.');
+        const name=safeProjectPath(file.webkitRelativePath||file.name,false);
+        if(names.has(name))throw new Error('Wybrane pliki zawierają powtórzoną ścieżkę.');
+        names.add(name);
+      }
+    } catch(error) { toast(error.message);return; }
+    const files={...state.files};
+    Promise.all(selected.map(file=>file.text().then(text=>{const name=safeProjectPath(file.webkitRelativePath||file.name,false);if(!name.split('/').some(part=>part.startsWith('.')))files[name]=text;})))
+      .then(()=>setProject(files,state.project)).catch(e=>toast(e.message||'Nie udało się dodać plików'));
   }
   function clearProject() { if (!window.confirm('Usunąć zapisany lokalnie projekt RejCode?')) return; localStorage.removeItem(KEY); setProject(starter,'Moj-projekt'); toast('Projekt wyczyszczono'); }
   function load() {
@@ -326,7 +420,7 @@
   }
   $('new-project').addEventListener('click',()=>{if(window.confirm('Utworzyć nowy projekt? Bieżący lokalny projekt zostanie zastąpiony.'))setProject(starter,'Moj-projekt');});
   $('empty-new').addEventListener('click',addFile); $('add-file').addEventListener('click',addFile);
-  $('open-project').addEventListener('click',()=>{if(window.confirm('Wczytanie ZIP zastąpi bieżący projekt w tej przeglądarce. Kontynuować?'))$('zip-input').click();}); $('zip-input').addEventListener('change',e=>{importZip(e.target.files[0]);e.target.value='';});
+  $('open-project').addEventListener('click',()=>{if(window.confirm('Wczytanie ZIP zastąpi bieżący projekt. Dla bezpieczeństwa: archiwum do 5 MB, maks. 128 wpisów, 500 KB na plik i 3 MB łącznie po rozpakowaniu. Kontynuować?'))$('zip-input').click();}); $('zip-input').addEventListener('change',e=>{importZip(e.target.files[0]);e.target.value='';});
   $('import-files').addEventListener('click',()=>$('files-input').click()); $('activity-upload').addEventListener('click',()=>$('files-input').click()); $('files-input').addEventListener('change',e=>{importFiles(e.target.files);e.target.value='';});
   $('export-zip').addEventListener('click',exportZip); $('rename-file').addEventListener('click',renameFile); $('delete-file').addEventListener('click',deleteFile); $('save-file').addEventListener('click',saveNow); $('run-code').addEventListener('click',run); $('refresh-preview').addEventListener('click',run); $('clear-project').addEventListener('click',clearProject);
   document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',()=>showPanel(b.dataset.panel)));

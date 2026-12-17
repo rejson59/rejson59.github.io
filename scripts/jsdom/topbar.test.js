@@ -99,11 +99,15 @@ function headerOf(html) {
 
   check('topbar pokazuje wszystkie aplikacje RejHuba — nic nie chowa się w „Więcej”', () => {
     const header = headers[0].header;
-    ['/rejchat', '/rejfile', '/rejsejf', '/rejtools', '/classhub', '/rejplanner', '/rejgames', '/rejmusic', '/rejmeme']
+    ['/rejchat', '/rejfile', '/rejshare', '/rejsejf', '/rejcode', '/rejtools', '/classhub', '/rejplanner', '/rejgames', '/rejmusic', '/rejmeme']
       .forEach((href) => assert.ok(header.includes('href="' + href + '"'), 'brak ' + href + ' w pasku'));
     assert.ok(header.includes('data-island="assistant"'), 'brak RejAsystenta w pasku');
+    assert.ok(header.indexOf('href="/rejfile"') < header.indexOf('href="/rejshare"'), 'RejShare nie jest obok RejFile');
+    assert.ok(header.indexOf('href="/rejcode"') < header.indexOf('href="/rejtools"'), 'RejCode nie jest obok narzędzi');
+    assert.match(header, /href="\/rejfile" class="nav-icon-link nav-group-start"/, 'brak początku grupy transferu');
+    assert.match(header, /href="\/rejcode" class="nav-icon-link nav-group-start"/, 'brak początku grupy tworzenia');
     const more = header.slice(header.indexOf('<details class="nav-more"'));
-    ['/rejplanner', '/rejgames', '/rejmusic', '/rejmeme'].forEach((href) => {
+    ['/rejfile', '/rejshare', '/rejcode', '/rejplanner', '/rejgames', '/rejmusic', '/rejmeme'].forEach((href) => {
       assert.ok(more.indexOf('href="' + href + '"') < 0, href + ' nadal schowany w „Więcej”');
     });
   });

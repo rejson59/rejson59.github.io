@@ -361,14 +361,17 @@ html { -webkit-tap-highlight-color: transparent; }
   color: var(--mut);
   text-decoration: none;
   cursor: pointer;
-  font: 600 8.5px/1.1 "Inter", sans-serif;
-  letter-spacing: .05em;
-  text-transform: uppercase;
+  font: 600 9.5px/1.15 "Inter", sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
   transition: color .3s var(--spring), background .3s var(--spring), border-color .3s var(--spring), transform .3s var(--spring);
 }
 .nav-icon-link .ui-icon { width: 19px; height: 19px; stroke-width: 1.7; }
 .nav-icon-link:hover { color: var(--ink); background: var(--panel-3); transform: translateY(-1px); }
 .nav-icon-link:active { transform: scale(.94); }
+.nav-icon-link[aria-current="page"] { color: var(--acc-strong); background: var(--panel-3); border-color: var(--line-strong); }
+.site-nav > .nav-group-start { margin-left: 4px; padding-left: 10px; border-left-color: var(--line-strong); border-radius: 0 var(--r-ctl) var(--r-ctl) 0; }
 
 .nav-more { position: static; }
 .nav-more > summary {
@@ -382,9 +385,10 @@ html { -webkit-tap-highlight-color: transparent; }
   border-radius: var(--r-ctl);
   border: 1px solid transparent;
   color: var(--mut);
-  font: 600 8.5px/1.1 "Inter", sans-serif;
-  letter-spacing: .05em;
-  text-transform: uppercase;
+  font: 600 9.5px/1.15 "Inter", sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
   cursor: pointer;
   transition: color .3s var(--spring), background .3s var(--spring);
 }
@@ -449,6 +453,15 @@ html { -webkit-tap-highlight-color: transparent; }
 .hamburger-btn[aria-expanded="true"] .hamburger-bar:nth-child(2) { opacity: 0; transform: scaleX(.5); }
 .hamburger-btn[aria-expanded="true"] .hamburger-bar:nth-child(3) { transform: translateY(-5.8px) rotate(-45deg); }
 
+@media (min-width: 1181px) and (max-width: 1360px) {
+  .header-inner { gap: 6px; }
+  .header-right { gap: 4px; }
+  .site-nav { gap: 0; }
+  .nav-icon-link { min-width: 42px; padding-inline: 4px; font-size: 9px; }
+  .site-nav > .nav-group-start { margin-left: 2px; padding-left: 7px; }
+  .nav-icon-link .ui-icon { width: 18px; height: 18px; }
+}
+
 @media (max-width: 1180px) {
   .site-nav {
     display: none;
@@ -491,6 +504,7 @@ html { -webkit-tap-highlight-color: transparent; }
     text-transform: none;
     justify-content: flex-start;
   }
+  .site-nav > .nav-group-start { margin-left: 0; border-left-color: transparent; border-radius: var(--r-ctl); }
   .site-nav .nav-more > summary {
     display: inline-flex;
     flex-direction: row;

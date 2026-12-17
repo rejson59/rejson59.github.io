@@ -17,6 +17,27 @@
     flex-wrap: wrap !important;
     gap: 4px !important;
   }
-  body .site-nav .nav-icon-link { flex-direction: column !important; padding: 6px !important; }
+  body .site-nav .nav-icon-link {
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    gap: 7px !important;
+    padding: 8px 10px !important;
+    font: 600 12px/1.2 "Inter", sans-serif !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+  }
+  body .site-nav > .nav-group-start {
+    margin-left: 0 !important;
+    border-left-color: transparent !important;
+  }
+  body .site-nav .nav-more > summary {
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    gap: 7px !important;
+    padding: 8px 10px !important;
+    font: 600 12px/1.2 "Inter", sans-serif !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+  }
   body .hamburger-btn { display: none !important; }
 }
