@@ -48,6 +48,13 @@ const markup = '<!doctype html><html lang="pl"><head></head><body>' +
   input.dispatchEvent(new window.Event('input', { bubbles: true }));
   assert.ok(window.document.querySelector('.rj-command-empty'), 'brak wyników ma czytelny komunikat');
 
+  input.value = 'społeczność';
+  input.dispatchEvent(new window.Event('input', { bubbles: true }));
+  const communityResults = Array.from(window.document.querySelectorAll('.rj-command-result'));
+  assert.ok(communityResults.some(result => /^RejChat/.test(result.textContent)), 'społeczność prowadzi bezpośrednio do RejChatu');
+  assert.ok(!communityResults.some(result => /^Społeczność/.test(result.textContent)), 'nie ma osobnego, przestarzałego wpisu społeczności');
+  assert.doesNotMatch(communityResults.map(result => result.textContent).join(' '), /Wpisy/, 'nie zapowiada usuniętych wpisów');
+
   window.document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   assert.equal(overlay.hidden, true, 'Escape zamyka paletę');
   assert.ok(!window.document.documentElement.classList.contains('rj-command-open'), 'po zamknięciu odblokowuje się przewijanie');
