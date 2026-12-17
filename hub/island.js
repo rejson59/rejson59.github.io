@@ -1381,6 +1381,16 @@
     });
   }
 
+  function openAssistant() {
+    apply("assistant");
+    window.setTimeout(function () {
+      var input = byId("rj-island-ai-input");
+      if (input && state === "assistant") {
+        try { input.focus(); } catch (error) { /* bez fokusu też działa */ }
+      }
+    }, 260);
+  }
+
   function paint(name) {
     if (name === "chat") {
       stopChatPoll();
@@ -3146,15 +3156,8 @@
       if (!trigger) return;
       event.preventDefault();
       var wanted = trigger.getAttribute("data-island");
-      apply(VIEWS[wanted] ? wanted : "assistant");
-      if (wanted === "assistant") {
-        window.setTimeout(function () {
-          var input = byId("rj-island-ai-input");
-          if (input && state === "assistant") {
-            try { input.focus(); } catch (error) { /* bez fokusu też działa */ }
-          }
-        }, 260);
-      }
+      if (wanted === "assistant") openAssistant();
+      else apply(VIEWS[wanted] ? wanted : "assistant");
     });
 
     function handleClick(event) {
@@ -3749,6 +3752,7 @@
 
   window.RejIsland = {
     open: apply,
+    openAssistant: openAssistant,
     close: close,
     collapse: collapse,
     expand: expand,

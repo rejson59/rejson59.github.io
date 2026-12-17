@@ -1,7 +1,7 @@
 /* © 2026 rejson59 — wszystkie prawa zastrzeżone / all rights reserved.
    Licencja: /LICENSE, /licencja */
 /*!
- * RejHub 2.0 — wspólna obsługa topbaru (v11).
+ * RejHub 2.0 — wspólna obsługa topbaru (v12).
  *
  * Jeden binder dla wszystkich podstron: menu mobilne, panel „Więcej”, Escape
  * i podświetlenie bieżącej strony. Znaczniki są identyczne w każdej podstronie
@@ -292,6 +292,10 @@
     function activate(entry) {
       close();
       if (entry.action === "assistant") {
+        if (window.RejIsland && typeof window.RejIsland.openAssistant === "function") {
+          window.RejIsland.openAssistant();
+          return;
+        }
         var assistant = document.querySelector('[data-island="assistant"]');
         if (assistant) assistant.click();
         return;

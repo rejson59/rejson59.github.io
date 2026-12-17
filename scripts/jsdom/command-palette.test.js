@@ -8,7 +8,7 @@ const root = path.join(__dirname, '../..');
 const source = fs.readFileSync(path.join(root, 'js/shared-topbar.js'), 'utf8');
 const markup = '<!doctype html><html lang="pl"><head></head><body>' +
   '<header class="rj-shared-header"><div class="header-right"><a class="rj-home-link" href="/">Dom</a></div></header>' +
-  '<main><button data-island="assistant">Asystent</button></main></body></html>';
+  '<main></main></body></html>';
 
 (async function () {
   const dom = new JSDOM(markup, { url: 'https://rejhub.vercel.app/', runScripts: 'outside-only', pretendToBeVisual: true });
@@ -51,6 +51,17 @@ const markup = '<!doctype html><html lang="pl"><head></head><body>' +
   window.document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   assert.equal(overlay.hidden, true, 'Escape zamyka paletę');
   assert.ok(!window.document.documentElement.classList.contains('rj-command-open'), 'po zamknięciu odblokowuje się przewijanie');
+
+  let assistantOpened = false;
+  window.RejIsland = { openAssistant: () => { assistantOpened = true; } };
+  trigger.click();
+  input.value = 'asystent';
+  input.dispatchEvent(new window.Event('input', { bubbles: true }));
+  const assistantResult = window.document.querySelector('.rj-command-result');
+  assert.match(assistantResult.textContent, /RejAsystent/);
+  assistantResult.click();
+  assert.equal(assistantOpened, true, 'paleta otwiera asystenta przez API wyspy nawet bez przycisku na stronie');
+  assert.equal(overlay.hidden, true, 'uruchomienie asystenta zamyka paletę');
 
   dom.window.close();
   console.log('✔ command-palette.test.js — wyszukiwanie globalne i obsługa klawiatury');
