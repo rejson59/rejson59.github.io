@@ -5,9 +5,8 @@
  *
  * Sprawdzają to, czego nie widać w statycznym teście HTML:
  *  - pasek postępu: kroki, monotoniczność, limit 90%, dobicie, reset,
- *  - kolejność zdarzeń przy chowaniu nakładki,
- *  - nakładka NIE MOŻE zostać na ekranie (ani zamarznąć w połowie znikania),
- *  - pasek NIE MOŻE się cofać przy przejściu na podstronę,
+ *  - nakładka nie blokuje treści po sparsowaniu DOM,
+ *  - nawigacja pozostaje natywna i nie pokazuje przejściowego loadera,
  *  - podglądy: maszyna stanów, bramka loadera, start pojedynczo,
  *  - słabe urządzenie: zastój wątku, wolne klatki.
  */
@@ -136,55 +135,32 @@ function mk(html, evalBoot, evalLoader) {
     check("complete(true) → klasa is-instant", bar.classList.contains("is-instant"), bar.className);
   }
 
-  console.log("\n=== B. CHOWANIE NAKŁADKI: KOLEJNOŚĆ I SPRZĄTANIE ===");
+  console.log("\n=== B. SZYBKIE ODSŁONIĘCIE STRONY ===");
   {
     const d = mk(overlayHtml, true, LOADER);
-    const w = d.window, doc = w.document;
+    const doc = d.window.document;
     const ov = doc.getElementById("rj-page-loader");
-    const events = [];
-    new w.MutationObserver(() => {
-      if (ov.classList.contains("is-hidden")) events.push("hidden");
-    }).observe(ov, { attributes: true, attributeFilter: ["class"] });
-    const wrap = (name) => {
-      const fn = w.RJProgress[name];
-      w.RJProgress[name] = function () { events.push(name); return fn.apply(this, arguments); };
-    };
-    wrap("complete"); wrap("reset");
-
-    w.dispatchEvent(new w.Event("load"));
-    await wait(4400);
-    console.log("   kolejność:", events.join(" → "));
-    check("complete przed ukryciem", events.indexOf("complete") > -1 && events.indexOf("complete") < events.indexOf("hidden"), events.join(","));
-    check("nakładka ukryta", ov.classList.contains("is-hidden"));
-    check("nakładka znika z układu (nie może zakrywać strony)", ov.style.display === "none", "display=" + (ov.style.display || "brak"));
-    check("pasek nie jest zerowany po ukryciu", !events.includes("reset"), events.join(","));
+    check("treść odsłonięta od razu", !doc.documentElement.classList.contains("rj-booting"));
+    check("overlay schowany bez oczekiwania na load", ov.classList.contains("is-hidden") && ov.style.display === "none");
+    check("fast boot oznaczony dla page-reveal", doc.documentElement.classList.contains("rj-fast-boot"));
   }
 
-  console.log("\n=== C. PRZEJŚCIE NA PODSTRONĘ NIE COFA PASKA ===");
+  console.log("\n=== C. NATYWNA NAWIGACJA BEZ EKRANU PRZEJŚCIOWEGO ===");
   {
     const d = mk(overlayHtml, true, LOADER);
     const w = d.window, doc = w.document;
     const ov = doc.getElementById("rj-page-loader");
-    const fill = doc.querySelector(".rj-progress-fill");
-
-    w.dispatchEvent(new w.Event("load"));
-    await wait(2700);
-
-    const samples = [];
-    const timer = setInterval(() => samples.push({ v: scale(fill), shown: ov.classList.contains("is-shown") }), 40);
     const link = doc.createElement("a");
     link.setAttribute("href", "/classhub");
     doc.body.appendChild(link);
+    let wasIntercepted = null;
+    doc.addEventListener("click", function (event) {
+      wasIntercepted = event.defaultPrevented;
+      event.preventDefault(); /* blokuje wyłącznie prawdziwe przejście jsdom */
+    });
     link.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
-    await wait(900);
-    clearInterval(timer);
-
-    console.log("   wartości:", samples.filter((s) => s.shown).map((s) => s.v.toFixed(2)).join(" "));
-    check("pasek zostaje pełny przy przejściu",
-      samples.filter((s) => s.shown).every((s) => s.v > 0.9),
-      "min=" + Math.min.apply(null, samples.filter((s) => s.shown).map((s) => s.v)).toFixed(2));
-    check("nakładka wraca do układu przy pokazaniu", ov.style.display !== "none", "display=" + (ov.style.display || "brak"));
-    check("nakładka jest pokazana", ov.classList.contains("is-shown") && !ov.classList.contains("is-hidden"), cls(ov));
+    check("klik nie jest przechwycony przez loader", wasIntercepted === false);
+    check("klik nie pokazuje nakładki", ov.style.display === "none" && ov.classList.contains("is-hidden"));
   }
 
   console.log("\n=== D. NIKT NIE PAUZUJE ANIMACJI SAMEJ NAKŁADKI ===");
@@ -238,32 +214,17 @@ function mk(html, evalBoot, evalLoader) {
     const p = d.window.document.querySelector(".card-preview");
     const iframe = p.querySelector("iframe");
     d.window.RJLoader.mountPreview(p);
-    check("pod loaderem iframe nie startuje", !iframe.getAttribute("src"));
-    check("zapamiętano chęć montowania", p._rjWantMount === true);
+    check("podgląd nie jest blokowany sztucznym loaderem", p._rjWantMount === false);
     d.window.dispatchEvent(new d.window.Event("load"));
     await wait(3000);
-    check("po zniknięciu loadera iframe startuje", !!iframe.getAttribute("src"));
+    check("iframe startuje w kolejce oszczędzającej zasoby", !!iframe.getAttribute("src"));
   }
   {
-    const slow = new JSDOM("<!doctype html><html><body>" + overlayHtml + "</body></html>", {
-      url: "https://rejson59.github.io/", runScripts: "outside-only", pretendToBeVisual: true
-    });
-    let t = 0;
-    slow.window.requestAnimationFrame = (fn) => { t += 40; setTimeout(() => fn(t), 0); };
-    slow.window.Element.prototype.animate = undefined;
-    slow.window.eval(LOADER);
-    await wait(140);
-    check("25 fps → tryb lite", slow.window.document.getElementById("rj-page-loader").classList.contains("rj-loader--lite"));
-
-    const fast = new JSDOM("<!doctype html><html><body>" + overlayHtml + "</body></html>", {
-      url: "https://rejson59.github.io/", runScripts: "outside-only", pretendToBeVisual: true
-    });
-    let t2 = 0;
-    fast.window.requestAnimationFrame = (fn) => { t2 += 16; setTimeout(() => fn(t2), 0); };
-    fast.window.Element.prototype.animate = undefined;
-    fast.window.eval(LOADER);
-    await wait(140);
-    check("60 fps → bez trybu lite", !fast.window.document.getElementById("rj-page-loader").classList.contains("rj-loader--lite"));
+    const d = mk(overlayHtml, true, LOADER_FAST);
+    const html = d.window.document.documentElement;
+    check("tryb startowy nie uruchamia pomiaru klatek dla loadera", html.classList.contains("rj-fast-boot"));
+    check("overlay zdjęty z renderowania", d.window.document.getElementById("rj-page-loader").style.display === "none");
+    d.window.close();
   }
 
   console.log("\n=== F. PODGLĄDY: MASZYNA STANÓW (bez regresji) ===");
@@ -405,27 +366,18 @@ function mk(html, evalBoot, evalLoader) {
     if (!wynik) {
       console.log("  (pominięte — brak serwera na :8000; uruchom `python3 scripts/preview-server.py`)");
     } else {
-      if (!wynik.dom.window.RJProgress) {
-        console.log("  (kolejka zasobów jsdom nie wystartowała — powtarzam załadunek raz)");
+      if (!wynik.dom.window.RJLoader) {
+        console.log("  (skrypt główny nie wystartował — powtarzam załadunek raz)");
         wynik.dom.window.close();
         wynik = await zebrany();
       }
-      const { dom, ov, seen } = wynik;
+      const { dom, ov } = wynik;
       const w = dom.window, doc = w.document;
-      check("markup paska w DOM", !!doc.querySelector(".rj-progress") && !!doc.querySelector(".rj-progress-fill"));
-      check("kontroler wystawiony", !!(w.RJProgress && w.RJProgress.set));
-      const hiddenAt = seen.findIndex((s) => s.hidden);
-      const cycle = (hiddenAt > -1 ? seen.slice(0, hiddenAt + 1) : seen).map((s) => s.v);
-      console.log("   przebieg:", seen.map((s) => s.v.toFixed(2)).join(" "));
-      check("pasek ruszył", cycle.some((v) => v > 0.02));
-      check("monotoniczny", cycle.every((v, i) => i === 0 || v >= cycle[i - 1] - 0.0001));
-      check("nigdy > 100%", cycle.every((v) => v <= 1.0001));
-      check("nakładka schowana", hiddenAt > -1);
-      // Zdejmowanie z układu następuje 600 ms po rozpoczęciu zanikania,
-      // które przy opóźnionych zasobach może zacząć się tuż przed końcem próbki.
-      if (hiddenAt > -1 && ov.style.display !== "none") await wait(750);
-      check("nakładka zdjęta z układu", ov.style.display === "none", "display=" + (ov.style.display || "brak"));
-      check("pasek pełny przed schowaniem", hiddenAt > -1 && seen[hiddenAt].v > 0.98);
+      check("loader nie tworzy kontrolera bezużytecznego paska", !w.RJProgress);
+      check("nakładka ukryta bez oczekiwania na load", ov.classList.contains("is-hidden"));
+      check("nakładka zdjęta z układu od razu", ov.style.display === "none", "display=" + (ov.style.display || "brak"));
+      check("treść widoczna bez intro", !doc.documentElement.classList.contains("rj-booting"));
+      check("flaga szybkiego startu", doc.documentElement.classList.contains("rj-fast-boot"));
       check("loader.js załadowany", !!(w.RJLoader && w.RJLoader.scan));
       try { dom.window.close(); } catch (error) { /* okno już zamknięte */ }
     }

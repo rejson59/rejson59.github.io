@@ -125,11 +125,247 @@
     }
   }
 
+  /* Wyszukiwanie globalne: jedna szybka droga do aplikacji i głównych stron.
+     Nie wymaga serwera ani dodatkowego bundlera; lista jest trzymana lokalnie. */
+  function setupCommandPalette() {
+    var header = document.querySelector(".rj-shared-header");
+    var right = header && header.querySelector(".header-right");
+    if (!right || document.querySelector(".rj-command")) return;
+
+    var css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = "/css/platform-navigation.css?v=2";
+    document.head.appendChild(css);
+
+    var trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "rj-command-trigger";
+    trigger.setAttribute("aria-label", "Szukaj aplikacji i stron RejHuba");
+    trigger.setAttribute("aria-keyshortcuts", "Control+K Meta+K");
+
+    var icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    icon.setAttribute("viewBox", "0 0 24 24");
+    icon.setAttribute("aria-hidden", "true");
+    icon.setAttribute("focusable", "false");
+    icon.innerHTML = '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/>';
+    trigger.appendChild(icon);
+    var triggerLabel = document.createElement("span");
+    triggerLabel.className = "rj-command-trigger-label";
+    triggerLabel.textContent = "Szukaj";
+    trigger.appendChild(triggerLabel);
+    var shortcut = document.createElement("kbd");
+    shortcut.className = "rj-command-shortcut";
+    shortcut.textContent = "Ctrl K";
+    trigger.appendChild(shortcut);
+    var menuButton = right.querySelector(".hamburger-btn");
+    right.insertBefore(trigger, menuButton || null);
+
+    var overlay = document.createElement("div");
+    overlay.className = "rj-command";
+    overlay.hidden = true;
+    overlay.setAttribute("aria-hidden", "true");
+    var panel = document.createElement("section");
+    panel.className = "rj-command-panel";
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "true");
+    panel.setAttribute("aria-labelledby", "rj-command-title");
+    var title = document.createElement("h2");
+    title.id = "rj-command-title";
+    title.className = "rj-command-title";
+    title.textContent = "Dokąd chcesz przejść?";
+    var searchWrap = document.createElement("label");
+    searchWrap.className = "rj-command-search";
+    var searchIcon = icon.cloneNode(true);
+    searchIcon.setAttribute("aria-hidden", "true");
+    searchWrap.appendChild(searchIcon);
+    var input = document.createElement("input");
+    input.type = "search";
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    input.placeholder = "Szukaj aplikacji, funkcji lub strony…";
+    input.setAttribute("aria-label", "Szukaj aplikacji, funkcji lub strony");
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-autocomplete", "list");
+    input.setAttribute("aria-haspopup", "listbox");
+    input.setAttribute("aria-expanded", "false");
+    input.setAttribute("aria-controls", "rj-command-results");
+    searchWrap.appendChild(input);
+    var results = document.createElement("div");
+    results.id = "rj-command-results";
+    results.className = "rj-command-results";
+    results.setAttribute("role", "listbox");
+    results.setAttribute("aria-label", "Wyniki wyszukiwania");
+    var footer = document.createElement("div");
+    footer.className = "rj-command-footer";
+    footer.textContent = "↑ ↓ wybierz   ·   Enter otwórz   ·   Esc zamknij";
+    panel.appendChild(title);
+    panel.appendChild(searchWrap);
+    panel.appendChild(results);
+    panel.appendChild(footer);
+    overlay.appendChild(panel);
+    document.body.appendChild(overlay);
+
+    var entries = [
+      { name: "Strona główna", href: "/", detail: "Projekty i najważniejsze skróty", words: "home start główna" },
+      { name: "Wszystkie aplikacje", href: "/aplikacje", detail: "Katalog aplikacji RejHuba", words: "katalog apps lista" },
+      { name: "RejChat", href: "/rejchat", detail: "Czat publiczny i prywatne rozmowy", words: "czat wiadomości rozmowa dm" },
+      { name: "RejFile", href: "/rejfile", detail: "Wyślij plik lub notatkę", words: "plik wysyłanie udostępnianie" },
+      { name: "RejSejf", href: "/rejsejf", detail: "Prywatne notatki i pliki", words: "sejf notatki przechowuj" },
+      { name: "RejTools", href: "/rejtools", detail: "PDF, konwersje, QR i narzędzia", words: "pdf konwerter qr kalkulator" },
+      { name: "ClassHub", href: "/classhub", detail: "Nauka, lekcje i fiszki", words: "nauka lekcje szkoła fiszki" },
+      { name: "RejPlanner", href: "/rejplanner", detail: "Plan dnia, wydarzenia i zadania", words: "plan planer kalendarz zadania przypomnienia" },
+      { name: "RejGames", href: "/rejgames", detail: "Gry przeglądarkowe", words: "gra gry zabawa" },
+      { name: "RejMusic", href: "/rejmusic", detail: "Muzyka i odtwarzacze", words: "muzyka utwory audio" },
+      { name: "RejMeme", href: "/rejmeme", detail: "Galeria memów społeczności", words: "memy galeria obrazki" },
+      { name: "RejAsystent", action: "assistant", detail: "Otwórz asystenta w wyspie", words: "ai pytanie pomoc asystent" },
+      { name: "Społeczność", href: "/spolecznosc", detail: "Wpisy i rozmowy społeczności", words: "posty wpisy community" },
+      { name: "Co nowego", href: "/co-nowego", detail: "Ostatnie zmiany i aktualizacje", words: "nowości aktualizacje changelog" },
+      { name: "Profil i konto", href: "/profil", detail: "Ustawienia profilu i sesji", words: "konto logowanie profil" },
+      { name: "Pobierz aplikację Android", href: "/pobierz", detail: "RejHub na telefonie", words: "apk android telefon instalacja" },
+      { name: "Podróż", href: "/podroz", detail: "Otwórz projekt Podróż", words: "podróż travel" },
+      { name: "Usługi", href: "/uslugi", detail: "Tworzenie stron i współpraca", words: "strony usługi oferta" }
+    ];
+    var selected = 0;
+    var shown = [];
+    var previousFocus = null;
+
+    function normalize(value) {
+      return String(value || "").toLocaleLowerCase("pl-PL").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function render() {
+      var query = normalize(input.value).trim();
+      shown = entries.filter(function (entry) {
+        return !query || normalize(entry.name + " " + entry.detail + " " + entry.words).indexOf(query) !== -1;
+      });
+      selected = Math.min(selected, Math.max(0, shown.length - 1));
+      results.replaceChildren();
+      if (!shown.length) {
+        input.removeAttribute("aria-activedescendant");
+        var empty = document.createElement("p");
+        empty.className = "rj-command-empty";
+        empty.textContent = "Nic tu nie pasuje. Spróbuj innego hasła.";
+        results.appendChild(empty);
+        return;
+      }
+      input.setAttribute("aria-activedescendant", "rj-command-option-" + selected);
+      shown.forEach(function (entry, index) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.id = "rj-command-option-" + index;
+        button.className = "rj-command-result" + (index === selected ? " is-selected" : "");
+        button.setAttribute("role", "option");
+        button.setAttribute("aria-selected", index === selected ? "true" : "false");
+        var copy = document.createElement("span");
+        copy.className = "rj-command-result-copy";
+        var name = document.createElement("strong");
+        name.textContent = entry.name;
+        var detail = document.createElement("small");
+        detail.textContent = entry.detail;
+        copy.appendChild(name);
+        copy.appendChild(detail);
+        var arrow = document.createElement("span");
+        arrow.className = "rj-command-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "↗";
+        button.appendChild(copy);
+        button.appendChild(arrow);
+        button.addEventListener("mouseenter", function () { selected = index; paintSelection(); });
+        button.addEventListener("click", function () { activate(entry); });
+        results.appendChild(button);
+      });
+    }
+
+    function paintSelection() {
+      Array.prototype.forEach.call(results.querySelectorAll(".rj-command-result"), function (button, index) {
+        var active = index === selected;
+        button.classList.toggle("is-selected", active);
+        button.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      var current = results.querySelectorAll(".rj-command-result")[selected];
+      if (current) input.setAttribute("aria-activedescendant", current.id);
+      else input.removeAttribute("aria-activedescendant");
+      if (current && typeof current.scrollIntoView === "function") current.scrollIntoView({ block: "nearest" });
+    }
+
+    function activate(entry) {
+      close();
+      if (entry.action === "assistant") {
+        var assistant = document.querySelector('[data-island="assistant"]');
+        if (assistant) assistant.click();
+        return;
+      }
+      if (entry.href) window.location.href = entry.href;
+    }
+
+    function open() {
+      if (!overlay.hidden) return;
+      previousFocus = document.activeElement;
+      overlay.hidden = false;
+      overlay.setAttribute("aria-hidden", "false");
+      input.setAttribute("aria-expanded", "true");
+      document.documentElement.classList.add("rj-command-open");
+      input.value = "";
+      render();
+      window.requestAnimationFrame(function () { overlay.classList.add("is-open"); input.focus(); });
+    }
+
+    function close() {
+      if (overlay.hidden) return;
+      overlay.classList.remove("is-open");
+      overlay.hidden = true;
+      overlay.setAttribute("aria-hidden", "true");
+      input.setAttribute("aria-expanded", "false");
+      document.documentElement.classList.remove("rj-command-open");
+      if (previousFocus && typeof previousFocus.focus === "function") previousFocus.focus();
+    }
+
+    trigger.addEventListener("click", open);
+    input.addEventListener("input", function () { selected = 0; render(); });
+    input.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        if (shown.length) {
+          selected = (selected + (event.key === "ArrowDown" ? 1 : shown.length - 1)) % shown.length;
+          paintSelection();
+        }
+      } else if (event.key === "Enter" && shown[selected]) {
+        event.preventDefault();
+        activate(shown[selected]);
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+      }
+    });
+    overlay.addEventListener("click", function (event) { if (event.target === overlay) close(); });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Tab" && !overlay.hidden) {
+        var focusable = Array.prototype.slice.call(panel.querySelectorAll("input, button:not([disabled])"));
+        var first = focusable[0];
+        var last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {
+          event.preventDefault();
+          if (last) last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) {
+          event.preventDefault();
+          if (first) first.focus();
+        }
+      }
+      if ((event.ctrlKey || event.metaKey) && String(event.key).toLowerCase() === "k") {
+        event.preventDefault();
+        if (overlay.hidden) open(); else close();
+      } else if (event.key === "Escape" && !overlay.hidden) {
+        close();
+      }
+    });
+  }
+
   function start() {
     setupAdminOnly();
     setupMenu();
     setupMore();
     setupCurrent();
+    setupCommandPalette();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

@@ -1,20 +1,9 @@
 /*!
- * Loader „ciastolina" + wydajność strony:
- *
- * 1. #rj-page-loader: nakładka widoczna od razu (statyczny div w HTML),
- *    wygaszana po załadowaniu strony (z minimalnym czasem, żeby kulki
- *    zdążyły się pokazać i przejście było miękkie).
- * 2. Płynne przejścia między podstronami: kliknięcie wewnętrznego linku
- *    nakłada loader, a po ~200 ms przechodzi dalej.
- * 3. Odroczone podglądy projektów: karty mają <iframe data-src="...">,
- *    a prawdziwy src wskakuje dopiero, gdy podgląd zbliża się do viewportu
- *    (IntersectionObserver). Strona ładuje się najpierw, podglądy potem —
- *    i tylko te, które faktycznie dojedziesz.
- * 4. Nowa ramka NIGDY nie startuje w środku przewijania. Wstawienie iframe'a
- *    (nowy dokument, skrypty, kontekst GPU) w trakcie ruchu to gubiona klatka;
- *    kolejka czeka, aż strona się zatrzyma. Na słabszym sprzęcie (oszczędzanie
- *    danych / mało pamięci lub rdzeni / telefon) trzymamy też mniej żywych
- *    ramek i zwalniamy je szybciej — animacje strony zostają bez zmian.
+ * Lekki start RejHuba:
+ * - treść odsłaniamy po sparsowaniu HTML, nie po pełnym `window.load`,
+ * - linki obsługuje natywna nawigacja (bez timera i blokującej nakładki),
+ * - ciężkie intro jest pomijane, a podglądy projektów nadal uruchamiają się
+ *   sekwencyjnie, tylko blisko viewportu.
  */
 (function () {
   "use strict";
@@ -99,14 +88,8 @@
   }
 
   /* ---------- 1. Wygaszenie nakładki po starcie strony ---------- */
-  var started = performance.now();
-  /* Tyle minimum widać loader. MUSI być równe CURVE_S w bootstrapie stron:
-     pasek dochodzi do ~94% dokładnie w tym momencie, więc na końcu nie ma skoku.
-     3000 ms = trzy zmiany animacji znacznika (jedna na sekundę). */
-  var MIN_SHOW_MS = 3000;
-
-  /* Czas zanikania nakładki — musi zgadzać się z transition w CSS loadera. */
-  var FADE_MS = 320;
+  /* Jedna klasa ustawia szybkie odsłonięcie i pomija wejściowe animacje. */
+  document.documentElement.classList.add("rj-fast-boot");
 
   /* Podglądy (5 iframe-ów, w tym ciężki projekt z wideo) nie mogą startować,
      gdy loader jeszcze gra — zabierały główny wątek i GPU, przez co kulki
@@ -162,86 +145,26 @@
     return window.RJProgress || null;
   }
 
-  var HOLD_MS = 320; /* chwila na zobaczenie pełnego paska przed zniknięciem */
-
-  /* Timery chowania nakładki i zerowania paska. Bez tego zdarzała się szarża:
-     użytkownik klikał podstronę, nakładka wracała, a spóźniony timer z
-     poprzedniego cyklu chował ją albo zerował pasek — widocznie „do tyłu”. */
-  var hideTimers = [];
-  function later(ms, fn) {
-    var id = setTimeout(fn, ms);
-    hideTimers.push(id);
-    return id;
-  }
-  function clearHideTimers() {
-    for (var i = 0; i < hideTimers.length; i++) clearTimeout(hideTimers[i]);
-    hideTimers.length = 0;
-  }
-
-  function revealContent() {
-    /* page-reveal.js zdejmie klasę sam, w tej samej klatce co pierwsza
-       animacja wejścia — bez tego była widoczna „klatka prawdy” i mignięcie. */
-    if (window.RejReveal && typeof window.RejReveal.start === "function") return;
-    document.documentElement.classList.remove("rj-booting");
-  }
-
-  function hideOverlay(inst) {
+  function revealImmediately() {
     var el = getOverlay();
-    if (!el || el._done) return;
-    el._done = true;
-
-    function doHide() {
+    if (el) {
+      el._done = true;
       el.classList.remove("is-shown");
       el.classList.add("is-hidden");
-      /* Odsłanianie należy do jednego właściciela. Gdy na stronie jest
-         page-reveal.js, to on zdejmuje `rj-booting` dokładnie w klatce startu
-         animacji wejścia — loader nie może zrobić tego wcześniej, bo treść
-         mignie, zniknie i wróci z opóźnieniem. */
-      later(FADE_MS, revealContent);
-      later(7000, function () {
-        /* Bezpiecznik: gdyby page-reveal nie wystartował, treść i tak wraca. */
-        document.documentElement.classList.remove("rj-booting");
-      });
-      markPageReady();
-      /* Po zaniknięciu wyjmujemy nakładkę z układu. To twardsze niż pauzowanie
-         animacji (i nie ma jak zablokować zanikania): display:none zatrzymuje
-         wszystkie animacje w środku, a strona na pewno nie zostaje zakryta. */
-      later(600, function () {
-        el.style.display = "none";
-      });
+      el.style.display = "none";
     }
-
-    /* powrót z bfcache: nie ma czego animować, chowamy natychmiast */
-    if (inst) {
-      var pi = progressApi();
-      if (pi && pi.complete) pi.complete(true);
-      doHide();
-      return;
-    }
-
-    var elapsed = performance.now() - started;
-    var remaining = Math.max(0, MIN_SHOW_MS - elapsed);
-
-    /* Przed dobiciem mówimy wprost, że to już koniec. */
-    later(Math.max(0, remaining - 450), function () {
-      markProgress(0.97, "prawie gotowe");
-    });
-
-    /* Pasek dobija do 100% DOKŁADNIE na końcu minimalnego czasu — wtedy jest
-       już przy ~94%, więc ostatnie 6% to muśnięcie, nie skok z połowy. */
-    later(remaining, function () {
-      var p = progressApi();
-      if (p && p.complete) p.complete();
-    });
-
-    /* przez chwilę widać pełny, rozświetlony pasek — i dopiero wtedy znika */
-    later(remaining + HOLD_MS, doHide);
+    var p = progressApi();
+    if (p && p.complete) p.complete(true);
+    document.documentElement.classList.add("rj-fast-boot");
+    document.documentElement.classList.remove("rj-loading", "rj-booting");
+    markPageReady();
   }
 
   /* ---------- Realne etapy postępu (bez fejkowego timera) ---------- */
   /* Brama postępu + podpis etapu. Wartość to maksimum, do którego pasek może
      dojść — bez zdarzenia `load` nie udajemy, że jesteśmy dalej niż 55%. */
   function markProgress(v, label) {
+    if (document.documentElement.classList.contains("rj-fast-boot")) return;
     var p = progressApi();
     if (p && p.set) p.set(v);
     if (label && p && p.stage) p.stage(label);
@@ -258,116 +181,20 @@
     markProgress(0.97, "ładowanie projektów");
   });
 
-  /* ---------- Detektor gubionych klatek → tryb oszczędny ----------
-     Jeśli urządzenie nie wyrabia ~38 fps, wyłączamy cienie, puls podpisu i pop
-     (najdroższe efekty), zostawiając sam skok kulek. Dzięki temu animacja nigdy
-     nie „zamarza”, nawet na słabym sprzęcie. */
-  (function watchFramePacing() {
-    var el = getOverlay();
-    if (!el) return;
-    /* Pomiarem nie może być sam start strony: parsowanie i pierwsze skrypty
-       dają klatki po 80–300 ms i tryb oszczędny włączał się prawie zawsze,
-       przez co loader „gubił” animację na normalnym sprzęcie. Interesują nas
-       tylko równe klatki animacji, i to dopiero po wczytaniu dokumentu. */
-
-    /* Jedyny wyjątek bez pomiaru: użytkownik sam włączył oszczędzanie danych.
-       Liczby rdzeni nie używamy — Chrome zaniża je do 2 przy blokadach
-       prywatności, więc „≤2 rdzenie” wyłączyłoby ładne cienie wielu osobom. */
-    try {
-      if (navigator.connection && navigator.connection.saveData) {
-        el.classList.add("rj-loader--lite");
-      }
-    } catch (e) { /* ignorujemy */ }
-
-    if (!window.requestAnimationFrame) return;
-
-    var last = 0;
-    var samples = [];
-    var ready = false;
-
-    function tick(ts) {
-      if (!ready) { last = ts; window.requestAnimationFrame(tick); return; }
-      /* Długie zadanie (parsowanie, GC, wczytywanie obrazka) to nie „słabe GPU”.
-         Takie klatki pomijamy, żeby nie karać użytkownika za jeden zryw. */
-      if (last) {
-        var dt = ts - last;
-        if (dt >= 4 && dt <= 60) samples.push(dt);
-      }
-      last = ts;
-
-      if (el.classList.contains("is-hidden")) return;
-
-      if (samples.length >= 40) {
-        var sorted = samples.slice().sort(function (a, b) { return a - b; });
-        var p75 = sorted[Math.floor(sorted.length * 0.75)];
-        /* Dopiero trwałe < 33 fps (p75 > 30 ms) uzasadnia tryb oszczędny. */
-        if (p75 > 30) el.classList.add("rj-loader--lite");
-        return;
-      }
-      window.requestAnimationFrame(tick);
-    }
-
-    function begin() { ready = true; last = 0; window.requestAnimationFrame(tick); }
-    if (document.readyState === "complete") begin();
-    else window.addEventListener("load", begin, { once: true });
-  })();
+  /* Wskaźnik FPS dotyczył wyłącznie animacji nakładki, której już nie
+     pokazujemy. Budżet wydajności przeniesiony jest na właściwe podglądy. */
 
   /* Strona bez nakładki (np. osadzenie loadera gdzie indziej) nie może
      zablokować podglądów na zawsze — od razu zgadzamy się na montowanie. */
   if (!getOverlay()) markPageReady();
 
-  if (document.readyState === "complete") {
-    hideOverlay();
-  } else {
-    window.addEventListener("load", function () { hideOverlay(); });
-    later(4000, function () { hideOverlay(); }); /* twardy limit bezpieczeństwa */
-  }
+  revealImmediately();
 
-  /* Powrót z historii (bfcache): nakładka nie może zostać na ekranie */
+  /* Odświeżenie i kliknięcia zostawiamy przeglądarce: natywna nawigacja jest
+     najszybsza, zachowuje modyfikatory/karty i daje przeglądarce szansę na
+     Back/Forward Cache. Nie wkładamy już loadera między klik a URL. */
   window.addEventListener("pageshow", function (ev) {
-    if (ev.persisted) hideOverlay(true);
-  });
-
-  /* ---------- 2. Płynne przejścia między podstronami ---------- */
-  function shouldIntercept(a) {
-    if (!a) return false;
-    if (a.target && a.target !== "_self") return false;
-    if (a.hasAttribute("download")) return false;
-    var href = a.getAttribute("href") || "";
-    if (!href) return false;
-    if (href.charAt(0) === "#" || /^(javascript:|mailto:|tel:)/i.test(href)) return false;
-    try {
-      var u = new URL(href, location.href);
-      if (u.origin !== location.origin) return false;
-      if (u.pathname === location.pathname && u.hash) return false; /* kotwica na tej stronie */
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  document.addEventListener("click", function (ev) {
-    if (ev.defaultPrevented) return;
-    if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-    var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
-    if (!shouldIntercept(a)) return;
-    var el = getOverlay();
-    if (!el) return;
-    ev.preventDefault();
-    clearHideTimers();              /* spóźnione chowanie z poprzedniego cyklu — out */
-    el._done = false;
-    el.style.display = "";          /* nakładka wraca do układu */
-    el.classList.add("is-shown");   /* pokazanie NATYCHMIAST (bez delayu visibility) */
-    el.classList.remove("is-hidden");
-    document.documentElement.classList.add("rj-booting");
-    /* Pasek NIE startuje od zera — cofnięcie do 0 wyglądało jak błąd.
-       Zostaje pełny, bo przejście na inną stronę to koniec tej strony. */
-    var pr = progressApi();
-    if (pr && pr.complete) pr.complete();
-    var url = new URL(a.getAttribute("href"), location.href).href;
-    setTimeout(function () {
-      location.href = url;
-    }, 400);
+    if (ev.persisted) revealImmediately();
   });
 
   /* ---------- 3. Odroczone podglądy projektów ---------- */

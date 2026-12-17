@@ -89,8 +89,8 @@ check("travel.js nie rejestruje /sw.js na Vercelu", () => {
 console.log("\n=== C. WERSJE SKRYPTÓW W STRONACH ===");
 /* Bramka bez nowego `?v=` nie dotrze do przeglądarek z cache. */
 for (const [file, needle] of [
-  ["rejhub2/index.html", 'js/loader.js?v=23'],
-  ["rejhub2/rejchat.html", 'js/loader.js?v=22'],
+  ["rejhub2/index.html", 'js/loader.js?v=24'],
+  ["rejhub2/rejchat.html", 'js/loader.js?v=23'],
   ["rejhub2/index.html", 'js/view-tracker.js?v=13'],
   ["rejhub2/admin.html", 'js/view-tracker.js?v=13'],
   ["rejhub2/rejchat.html", 'js/view-tracker.js?v=13']

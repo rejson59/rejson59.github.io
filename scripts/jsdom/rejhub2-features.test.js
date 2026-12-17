@@ -237,12 +237,13 @@ check('menu mieści się na telefonie i zwija do hamburgera', () => {
 });
 
 console.log('=== WEJŚCIE STRONY ===');
-check('każda strona z loaderem ma falę wejścia', () => {
+check('każda strona z loaderem ma szybki tryb i odsłania bez animacji wejścia', () => {
   pages.forEach((file) => {
     const html = read('rejhub2/' + file);
     if (!html.includes('rj-page-loader')) return;
-    assert.ok(html.includes('/js/page-reveal.js?v=6'), 'brak page-reveal.js w ' + file);
-    assert.ok(html.includes('/css/page-reveal.css?v=2'), 'brak page-reveal.css w ' + file);
+    assert.ok(html.includes('/js/page-reveal.js?v=7'), 'brak page-reveal.js w ' + file);
+    assert.ok(html.includes('/css/page-reveal.css?v=3'), 'brak page-reveal.css w ' + file);
+    assert.ok(html.includes("classList.add('rj-fast-boot')"), 'brak szybkiego startu w ' + file);
   });
 });
 
@@ -312,12 +313,13 @@ check('favicon to ten sam znak co logo', () => {
     'favicon musi być tym samym znakiem');
 });
 
-console.log('=== NIC NIE PRZEŚWITUJE PRZEZ LOADER ===');
-check('każda strona z loaderem chowa treść przed pierwszym malowaniem', () => {
+console.log('=== SZYBKI START BEZ BLOKUJĄCEGO EKRANU ===');
+check('każda strona odsłania HTML od razu i ukrywa tylko loader', () => {
   pages.forEach((file) => {
     const html = read('rejhub2/' + file);
     if (!html.includes('rj-page-loader')) return;
-    assert.ok(html.includes("classList.add('rj-booting')"), 'brak schowania treści w ' + file);
+    assert.ok(html.includes("classList.add('rj-fast-boot')"), 'brak szybkiego startu w ' + file);
+    assert.ok(!html.includes("classList.add('rj-booting')"), 'strona blokuje treść w ' + file);
   });
 });
 
@@ -325,8 +327,8 @@ check('arkusz chowa treść pod nakładką i ma bezpiecznik', () => {
   const css = read('css/page-reveal.css');
   assert.ok(css.includes('html.rj-booting body >'), 'brak reguły chowającej treść');
   assert.ok(css.includes('rj-boot-failsafe'), 'brak bezpiecznika na wypadek błędu skryptu');
-  assert.ok(read('rejhub2/hub/loader.js').includes('remove("rj-booting")'), 'loader musi zdejmować schowanie');
-  assert.ok(read('js/loader.js').includes('remove("rj-booting")'), 'stary loader też musi zdejmować schowanie');
+  assert.ok(read('rejhub2/hub/loader.js').includes('remove("rj-loading", "rj-booting")'), 'loader musi zdejmować schowanie');
+  assert.ok(read('js/loader.js').includes('remove("rj-loading", "rj-booting")'), 'szybki loader musi odsłonić treść');
 });
 
 check('topbar zjeżdża z góry, reklamy z prawej, mobilne z dołu', () => {

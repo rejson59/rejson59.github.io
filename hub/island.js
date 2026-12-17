@@ -2147,6 +2147,7 @@
     { title: "RejTools", url: "/rejtools", aliases: ["narzedzia", "tools", "rejtools"], desc: "PDF, konwersje, QR i obliczenia." },
     { title: "ClassHub", url: "/classhub", aliases: ["lekcje", "nauka", "classhub"], desc: "Lekcje i materiały do nauki." },
     { title: "Aplikacje", url: "/aplikacje", aliases: ["aplikacje", "apps", "wszystkie aplikacje"], desc: "Wszystkie aplikacje RejHuba w jednym miejscu." },
+    { title: "RejCode", url: "/rejcode", aliases: ["kod", "programowanie", "edytor kodu", "ide", "rejcode"], desc: "Edytor HTML, CSS i JavaScript w przeglądarce." },
     { title: "RejPlanner", url: "/rejplanner", aliases: ["planer", "kalendarz", "planner", "zadania"], desc: "Kalendarz, wydarzenia i zadania." },
     { title: "RejGames", url: "/rejgames", aliases: ["gry", "games", "rejgames"], desc: "Wszystkie gry w jednym miejscu." },
     { title: "RejMusic", url: "/rejmusic", aliases: ["muzyka", "music", "rejmusic", "spotify"], desc: "Wyszukiwarka utworów i odtwarzacze." },
@@ -2322,7 +2323,7 @@
       return true;
     }
     if (/(co to rejhub|czym jest rejhub|o rejhubie)/.test(text)) {
-      aiReply("RejHub to moja strona i miejsce na aplikacje: czat, pliki, sejf, narzędzia, lekcje, planer, gry, muzykę, memy i asystenta. Wszystko w jednym miejscu i w jednym stylu.");
+      aiReply("RejHub to moja strona i miejsce na aplikacje: czat, pliki, sejf, edytor kodu, narzędzia, lekcje, planer, gry, muzykę, memy i asystenta. Wszystko w jednym miejscu i w jednym stylu.");
       return true;
     }
     if (/(kim jest rejson|kto to rejson|o autorze)/.test(text)) {
