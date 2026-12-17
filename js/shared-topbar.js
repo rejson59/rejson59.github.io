@@ -1,7 +1,7 @@
 /* © 2026 rejson59 — wszystkie prawa zastrzeżone / all rights reserved.
    Licencja: /LICENSE, /licencja */
 /*!
- * RejHub 2.0 — wspólna obsługa topbaru (v13).
+ * RejHub 2.0 — wspólna obsługa topbaru (v14).
  *
  * Jeden binder dla wszystkich podstron: menu mobilne, panel „Więcej”, Escape
  * i podświetlenie bieżącej strony. Znaczniki są identyczne w każdej podstronie
@@ -68,9 +68,115 @@
     });
   }
 
+  function setupAppLauncher() {
+    var header = document.querySelector(".rj-shared-header");
+    var more = header && header.querySelector(".nav-more");
+    var panel = more && more.querySelector(".nav-more-panel");
+    if (!header || !panel || panel.dataset.rjLauncherBuilt) return;
+    panel.dataset.rjLauncherBuilt = "1";
+
+    var summary = more.querySelector("summary");
+    if (summary && summary.firstChild && summary.firstChild.nodeType === 3) {
+      summary.firstChild.nodeValue = "Aplikacje ";
+      var glyph = summary.querySelector(".rj-more-icon svg");
+      if (glyph) {
+        glyph.replaceChildren();
+        glyph.setAttribute("fill", "currentColor");
+        glyph.setAttribute("stroke", "none");
+        [6, 12, 18].forEach(function (y) {
+          [6, 12, 18].forEach(function (x) {
+            var dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            dot.setAttribute("cx", x);
+            dot.setAttribute("cy", y);
+            dot.setAttribute("r", "1.45");
+            glyph.appendChild(dot);
+          });
+        });
+      }
+    }
+
+    var launcher = document.createElement("section");
+    launcher.className = "rj-app-launcher";
+    launcher.setAttribute("aria-label", "Aplikacje RejHuba");
+    var heading = document.createElement("div");
+    heading.className = "rj-app-launcher-heading";
+    var title = document.createElement("span");
+    title.className = "rj-app-launcher-title";
+    title.textContent = "TWOJE APLIKACJE";
+    var all = document.createElement("a");
+    all.className = "rj-app-launcher-all";
+    all.href = "/aplikacje";
+    all.textContent = "Wszystkie ↗";
+    heading.appendChild(title);
+    heading.appendChild(all);
+    launcher.appendChild(heading);
+
+    var grid = document.createElement("div");
+    grid.className = "rj-app-launcher-grid";
+    grid.setAttribute("role", "group");
+    grid.setAttribute("aria-label", "Dostępne aplikacje");
+    var entries = [
+      ["RejChat", "/rejchat"], ["RejFile", "/rejfile"], ["RejShare", "/rejshare"],
+      ["RejSejf", "/rejsejf"], ["RejCode", "/rejcode"], ["RejTools", "/rejtools"],
+      ["ClassHub", "/classhub"], ["RejPlanner", "/rejplanner"], ["RejGames", "/rejgames"],
+      ["RejMusic", "/rejmusic"], ["RejMeme", "/rejmeme"], ["RejAsystent", "assistant"]
+    ];
+    entries.forEach(function (entry) {
+      var assistant = entry[1] === "assistant";
+      var item = document.createElement(assistant ? "button" : "a");
+      if (assistant) {
+        item.type = "button";
+        item.setAttribute("data-island", "assistant");
+        item.setAttribute("aria-label", "Otwórz RejAsystenta");
+      } else {
+        item.href = entry[1];
+      }
+      item.className = "rj-app-launcher-item";
+      var icon = document.createElement("span");
+      icon.className = "rj-app-launcher-icon";
+      icon.setAttribute("aria-hidden", "true");
+      var source = assistant
+        ? document.querySelector('[data-island="assistant"] svg')
+        : header.querySelector('.site-nav a[href="' + entry[1] + '"] svg');
+      if (source) {
+        icon.appendChild(source.cloneNode(true));
+      } else if (assistant) {
+        var spark = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        spark.setAttribute("viewBox", "0 0 24 24");
+        spark.setAttribute("fill", "none");
+        spark.setAttribute("stroke", "currentColor");
+        spark.setAttribute("stroke-width", "1.8");
+        spark.setAttribute("stroke-linecap", "round");
+        spark.setAttribute("stroke-linejoin", "round");
+        var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", "M12 3.5c.8 5.1 2.4 6.7 7.5 7.5-5.1.8-6.7 2.4-7.5 7.5-.8-5.1-2.4-6.7-7.5-7.5 5.1-.8 6.7-2.4 7.5-7.5Z");
+        spark.appendChild(path);
+        icon.appendChild(spark);
+      }
+      var name = document.createElement("span");
+      name.className = "rj-app-launcher-name";
+      name.textContent = entry[0];
+      item.appendChild(icon);
+      item.appendChild(name);
+      grid.appendChild(item);
+    });
+    launcher.appendChild(grid);
+    panel.insertBefore(launcher, panel.firstChild);
+
+    var firstLabel = panel.querySelector(".nav-more-label");
+    if (firstLabel) firstLabel.textContent = "PROJEKTY I WIĘCEJ";
+    var catalogLink = panel.querySelector('a[href="/aplikacje"]');
+    if (catalogLink && !catalogLink.classList.contains("rj-app-launcher-all")) catalogLink.remove();
+  }
+
   function setupMore() {
     var more = document.querySelector(".rj-shared-header .nav-more");
     if (!more) return;
+    more.addEventListener("click", function (event) {
+      if (event.target && event.target.closest && event.target.closest(".nav-more-panel a, .nav-more-panel [data-island]")) {
+        more.open = false;
+      }
+    });
     document.addEventListener("click", function (event) {
       if (!more.contains(event.target)) {
         /* `open` bywa tylko na <details>; klik poza zamyka panel. */
@@ -367,6 +473,7 @@
   function start() {
     setupAdminOnly();
     setupMenu();
+    setupAppLauncher();
     setupMore();
     setupCurrent();
     setupCommandPalette();

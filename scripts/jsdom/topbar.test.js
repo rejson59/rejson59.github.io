@@ -172,6 +172,18 @@ function headerOf(html) {
     const w = dom.window;
     const d = w.document;
 
+    check('menu aplikacji pokazuje 12 kafelków w launcherze', () => {
+      const grid = d.querySelector('.rj-app-launcher-grid');
+      assert.ok(grid, 'brak siatki aplikacji');
+      assert.equal(grid.querySelectorAll('.rj-app-launcher-item').length, 12, 'siatka zawiera 12 aplikacji');
+      assert.equal(grid.querySelector('[data-island="assistant"] .rj-app-launcher-name').textContent, 'RejAsystent');
+      const targets = Array.from(grid.querySelectorAll('a')).map((item) => item.getAttribute('href'));
+      assert.deepEqual(targets, ['/rejchat', '/rejfile', '/rejshare', '/rejsejf', '/rejcode', '/rejtools', '/classhub', '/rejplanner', '/rejgames', '/rejmusic', '/rejmeme']);
+      targets.forEach((href) => assert.ok(d.querySelector('.site-nav a[href="' + href + '"]'), 'brak prawdziwego celu ' + href));
+      assert.equal(d.querySelector('.nav-more summary').firstChild.nodeValue.trim(), 'Aplikacje');
+      assert.ok(d.querySelector('.rj-app-launcher-all[href="/aplikacje"]'), 'brak linku do pełnego katalogu');
+    });
+
     const menu = d.getElementById('menu-toggle');
     const nav = d.getElementById('site-nav');
     menu.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
@@ -232,10 +244,14 @@ function headerOf(html) {
   }
 
   console.log('\n=== C. SPRZĄTANIE ===');
-  const PRIME = read('hub/prime.css');
+  const PRIME = read('rejhub2/hub/prime.css');
   check('pasek ma reguły media na zwężanie i ikony same na laptopie', () => {
     assert.match(PRIME, /\.nav-icon-link \{/, 'brak stylu ikon topbaru');
     assert.match(PRIME, /@media \(max-width: 1180px\)/, 'brak zamykania menu w hamburgerze');
+  });
+  check('launcher aplikacji ma trzy kolumny i przewijalny panel', () => {
+    assert.match(PRIME, /\.rj-app-launcher-grid\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/s);
+    assert.match(PRIME, /\.nav-more-panel\s*\{[^}]*max-height:\s*min\(78vh, 680px\)[^}]*overflow-y:\s*auto/s);
   });
 
   check('wszystkie strony mają tę samą wersję arkusza REJ//ONE', () => {
