@@ -24,7 +24,9 @@
      Systemowe `prefers-reduced-motion` neutralizuje motion-unlock.
      Bez animacji treść i tak musi poczekać na zniknięcie loadera — inaczej
      przez rozmycie było widać tekst, zanim strona się wczytała. */
-  var noMotion = (window.RejMotion && window.RejMotion.status && window.RejMotion.status() === "off") ||
+  var noMotion = document.documentElement.classList.contains("rj-fast-boot") ||
+    document.documentElement.classList.contains("rj-potato") ||
+    (window.RejMotion && window.RejMotion.status && window.RejMotion.status() === "off") ||
     !window.Element || !window.Element.prototype || !window.Element.prototype.animate;
 
   var SURFACES = [
@@ -436,12 +438,22 @@
     window.setTimeout(fire, 6000);
   }
 
+  function fastBoot() {
+    return document.documentElement.classList.contains("rj-fast-boot") ||
+      document.documentElement.classList.contains("rj-potato");
+  }
+
   function boot() {
-    if (noMotion) {
-      whenReady(function () { document.documentElement.classList.remove("rj-booting"); });
-      return;
+    function revealOrAnimate() {
+      /* loader.js może być późniejszy w kolejności defer — sprawdzamy ponownie
+         po jego sygnale zamiast zapamiętywać kosztowny wariant na starcie. */
+      if (noMotion || fastBoot()) {
+        document.documentElement.classList.remove("rj-booting");
+        return;
+      }
+      run();
     }
-    whenReady(run);
+    whenReady(revealOrAnimate);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

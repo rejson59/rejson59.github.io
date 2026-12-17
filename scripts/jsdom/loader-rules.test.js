@@ -1,8 +1,8 @@
-/* Zasady loaderów RejHuba:
-   1. nakładka widoczna minimum 3 s,
-   2. animacja znacznika zmienia się co sekundę (trzy różne),
-   3. treść odsłania się dopiero po zniknięciu nakładki (nic nie nachodzi),
-   4. brak backdrop-filter na nakładce (to on powodował zacinanie). */
+/* Zasady szybkiego startu RejHuba:
+   1. loader nie blokuje treści ani nawigacji,
+   2. linki pozostają natywne (bez sztucznego opóźnienia),
+   3. ciężkie intro jest pomijane,
+   4. brak backdrop-filter na awaryjnej nakładce. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -26,20 +26,29 @@ const PAGES = [];
 const LEGACY = read('js/loader.js');
 const LEGACY_CSS = read('hub/loader.css');
 const REVEAL = read('js/page-reveal.js');
+const NAV_CSS = read('css/platform-navigation.css');
 
 function checkSources() {
-  /* --- 3 sekundy minimum: oba harmonogramy --- */
-  assert.match(LEGACY, /var MIN_SHOW_MS = 3000;/, 'js/loader.js musi trzymać 3 s');
-  assert.match(LEGACY, /var FADE_MS = 320;/, 'js/loader.js musi znać czas zanikania');
-  assert.match(HUB, /var MIN_MS = 3000;/, 'hub/loader.js musi trzymać 3 s');
+  /* --- treść od razu, bez sztucznego minimum i bez click-interceptu --- */
+  assert.match(LEGACY, /document\.documentElement\.classList\.add\("rj-fast-boot"\)/);
+  assert.match(LEGACY, /function revealImmediately\(\)/);
+  assert.match(HUB, /var MIN_MS = 0;/);
+  assert.match(HUB, /document\.documentElement\.classList\.add\("rj-fast-boot"\)/);
+  assert.match(HUB, /overlay\.style\.display = "none"/);
+  assert.doesNotMatch(LEGACY, /setTimeout\(function \(\) \{\s*location\.href/,
+    'legacy loader nie może opóźniać przejścia');
+  assert.doesNotMatch(HUB, /document\.addEventListener\("click"/,
+    'wspólny loader nie przechwytuje natywnych linków');
+  assert.doesNotMatch(NAV_CSS, /@view-transition|::view-transition/,
+    'zmiana dokumentu nie może uruchamiać przejścia ekranowego');
   assert.ok(!/MARKS|pickRotation|startRotation|stageTimer|swapMark|STAGE_MS|DIP_MS/.test(HUB),
     'rotacja znaczników musi zniknąć (jeden: orbit)');
   assert.match(HUB, /mark-orbit/, 'znacznik orbit nie istnieje w skrypcie');
 
-  /* --- pasek postępu na trzech stronach ze starym loaderem --- */
+  /* --- strony legacy używają tego samego szybkiego startu --- */
   ['index.html', 'rejchat.html'].forEach((file) => {
     const html = read('rejhub2/' + file);
-    assert.match(html, /var CURVE_S = 3\.0;/, file + ': pasek musi mieć 3 s');
+    assert.match(html, /js\/loader\.js\?v=\d+/, file + ': brak wspólnego szybkiego loadera');
   });
 
   /* --- nakładka: bez rozmywania, pełne krycie --- */
@@ -68,13 +77,10 @@ function checkSources() {
   assert.ok(!/LOADER_FADE_MS/.test(REVEAL), 'page-reveal nie może czekać dodatkowych 340 ms po loaderze');
   assert.match(REVEAL, /function whenReady\(callback\)/, 'page-reveal ma wspólną bramę startu');
   assert.match(REVEAL, /observer\.disconnect\(\);\s*fire\(\)/, 'start następuje od razu po is-hidden');
-  /* --- dokładnie jeden właściciel odsłaniania --- */
-  assert.match(LEGACY, /function revealContent\(\)/, 'js/loader.js oddaje odsłanianie page-reveal');
-  assert.match(HUB, /function revealContent\(\)/, 'hub/loader.js oddaje odsłanianie page-reveal');
-  [LEGACY, HUB].forEach((source, index) => {
-    assert.match(source, /window\.RejReveal[^\n]*start[^\n]*=== "function"[^\n]*\) return;/,
-      (index ? 'hub/loader.js' : 'js/loader.js') + ': bez RejReveal treść odsłania loader');
-  });
+  /* --- ciężkie wejście jest omijane w szybkim trybie --- */
+  assert.match(REVEAL, /classList\.contains\("rj-fast-boot"\)/);
+  assert.match(REVEAL, /classList\.contains\("rj-potato"\)/,
+    'tryb wydajnościowy pomija intro na słabszym sprzęcie');
 
   /* --- znacznik: tylko orbit (jeden, płynna podmiana, reszta usunięta) --- */
   ['.mark-dots', '.mark-bounce', '.mark-bubbles', '.mark-numbers', 'mark-dots', 'mark-bounce', 'mark-bubbles',
@@ -144,18 +150,11 @@ async function checkRotation() {
 
 async function checkHandoff() {
   const dom = build(false);
-  const w = dom.window;
-  const d = w.document;
-  let starts = 0;
-  w.RejReveal = { start() { starts += 1; } };
-
-  await wait(340);
-  assert.ok(d.getElementById('rj-page-loader').classList.contains('is-hidden'), 'nakładka schowana');
-  assert.ok(d.documentElement.classList.contains('rj-booting'),
-    'loader nie odsłania treści, gdy page-reveal przejął wejście');
-  assert.equal(starts, 0, 'loader nie udaje page-reveal — startuje tylko prawdziwy skrypt');
-
-  d.documentElement.classList.remove('rj-booting');
+  const d = dom.window.document;
+  await wait(0);
+  assert.ok(d.getElementById('rj-page-loader').classList.contains('is-hidden'), 'nakładka schowana natychmiast');
+  assert.ok(d.documentElement.classList.contains('rj-fast-boot'), 'szybki tryb przekazany do page-reveal');
+  assert.ok(!d.documentElement.classList.contains('rj-booting'), 'treść nie czeka na animację wejścia');
   dom.window.close();
 }
 

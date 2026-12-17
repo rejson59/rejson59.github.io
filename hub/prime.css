@@ -491,7 +491,17 @@ html { -webkit-tap-highlight-color: transparent; }
     text-transform: none;
     justify-content: flex-start;
   }
-  .site-nav .nav-more > summary { display: none; }
+  .site-nav .nav-more > summary {
+    display: inline-flex;
+    flex-direction: row;
+    gap: 8px;
+    padding: 10px 12px;
+    font: 500 13px/1.2 "Inter", sans-serif;
+    letter-spacing: 0;
+    text-transform: none;
+    justify-content: flex-start;
+  }
+  .site-nav.is-open { max-height: min(78vh, 680px); overflow-y: auto; overscroll-behavior: contain; }
   .site-nav .nav-more-panel {
     position: static;
     border: 0;

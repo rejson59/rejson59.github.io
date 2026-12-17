@@ -20,6 +20,12 @@ Istniejące `localStorage` jest ograniczone do originu, więc skrypt z tej stron
 
 Aktualnie używamy tego samego backendu Supabase i tej samej sesji `rejson_community_session_v1`, których używają strona główna, RejChat i RejStream. **Nie jest to nowy dostawca SSO** ani logowanie między domenami. Istniejące konta mogą używać starszego czterocyfrowego PIN-u lub ustawić hasło; nowe formularze strony głównej obsługują hasła. Backend ogranicza próby logowania na konto, ale może to też umożliwiać czasową blokadę konta i nie chroni przed spamem rejestracji. Rzeczywiste odpowiedzi HTTP PostgREST nie zostały jeszcze osobno potwierdzone. Nie ma automatycznego odzyskiwania zapomnianego hasła.
 
+### RejCode — synchronizacja projektu na koncie
+
+RejCode działa na `rejhub.vercel.app`, więc korzysta z sesji zapisanej na tym dokładnym originie; nie odczytuje ani nie przenosi sesji z `rejson59.github.io`. Logowanie otwiera `/logowanie` RejHuba i wraca do `/rejcode` bez tokenu w URL. Po potwierdzeniu konta kod może używać wyłącznie RPC, które samo sprawdza `community_session_user(p_token)`.
+
+Pierwsze „Zapisz projekt na koncie” umieszcza pełne archiwum ZIP jako plik `RejCode - … .zip` w prywatnym RejSejfie. Po tym projekcie każda edycja jest synchronizowana automatycznie; inne urządzenie wczytuje archiwum z listy projektów. Przy równoczesnych zmianach RPC używa `updated_at` do wykrycia konfliktu zamiast nadpisywać nowszą kopię. Archiwum podlega istniejącym limitom RejSejfu: 5 MiB na archiwum i 25 MiB łącznie na konto, jest widoczne w RejSejfie i **nie jest szyfrowane end-to-end**. UI ostrzega o tym przed pierwszym wysłaniem; do chwili jawnego utworzenia kopii projektu w chmurze działa tylko zapis lokalny.
+
 ## Dla odwiedzającego
 
 Na obsługiwanej stronie projektu rozwiń pigułkę feedbacku i wybierz **Konto**. Ekran logowania po udanym zalogowaniu wraca do projektu w tej samej karcie. Adres powrotu przechowywany jest tymczasowo w `sessionStorage`, nie są przekazywane tokeny w URL. Zalogowanie w projekcie i na stronie głównej dotyczy tej samej sesji tylko przy dokładnie tym samym originie (protokół, domena i port).

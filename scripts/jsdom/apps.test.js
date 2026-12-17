@@ -354,7 +354,7 @@ await check('wszystkie aplikacje są na jednej liście — bez podziału na nowe
   const apps = read('rejhub2/aplikacje.html');
   names.forEach((name) => assert.ok(apps.includes('<strong>' + name + '</strong>'), 'brak karty ' + name + ' na liście'));
   assert.ok(!/NOWE W REJHUBIE/.test(apps), 'strona nadal dzieli aplikacje na „nowe” i resztę');
-  assert.equal((apps.match(/class="rjapp-card rjapp-appcard"/g) || []).length, 10, 'lista nie jest jedną siatką dziesięciu aplikacji');
+  assert.equal((apps.match(/class="rjapp-card rjapp-appcard"/g) || []).length, 11, 'lista nie jest jedną siatką jedenastu aplikacji');
   assert.ok(/data-island="assistant"/.test(apps), 'karta asystenta nie otwiera wyspy');
 
   const home = read('rejhub2/index.html');

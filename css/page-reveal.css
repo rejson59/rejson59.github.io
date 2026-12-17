@@ -14,10 +14,9 @@
 }
 
 /* ============================================================================
-   Pod loaderem nic nie ma prawa być widoczne.
-   Klasę `rj-booting` ustawia mały skrypt w <head> (przed pierwszym malowaniem),
-   a zdejmuje ją page-reveal.js dokładnie w klatce, w której startuje animacja
-   wejścia. Bez JavaScriptu klasa nigdy nie powstaje, więc treść jest widoczna.
+   `rj-booting` pozostaje awaryjnym stanem dla widoków, które jawnie go włączą.
+   Standardowe strony RejHuba nie chowają treści — wyświetlają HTML progresywnie
+   i używają `rj-fast-boot`, żeby wyłączyć overlay oraz wejściowe animacje.
    ========================================================================== */
 
 html.rj-booting body > :not(#rj-page-loader):not(script):not(style):not(link):not(noscript):not(template) {
@@ -25,6 +24,10 @@ html.rj-booting body > :not(#rj-page-loader):not(script):not(style):not(link):no
   /* Bezpiecznik: gdyby skrypt się nie wykonał, po 9 s treść i tak wraca. */
   animation: rj-boot-failsafe 0.01s linear 9s forwards;
 }
+
+/* Flaga jest ustawiana jeszcze w <head>: brak pełnoekranowego loadera nawet
+   przez jedną klatkę. Treść odsłania wspólny skrypt natychmiast po parsowaniu. */
+html.rj-fast-boot #rj-page-loader { display: none !important; }
 
 @keyframes rj-boot-failsafe {
   to { visibility: visible; }
