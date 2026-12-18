@@ -160,7 +160,44 @@
   }
 }
 
-/* Multikonta — lista ryzyka (tylko podpowiedzi, nic nie blokuje). */
+/* Multikonta — sygnały do ręcznej weryfikacji, bez automatycznych blokad. */
+.srv-risk-caveat {
+  margin: 14px 18px 4px;
+  padding: 11px 13px;
+  border: 1px solid rgba(106, 166, 255, 0.24);
+  border-radius: 12px;
+  background: rgba(106, 166, 255, 0.07);
+  color: inherit;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.srv-risk-filter {
+  display: grid;
+  gap: 6px;
+  margin: 14px 18px 4px;
+  color: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.srv-risk-filter input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 12px;
+  background: rgba(148, 163, 184, 0.08);
+  color: inherit;
+  font: 500 13px/1.3 "Inter", system-ui, sans-serif;
+}
+
+.srv-risk-filter-status { margin-inline: 18px; }
+.srv-risk-item[hidden], .srv-risk-group[hidden] { display: none !important; }
+
+[data-theme="light"] .srv-risk-caveat { background: rgba(0, 110, 224, 0.05); }
+[data-theme="light"] .srv-risk-filter input { background: rgba(15, 23, 42, 0.035); }
+
 .srv-risk {
   display: grid;
   gap: 14px;

@@ -33,8 +33,11 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
   const html = read('rejhub2/admin.html');
   assert.ok(html.includes('id="srv-risk"'), 'brak sekcji multikont w panelu');
   assert.ok(html.includes('id="srv-risk-status"'), 'brak opisu stanu listy ryzyka');
-  assert.ok(html.includes('/js/admin-server.js?v=2'), 'skrypt panelu musi mieć nowy numer wersji');
-  assert.ok(html.includes('/css/admin-server.css?v=2'), 'arkusz panelu musi mieć nowy numer wersji');
+  assert.ok(html.includes('/js/admin-server.js?v=3'), 'skrypt panelu musi mieć nowy numer wersji');
+  assert.ok(html.includes('/css/admin-server.css?v=3'), 'arkusz panelu musi mieć nowy numer wersji');
+  assert.ok(html.includes('id="tab-btn-multikonta"'), 'multikonta muszą mieć osobną zakładkę');
+  assert.ok(html.includes('id="adm-tab-search"'), 'brak szybkiego wyszukiwania sekcji');
+  assert.ok(html.includes('srv-risk-filter'), 'brak filtra kont i sygnałów');
 
   const css = read('css/admin-server.css');
   assert.match(css, /\.srv-risk-item/, 'brak stylu pozycji listy ryzyka');
@@ -45,6 +48,8 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
     '<!doctype html><html lang="pl"><body>' +
       '<div id="srv-kpis"></div><div id="srv-tables"></div><div id="srv-accounts"></div>' +
       '<div id="srv-identities"></div><div id="srv-risk"></div><p id="srv-risk-status"></p>' +
+      '<input id="srv-risk-filter"><p id="srv-risk-filter-status" hidden></p>' +
+      '<button id="tab-btn-server">Serwer</button>' +
       '<input id="srv-merge-from"><input id="srv-merge-into">' +
       '<p id="srv-merge-status"></p>' +
       '<button id="srv-merge-btn">Scal</button><button id="srv-forget-btn">Zapomnij</button>' +
@@ -74,7 +79,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
           generated_at: '2026-11-13T10:08:34Z',
           new_24h: 11,
           networks: [{ net: 'b6da0887', count: 2, accounts: ['Ala', 'Ola'], first_at: '2026-11-13T09:00:00Z', last_at: '2026-11-13T09:20:00Z' }],
-          devices: [],
+          devices: [{ fp: 'd7c9a210', count: 2, accounts: ['Ala', 'Ola'], last_at: '2026-11-13T09:45:00Z' }],
           similar: [{ name: 'Pioterz', similar_to: 'Pjoterz', score: 0.9 }],
           bursts: [{ hour: '2026-11-13T09:00:00Z', count: 5, accounts: ['A', 'B', 'C', 'D', 'E'] }],
           echoes: [{ excerpt: 'chat bez cenzury', accounts: ['cobaltuwka', 'StarGhost'], count: 2, last_at: '2026-11-13T09:58:00Z' }]
@@ -86,26 +91,43 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
   w.eval(server);
   await w.RJAdminServer.refresh();
+  assert.ok(!calls.includes('admin_account_risk'), 'zakładka Serwer nie powinna pobierać sygnałów multikont');
+  await w.RJAdminServer.loadRisk();
 
   const risk = w.document.getElementById('srv-risk');
   const markup = risk.innerHTML;
   assert.ok(markup.includes('Wspólna sieć'), 'brak sekcji wspólnej sieci');
+  assert.ok(markup.includes('Wspólny identyfikator przeglądarki'), 'brak grupy kont z tym samym profilem przeglądarki');
+  assert.ok(markup.includes('Ala') && markup.includes('Ola'), 'grupa przeglądarki musi wymieniać konta');
+  assert.ok(markup.includes('profil #d7c9a210'), 'pokazujemy tylko skrócony identyfikator');
   assert.ok(markup.includes('Łudząco podobne nazwy'), 'brak sekcji podobnych nazw');
   assert.ok(markup.includes('Fale rejestracji'), 'brak sekcji fal rejestracji');
   assert.ok(markup.includes('Ta sama wiadomość z różnych kont'), 'brak sekcji powtórzonych wiadomości');
   assert.ok(markup.includes('@Pioterz') && markup.includes('@Pjoterz'), 'klony muszą być widoczne');
   assert.ok(markup.includes('@cobaltuwka') && markup.includes('@StarGhost'), 'powtórzona wiadomość musi pokazać konta');
-  assert.ok(!markup.includes('Wspólne urządzenie'), 'pusta sekcja nie może zaśmiecać panelu');
+  assert.ok(!markup.includes('urządzenie #'), 'panel nie może ujawniać pełnego identyfikatora');
 
   const status = w.document.getElementById('srv-risk-status').textContent;
   assert.match(status, /Nowych kont w 24 h: 11/);
 
-  /* Kliknięcie nazwy tylko wypełnia formularz — nic nie scala i nie kasuje. */
+  const riskFilter = w.document.getElementById('srv-risk-filter');
+  riskFilter.value = 'nieistniejace-konto';
+  riskFilter.dispatchEvent(new w.Event('input', { bubbles: true }));
+  assert.equal(risk.querySelector('.srv-risk-group').hidden, true, 'filtr ukrywa sygnały bez dopasowania');
+  assert.equal(w.document.getElementById('srv-risk-filter-status').hidden, false, 'filtr komunikuje brak wyników');
+  riskFilter.value = '';
+  riskFilter.dispatchEvent(new w.Event('input', { bubbles: true }));
+  assert.equal(risk.querySelector('.srv-risk-group').hidden, false);
+
+  /* Kliknięcie nazwy tylko przygotowuje formularz — nic nie scala i nie kasuje. */
   const before = calls.length;
   const chip = risk.querySelector('[data-risk-name="Pioterz"]');
   assert.ok(chip, 'nazwa musi być klikalna');
+  let serverOpened = false;
+  w.document.getElementById('tab-btn-server').addEventListener('click', () => { serverOpened = true; });
   chip.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   assert.equal(w.document.getElementById('srv-merge-from').value, 'Pioterz');
+  assert.equal(serverOpened, true, 'wybranie nazwy przenosi do narzędzi scalania');
   assert.equal(calls.length, before, 'kliknięcie nie może niczego wysyłać');
   assert.match(w.document.getElementById('srv-merge-status').textContent, /Wybrano „Pioterz”/);
 
@@ -115,7 +137,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
     if (name === 'admin_server_stats') return Promise.resolve({});
     return Promise.resolve({ names: [], aliases: [] });
   };
-  await w.RJAdminServer.refresh();
+  await w.RJAdminServer.refreshRisk();
   assert.match(w.document.getElementById('srv-risk').innerHTML, /Nie udało się wczytać listy ryzyka/);
 
   /* Pusta lista = jasny komunikat, bez fałszywych alarmów. */
@@ -126,7 +148,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
     if (name === 'admin_server_stats') return Promise.resolve({});
     return Promise.resolve({ names: [], aliases: [] });
   };
-  await w.RJAdminServer.refresh();
+  await w.RJAdminServer.refreshRisk();
   assert.match(w.document.getElementById('srv-risk').innerHTML, /Brak podejrzanych układów/);
 
   console.log('✔ multikonta: limity serwerowe i lista ryzyka działają');

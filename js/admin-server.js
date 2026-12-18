@@ -6,6 +6,8 @@
 
   var loaded = false;
   var busy = false;
+  var riskLoaded = false;
+  var riskBusy = false;
 
   function $(id) { return document.getElementById(id); }
   function rpc(name, args) {
@@ -144,8 +146,8 @@
     });
     var devices = (risk.devices || []).map(function (row) {
       return riskItem(
-        row.count + ' konta z jednej przeglądarki',
-        'ostatnio ' + when(row.last_at) + ' · urządzenie #' + (row.fp || ''),
+        row.count + ' konta z jednego profilu przeglądarki',
+        'ostatnio ' + when(row.last_at) + ' · profil #' + (row.fp || ''),
         row.accounts
       );
     });
@@ -171,16 +173,59 @@
       );
     });
     var html = riskGroup('Wspólna sieć', 'rejestracje po 13.11.2026', networks) +
-      riskGroup('Wspólne urządzenie', '', devices) +
+      riskGroup('Wspólny identyfikator przeglądarki', '', devices) +
       riskGroup('Łudząco podobne nazwy', '', similar) +
       riskGroup('Fale rejestracji', '4 lub więcej kont w godzinę', bursts) +
       riskGroup('Ta sama wiadomość z różnych kont', 'ostatnie 24 h', echoes);
     box.innerHTML = html || '<div class="pa-empty">Brak podejrzanych układów — czysto.</div>';
+    filterRiskResults();
     var status = $('srv-risk-status');
     if (status) {
       status.textContent = 'Nowych kont w 24 h: ' + (risk.new_24h || 0) +
         ' · lista wygenerowana ' + when(risk.generated_at) + '.';
     }
+  }
+
+  function filterRiskResults() {
+    var box = $('srv-risk');
+    var input = $('srv-risk-filter');
+    var status = $('srv-risk-filter-status');
+    if (!box || !input) return;
+    var query = input.value.trim().toLocaleLowerCase('pl-PL');
+    var groups = box.querySelectorAll('.srv-risk-group');
+    var shown = 0;
+    Array.prototype.forEach.call(groups, function (group) {
+      var items = group.querySelectorAll('.srv-risk-item');
+      var groupShown = 0;
+      Array.prototype.forEach.call(items, function (item) {
+        var match = !query || item.textContent.toLocaleLowerCase('pl-PL').indexOf(query) !== -1;
+        item.hidden = !match;
+        if (match) groupShown += 1;
+      });
+      group.hidden = !!query && groupShown === 0;
+      shown += groupShown;
+    });
+    if (status) {
+      status.hidden = !query || shown > 0;
+      status.textContent = query && !shown ? 'Nie znaleziono sygnałów dla „' + input.value.trim() + '”.' : '';
+    }
+  }
+
+  function refreshRisk() {
+    if (riskBusy) return;
+    riskBusy = true;
+    var status = $('srv-risk-status');
+    if (status) status.textContent = 'Sprawdzam powiązania…';
+    return rpc('admin_account_risk', {}).then(function (risk) {
+      paintRisk(risk);
+      riskLoaded = !!risk;
+    }).catch(function () {
+      riskLoaded = false;
+      paintRisk(null);
+      if (status) status.textContent = 'Nie udało się wczytać sygnałów. Spróbuj odświeżyć.';
+    }).then(function () {
+      riskBusy = false;
+    });
   }
 
   function refresh() {
@@ -189,15 +234,13 @@
     var status = $('srv-merge-status');
     return Promise.all([
       rpc('admin_server_stats', {}),
-      rpc('admin_identity_issues', {}),
-      rpc('admin_account_risk', {}).catch(function () { return null; })
+      rpc('admin_identity_issues', {})
     ]).then(function (result) {
       var stats = result[0] || {};
       paintKpis(stats);
       paintTables(stats.tables || []);
       paintAccounts((stats.storage && stats.storage.accounts) || []);
       paintIdentities(result[1] || {});
-      paintRisk(result[2]);
       if (status) status.textContent = '';
       loaded = true;
     }).catch(function (error) {
@@ -246,6 +289,10 @@
   function bind() {
     var refreshBtn = $('srv-refresh');
     if (refreshBtn) refreshBtn.addEventListener('click', refresh);
+    var riskRefreshBtn = $('srv-risk-refresh');
+    if (riskRefreshBtn) riskRefreshBtn.addEventListener('click', refreshRisk);
+    var riskFilter = $('srv-risk-filter');
+    if (riskFilter) riskFilter.addEventListener('input', filterRiskResults);
     var mergeBtn = $('srv-merge-btn');
     if (mergeBtn) mergeBtn.addEventListener('click', function () {
       merge($('srv-merge-from').value.trim(), $('srv-merge-into').value.trim());
@@ -265,6 +312,9 @@
       if (into) { into.value = ''; into.focus(); }
       var status = $('srv-merge-status');
       if (status) status.textContent = 'Wybrano „' + name + '” — wpisz nazwę docelową i wybierz „Scal historię”.';
+      var serverTab = $('tab-btn-server');
+      if (serverTab) serverTab.click();
+      if (into) into.focus();
     });
     var list = $('srv-identities');
     if (list) list.addEventListener('click', function (event) {
@@ -280,10 +330,14 @@
 
   window.RJAdminServer = {
     load: function () {
-      if (!loaded) refresh();
-      else refresh();
+      refresh();
     },
-    refresh: refresh
+    loadRisk: function () {
+      if (!riskLoaded) return refreshRisk();
+      return Promise.resolve();
+    },
+    refresh: refresh,
+    refreshRisk: refreshRisk
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);

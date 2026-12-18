@@ -228,6 +228,7 @@
     partnership: "tab-partnership",
     community: "tab-community",
     visitors: "tab-visitors",
+    multikonta: "tab-multikonta",
     errors: "tab-errors",
     memes: "tab-memes",
     server: "tab-server"
@@ -235,6 +236,38 @@
 
   function bindTabs() {
     var btns = document.querySelectorAll(".adm-tab");
+    var tabSearch = $("adm-tab-search");
+    var tabSearchEmpty = $("adm-nav-search-empty");
+    function visibleTabs() {
+      return Array.prototype.filter.call(btns, function (button) { return !button.hidden; });
+    }
+    function filterTabs() {
+      var query = tabSearch ? tabSearch.value.trim().toLocaleLowerCase("pl-PL") : "";
+      var matches = 0;
+      Array.prototype.forEach.call(btns, function (button) {
+        var label = (button.textContent + " " + (button.getAttribute("data-search") || "")).toLocaleLowerCase("pl-PL");
+        var show = !query || label.indexOf(query) !== -1;
+        button.hidden = !show;
+        if (show) matches += 1;
+      });
+      if (tabSearchEmpty) tabSearchEmpty.hidden = !query || matches > 0;
+    }
+    if (tabSearch) {
+      tabSearch.addEventListener("input", filterTabs);
+      tabSearch.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && tabSearch.value) {
+          event.preventDefault();
+          tabSearch.value = "";
+          filterTabs();
+        } else if (event.key === "ArrowDown") {
+          var first = visibleTabs()[0];
+          if (first) { event.preventDefault(); first.focus(); }
+        } else if (event.key === "Enter") {
+          var firstMatch = visibleTabs()[0];
+          if (firstMatch) { event.preventDefault(); firstMatch.click(); firstMatch.focus(); }
+        }
+      });
+    }
     for (var i = 0; i < btns.length; i++) {
       (function (btn) {
         btn.addEventListener("click", function () {
@@ -249,18 +282,20 @@
             var el = $(TAB_IDS[key]);
             if (el) el.hidden = key !== tab;
           });
+          if (tabSearch && tabSearch.value) { tabSearch.value = ""; filterTabs(); }
           if (tab === "partnership" && window.RJAdminPartner) window.RJAdminPartner.load();
           if (tab === "community") fetchCommunity();
           if (tab === "visitors") fetchVisitorList();
           if (tab === "errors" && window.RJAdminErrors) window.RJAdminErrors.load();
           if (tab === "memes" && window.RJAdminMemes) window.RJAdminMemes.load();
           if (tab === "server" && window.RJAdminServer) window.RJAdminServer.load();
+          if (tab === "multikonta" && window.RJAdminServer) window.RJAdminServer.loadRisk();
         });
       })(btns[i]);
     }
     /* Zapamiętujemy ostatnią sekcję — po odświeżeniu panel wraca tam, gdzie
        skończyliśmy pracę, zamiast zawsze na Przegląd. Numer sekcji można też
-       wybrać z klawiatury: Alt+1…Alt+9 (w kolejności z szyny). */
+       wybrać z klawiatury: Alt+1…Alt+9, a dziesiątą Alt+0. */
     var ACTIVE_KEY = "rj_admin_tab_v1";
     function rememberTab(name) {
       try { localStorage.setItem(ACTIVE_KEY, name); } catch (e) { /* tryb prywatny */ }
@@ -279,9 +314,10 @@
     });
     document.addEventListener("keydown", function (event) {
       if (!event.altKey || event.ctrlKey || event.metaKey) return;
-      var number = Number(event.key);
-      if (!(number >= 1 && number <= btns.length)) return;
-      var target = btns[number - 1];
+      var shortcutTabs = visibleTabs();
+      var index = event.key === "0" ? 9 : Number(event.key) - 1;
+      if (!(index >= 0 && index < shortcutTabs.length) || index > 9) return;
+      var target = shortcutTabs[index];
       if (!target) return;
       /* Nie przechwytujemy skrótu, gdy ktoś pisze w polu formularza. */
       var tag = (event.target && event.target.tagName) || "";
@@ -304,9 +340,12 @@
       btn.setAttribute("aria-controls", TAB_IDS[btn.getAttribute("data-tab")]);
       btn.tabIndex = btn.classList.contains("is-active") ? 0 : -1;
       btn.addEventListener("keydown", function (event) {
-        var next = event.key === "Home" ? 0 : event.key === "End" ? btns.length - 1 : event.key === "ArrowRight" ? (index + 1) % btns.length : event.key === "ArrowLeft" ? (index + btns.length - 1) % btns.length : -1;
-        if (next < 0) return;
-        event.preventDefault(); btns[next].click(); btns[next].focus();
+        var visible = visibleTabs();
+        var current = visible.indexOf(btn);
+        if (current < 0) return;
+        var next = event.key === "Home" ? 0 : event.key === "End" ? visible.length - 1 : event.key === "ArrowRight" ? (current + 1) % visible.length : event.key === "ArrowLeft" ? (current + visible.length - 1) % visible.length : -1;
+        if (next < 0 || !visible[next]) return;
+        event.preventDefault(); visible[next].click(); visible[next].focus();
       });
     });
   }
