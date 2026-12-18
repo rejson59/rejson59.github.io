@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {JSDOM,VirtualConsole}=require('jsdom');
 const root=path.resolve(__dirname,'../..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const pause=()=>new Promise(r=>setTimeout(r,30));
+const pause=()=>new Promise(r=>setTimeout(r,100));
 async function test(auth,fail){
  const dom=new JSDOM(read('rejhub2/admin.html'),{url:'https://rejson59.github.io/admin',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:new VirtualConsole()});
  const w=dom.window,d=w.document,calls=[];
@@ -15,13 +15,20 @@ async function test(auth,fail){
  if(fail){assert.equal(d.getElementById('overview-online').textContent,'—');assert.match(d.getElementById('overview-status').textContent,/Nie udało/);}else{
   assert.equal(d.getElementById('overview-online').textContent,'3');assert.equal(d.getElementById('overview-today').textContent,'41');assert.match(d.getElementById('overview-total').textContent,/1\s?250/);assert.match(d.getElementById('overview-status').textContent,/automatycznie/);
  }
- for(const tab of ['submissions','errors','partnership','community','activity','visitors']){
+ for(const tab of ['submissions','errors','partnership','community','multikonta','activity','visitors']){
   d.querySelector(`[data-open-tab="${tab}"]`).click();assert.equal(d.getElementById('tab-'+tab).hidden,false);assert.equal(d.getElementById('tab-overview').hidden,true);
   assert.equal(d.getElementById('tab-btn-'+tab).getAttribute('aria-selected'),'true');assert.equal(d.getElementById('tab-btn-'+tab).getAttribute('aria-controls'),'tab-'+tab);
   d.getElementById('tab-btn-overview').click();
  }
- assert(calls.includes('partner-load'));assert(calls.includes('error-load'));
- d.getElementById('tab-btn-overview').dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));assert.equal(d.getElementById('tab-activity').hidden,false);assert.equal(d.activeElement.id,'tab-btn-activity');
+ assert(calls.includes('partner-load'));assert(calls.includes('error-load'));await pause();
+ if(!fail){
+  const navSearch=d.getElementById('adm-tab-search');navSearch.value='multikonta';navSearch.dispatchEvent(new w.Event('input',{bubbles:true}));
+  assert.equal(d.getElementById('tab-btn-multikonta').hidden,false);assert.equal(d.getElementById('tab-btn-server').hidden,true);
+  d.getElementById('tab-btn-multikonta').click();
+  assert.equal(d.getElementById('tab-multikonta').hidden,false);assert.equal(navSearch.value,'');assert.equal(d.getElementById('tab-btn-server').hidden,false);
+  d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'0',altKey:true,bubbles:true}));assert.equal(d.getElementById('tab-memes').hidden,false);
+  d.getElementById('tab-btn-overview').dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));assert.equal(d.getElementById('tab-activity').hidden,false);assert.equal(d.activeElement.id,'tab-btn-activity');
+ }
  dom.window.close();
 }
 (async()=>{await test(false,false);await test(true,true);await test(true,false);console.log('PASS: panel — uprawnienia, prawdziwe dane, błąd, skróty i klawiatura');})().catch(e=>{console.error(e);process.exitCode=1;});

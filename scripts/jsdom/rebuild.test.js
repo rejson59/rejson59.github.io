@@ -8,7 +8,7 @@
  *   4) RejChat przebudowany od zera: okno aplikacji, dok pokoi, dymki,
  *   5) wyspa: mini czat zamiast wyszukiwania, koło zębate w topbarze,
  *      „Teraz gra” widzi inne karty,
- *   6) panel admina: szyna sekcji, zapamiętana zakładka, skróty Alt+1…8.
+   *   6) panel admina: wyszukiwarka sekcji, zakładka multikont i skróty Alt+1…0.
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -262,9 +262,15 @@ console.log('\n=== F. PANEL ADMINA: SZYNA I SKRÓTY ===');
     const aside = ADMIN_HTML.slice(ADMIN_HTML.indexOf('adm-rail'), ADMIN_HTML.indexOf('adm-body'));
     assert.match(aside, /class="adm-tabs"/, 'nawigacja nie trafiła do szyny');
   });
-  check('wszystkie osiem sekcji nadal istnieje', () => {
-    ['overview', 'activity', 'partnership', 'submissions', 'community', 'visitors', 'server', 'errors']
+  check('wszystkie dziesięć sekcji nadal istnieje', () => {
+    ['overview', 'activity', 'partnership', 'submissions', 'community', 'multikonta', 'visitors', 'server', 'errors', 'memes']
       .forEach((tab) => assert.ok(ADMIN_HTML.includes('data-tab="' + tab + '"'), 'brak zakładki ' + tab));
+  });
+  check('nawigacja panelu ma wyszukiwanie sekcji i wynik braku dopasowań', () => {
+    assert.match(ADMIN_HTML, /id="adm-tab-search" type="search"/);
+    assert.match(ADMIN_HTML, /id="adm-nav-search-empty" role="status"/);
+    assert.match(ADMIN_JS, /function filterTabs\(/);
+    assert.match(ADMIN_JS, /event\.key === "Enter"/);
   });
   check('szyna jest przyklejona i zwija się na telefonie', () => {
     assert.match(ADMIN_CSS, /\.adm-rail \{[\s\S]{0,200}position: sticky/);
@@ -280,9 +286,10 @@ console.log('\n=== F. PANEL ADMINA: SZYNA I SKRÓTY ===');
     assert.match(ADMIN_JS, /function restoreTab\(/);
     assert.match(ADMIN_JS, /RJAdminTabs/);
   });
-  check('sekcje da się wybierać z klawiatury (Alt+1…8)', () => {
+  check('sekcje da się wybierać z klawiatury (Alt+1…9 i Alt+0)', () => {
     assert.match(ADMIN_JS, /event\.altKey/);
-    assert.match(ADMIN_JS, /number >= 1 && number <= btns\.length/);
+    assert.match(ADMIN_JS, /event\.key === "0" \? 9/);
+    assert.match(ADMIN_JS, /var shortcutTabs = visibleTabs\(\)/);
   });
   check('panel nie przechwytuje skrótu podczas pisania w polu', () =>
     assert.match(ADMIN_JS, /\^\(INPUT\|TEXTAREA\|SELECT\)\$/));

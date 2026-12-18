@@ -212,6 +212,38 @@ body.rj-admin .adm-rail-head strong {
   font: 650 12.5px/1.2 "Inter", system-ui, sans-serif;
 }
 
+body.rj-admin .adm-nav-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--adm-line);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.12);
+  color: var(--adm-faint);
+}
+
+body.rj-admin .adm-nav-search > span {
+  flex: none;
+  font-size: 20px;
+  line-height: 1;
+}
+
+body.rj-admin .adm-nav-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--adm-ink);
+  font: 500 11.5px/1.3 "Inter", system-ui, sans-serif;
+}
+
+body.rj-admin .adm-nav-search input::placeholder { color: var(--adm-faint); opacity: .85; }
+body.rj-admin .adm-nav-search-empty { margin: -6px 4px 0; color: var(--adm-faint); font-size: 10.5px; }
+
 body.rj-admin .adm-tabs {
   display: flex;
   flex-direction: column;
@@ -778,6 +810,16 @@ body.rj-admin :is(button, a, input, select, textarea, summary):focus-visible {
   body.rj-admin .adm-rail-head {
     display: none;
   }
+  body.rj-admin .adm-nav-search {
+    flex: 0 0 178px;
+    min-height: 40px;
+    margin: 0;
+  }
+  body.rj-admin .adm-nav-search-empty {
+    flex: 0 0 auto;
+    margin: 0;
+    white-space: nowrap;
+  }
   body.rj-admin .adm-tabs {
     flex-direction: row;
     gap: 4px;
@@ -891,6 +933,8 @@ body.rj-admin :is(button, a, input, select, textarea, summary):focus-visible {
   }
   body.rj-admin .adm-rail::-webkit-scrollbar { display: none; }
 
+  body.rj-admin .adm-nav-search { min-height: 46px; flex-basis: 190px; }
+  body.rj-admin .adm-nav-search input { font-size: 12px; }
   body.rj-admin .adm-tabs {
     flex: 1 1 auto;
     gap: 6px;

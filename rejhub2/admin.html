@@ -84,9 +84,9 @@
 
   <script defer src="/js/shared-topbar.js?v=18"></script>
 
-  <link rel="stylesheet" href="/css/admin-server.css?v=2" />
+  <link rel="stylesheet" href="/css/admin-server.css?v=3" />
 
-  <link rel="stylesheet" href="/css/admin-rebuild.css?v=3">
+  <link rel="stylesheet" href="/css/admin-rebuild.css?v=4">
   <link rel="stylesheet" href="/css/admin-memes.css?v=1">
 
   <noscript><link rel="stylesheet" href="/css/shared-topbar-nojs.css?v=3"></noscript>
@@ -222,12 +222,18 @@
           <span class="adm-rail-mark" aria-hidden="true">✦</span>
           <span><small>RejHub</small><strong>Sekcje panelu</strong></span>
         </div>
-        <nav class="adm-tabs" role="tablist" aria-label="Sekcje panelu admina">
+        <label class="adm-nav-search" for="adm-tab-search">
+          <span aria-hidden="true">⌕</span>
+          <input id="adm-tab-search" type="search" placeholder="Szukaj sekcji…" autocomplete="off" aria-label="Szukaj sekcji panelu" aria-controls="admin-tabs">
+        </label>
+        <p class="adm-nav-search-empty" id="adm-nav-search-empty" role="status" hidden>Nie znaleziono pasującej sekcji.</p>
+        <nav class="adm-tabs" id="admin-tabs" role="tablist" aria-label="Sekcje panelu admina">
       <button type="button" class="adm-tab is-active" id="tab-btn-overview" data-tab="overview" role="tab" aria-selected="true">✦ Przegląd</button>
       <button type="button" class="adm-tab" id="tab-btn-activity" data-tab="activity" role="tab" aria-selected="false">Aktywność <span class="adm-tab-note">na żywo</span></button>
       <button type="button" class="adm-tab" id="tab-btn-partnership" data-tab="partnership" role="tab" aria-selected="false">Partnerstwo</button>
       <button type="button" class="adm-tab" id="tab-btn-submissions" data-tab="submissions" role="tab" aria-selected="false">Zgłoszenia</button>
       <button type="button" class="adm-tab" id="tab-btn-community" data-tab="community" role="tab" aria-selected="false">Społeczność</button>
+      <button type="button" class="adm-tab" id="tab-btn-multikonta" data-tab="multikonta" data-search="konta wspólne przeglądarki urządzenia podobne nazwy" role="tab" aria-selected="false">Multikonta <span class="adm-tab-note">sygnały</span></button>
       <button type="button" class="adm-tab" id="tab-btn-visitors" data-tab="visitors" role="tab" aria-selected="false">Identyfikatory <span class="adm-tab-note">profile</span></button>
       <button type="button" class="adm-tab" id="tab-btn-server" data-tab="server" role="tab" aria-selected="false">Serwer <span class="adm-tab-note" aria-hidden="true">▤</span></button>
       <button type="button" class="adm-tab" id="tab-btn-errors" data-tab="errors" role="tab" aria-selected="false">Błędy <span class="adm-tab-note" id="errors-tab-note">auto</span></button>
@@ -251,6 +257,7 @@
         <button type="button" class="overview-tile" data-open-tab="errors"><span class="overview-icon"><svg aria-hidden="true" class="overview-svg"><use href="/assets/ui-icons.svg#file"></use></svg></span><span><strong>Błędy</strong><small>Raporty i załączniki</small></span><b aria-hidden="true">↗</b></button>
         <button type="button" class="overview-tile" data-open-tab="partnership"><span class="overview-icon"><svg aria-hidden="true" class="overview-svg"><use href="/assets/ui-icons.svg#partner"></use></svg></span><span><strong>Partnerstwo</strong><small>Wiadomości z formularza</small></span><b aria-hidden="true">↗</b></button>
         <button type="button" class="overview-tile" data-open-tab="community"><span class="overview-icon"><svg aria-hidden="true" class="overview-svg"><use href="/assets/ui-icons.svg#people"></use></svg></span><span><strong>Społeczność</strong><small>Konta, wpisy i moderacja</small></span><b aria-hidden="true">↗</b></button>
+        <button type="button" class="overview-tile" data-open-tab="multikonta"><span class="overview-icon"><svg aria-hidden="true" class="overview-svg"><use href="/assets/ui-icons.svg#people"></use></svg></span><span><strong>Multikonta</strong><small>Wspólne przeglądarki i sygnały powiązań</small></span><b aria-hidden="true">↗</b></button>
         <button type="button" class="overview-tile" data-open-tab="activity"><span class="overview-icon"><svg aria-hidden="true" class="overview-svg"><use href="/assets/ui-icons.svg#portal"></use></svg></span><span><strong>Aktywność</strong><small>Ruch i statystyki projektów</small></span><b aria-hidden="true">↗</b></button>
         <button type="button" class="overview-tile" data-open-tab="visitors"><span class="overview-icon"><svg aria-hidden="true" class="overview-svg"><use href="/assets/ui-icons.svg#account"></use></svg></span><span><strong>Identyfikatory</strong><small>Profile odwiedzających</small></span><b aria-hidden="true">↗</b></button>
       </div>
@@ -791,6 +798,30 @@
       <ul class="adm-memes-list" id="memes-list"><li class="adm-empty">Otwórz zakładkę, aby wczytać kolejkę.</li></ul>
     </section>
 
+    <section id="tab-multikonta" role="tabpanel" aria-label="Multikonta i wspólne przeglądarki" hidden>
+      <div class="adm-section-head">
+        <div>
+          <h2 class="adm-section-title">👥 Multikonta i powiązania</h2>
+          <p class="adm-section-sub">Zebrane sygnały ułatwiają ręczną weryfikację. To wskazówki, nie dowód, że konta należą do jednej osoby.</p>
+        </div>
+        <button type="button" class="adm-refresh" id="srv-risk-refresh" title="Odśwież" aria-label="Odśwież sygnały multikont">↻</button>
+      </div>
+      <section class="adm-card" id="srv-risk-card">
+        <header class="adm-card-head">
+          <span class="adm-card-ico" aria-hidden="true">🕵️</span>
+          <div class="adm-card-titles">
+            <h2>Konta do ręcznego sprawdzenia</h2>
+            <p class="adm-card-sub">Porównujemy skróty identyfikatora przeglądarki z chwili rejestracji, hashe sieci, podobieństwo nazw, fale rejestracji i powtórzone wiadomości. Nic nie jest automatycznie blokowane ani usuwane.</p>
+          </div>
+        </header>
+        <p class="srv-risk-caveat">„Wspólne urządzenie” oznacza ten sam losowy identyfikator zapisany w profilu przeglądarki podczas rejestracji — nie odczytujemy numeru seryjnego ani nie potwierdzamy tożsamości osoby. Wspólny komputer może mieć różne profile, a kilka osób może korzystać z jednego profilu. Sieć, podobieństwo nazw i zachowania też są tylko wskazówkami.</p>
+        <label class="srv-risk-filter" for="srv-risk-filter"><span>Znajdź konto lub sygnał</span><input id="srv-risk-filter" type="search" placeholder="np. nazwa konta albo przeglądarka" autocomplete="off"></label>
+        <p class="srv-status srv-risk-filter-status" id="srv-risk-filter-status" role="status" aria-live="polite" hidden></p>
+        <div class="srv-risk" id="srv-risk"><div class="pa-empty">Otwórz sekcję, aby wczytać sygnały.</div></div>
+        <p class="srv-status" id="srv-risk-status" role="status" aria-live="polite"></p>
+      </section>
+    </section>
+
     <section id="tab-server" role="tabpanel" aria-label="Serwer i pojemność danych" hidden>
       <div class="adm-section-head">
         <div>
@@ -816,18 +847,6 @@
           <div class="adm-card-titles"><h2>Miejsce na kontach</h2><p class="adm-card-sub">Jeden wspólny limit profilu: RejChat, RejSejf i RejFile razem.</p></div>
         </header>
         <div class="srv-accounts" id="srv-accounts"></div>
-      </section>
-
-      <section class="adm-card" id="srv-risk-card">
-        <header class="adm-card-head">
-          <span class="adm-card-ico" aria-hidden="true">🕵️</span>
-          <div class="adm-card-titles">
-            <h2>Multikonta do sprawdzenia</h2>
-            <p class="adm-card-sub">Automat tylko pokazuje układy: wspólną sieć, wspólną przeglądarkę, podobne nazwy, fale rejestracji i powtórzone wiadomości. Niczego nie blokuje, nie zmienia i nie kasuje — decyzja należy do Ciebie.</p>
-          </div>
-        </header>
-        <div class="srv-risk" id="srv-risk"><div class="pa-empty">Wczytywanie…</div></div>
-        <p class="srv-status" id="srv-risk-status" role="status" aria-live="polite"></p>
       </section>
 
       <section class="adm-card">
@@ -862,9 +881,9 @@
   <script src="/js/admin-errors.js?v=1"></script>
   <script src="/js/admin-partner.js?v=1"></script>
   <script src="/js/admin-rejchat-moderation.js?v=9"></script>
-  <script src="/js/admin-panel.js?v=2026-11-24-owner"></script>
+  <script src="/js/admin-panel.js?v=2026-12-17-navigation"></script>
   <script defer src="/js/admin-memes.js?v=1"></script>
-  <script defer src="/js/admin-server.js?v=2"></script>
+  <script defer src="/js/admin-server.js?v=3"></script>
   <script defer src="/js/media-capture.js?v=2"></script>
   <script defer src="/hub/island.js?v=28" data-project="rejhub" data-project-name="RejHub"></script>
   <script src="/hub/hub-shell.js?v=5" defer></script>
