@@ -11,10 +11,12 @@
  * scripts/update-project-updates.py). Ręcznie edytuj TYLKO dopiski note.
  */
 window.PROJECT_UPDATES = {
+  "medal-in-rust": { version: "v2026.12.20" },
+  "roblox-in-rust": { version: "v2026.12.20" },
+  "mconline": { version: "v2026.12.19" },
+  "voice-typer": { version: "v2026.12.19" },
+  "rejson59.github.io": { version: "v2026.12.19", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
   "ultron": { version: "v2026.12.18" },
-  "rejson59.github.io": { version: "v2026.12.18", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
-  "mconline": { version: "v2026.12.17" },
-  "voice-typer": { version: "v2026.12.17" },
   "rejnight": { version: "v2026.12.17" },
   "classhub": { version: "v2026.12.17" },
   "custom-rom": { version: "v2026.12.16" },
