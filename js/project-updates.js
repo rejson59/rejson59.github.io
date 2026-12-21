@@ -11,15 +11,17 @@
  * scripts/update-project-updates.py). Ręcznie edytuj TYLKO dopiski note.
  */
 window.PROJECT_UPDATES = {
-  "medal-in-rust": { version: "v2026.12.20" },
+  "dubbing-studio": { version: "v2026.12.20" },
   "roblox-in-rust": { version: "v2026.12.20" },
-  "mconline": { version: "v2026.12.19" },
-  "voice-typer": { version: "v2026.12.19" },
-  "rejson59.github.io": { version: "v2026.12.19", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
+  "medal-in-rust": { version: "v2026.12.20" },
+  "voice-typer": { version: "v2026.12.20" },
+  "mconline": { version: "v2026.12.20" },
+  "rejson59.github.io": { version: "v2026.12.20", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
   "ultron": { version: "v2026.12.18" },
   "rejnight": { version: "v2026.12.17" },
   "classhub": { version: "v2026.12.17" },
   "custom-rom": { version: "v2026.12.16" },
+  "ODLOTek-studio": { version: "v2026.12.16" },
   "arena.ai-app": { version: "v2026.12.10" },
   "MicStudio": { version: "v2026.12.06" },
   "YouCut": { version: "v2026.12.06" },
