@@ -19,7 +19,7 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const PAGES = [
   '404.html', 'admin.html', 'aplikacje.html', 'co-nowego.html', 'index.html', 'konto-demo.html',
   'licencja.html', 'logowanie.html', 'panel.html', 'partnerstwo.html', 'pobierz.html', 'profil.html',
-  'rejchat.html', 'classhub.html', 'rejfile.html', 'rejgames.html',
+  'rejchat.html', 'classhub.html', 'rejfile.html', 'rejgames.html', 'rejstore.html',
   'rejmeme.html', 'rejmusic.html', 'rejplanner.html', 'rejsejf.html', 'rejtools.html',
   'uslugi.html', 'rejchat/regulamin.html'
 ];
@@ -186,7 +186,8 @@ function headerOf(html) {
       assert.deepEqual(targets, ['/rejchat', '/rejfile', '/rejshare', '/rejsejf', '/rejcode', '/rejtools', '/classhub', '/rejplanner', '/rejgames', '/rejmusic', '/rejmeme']);
       targets.forEach((href) => assert.ok(d.querySelector('.site-nav a[href="' + href + '"]'), 'brak prawdziwego celu ' + href));
       assert.equal(d.querySelector('.nav-more summary').firstChild.nodeValue.trim(), 'Aplikacje');
-      assert.ok(d.querySelector('.rj-app-launcher-all[href="/aplikacje"]'), 'brak linku do pełnego katalogu');
+      assert.ok(d.querySelector('.rj-app-launcher-all[href="/rejstore"]'), 'brak linku do RejStore');
+      assert.equal(d.querySelector('.rj-app-launcher-title').textContent, 'REJSTORE');
     });
 
     const menu = d.getElementById('menu-toggle');
@@ -329,6 +330,6 @@ function headerOf(html) {
     process.exit(1);
   }
   console.log('WYNIK: ' + passed + '/' + passed + ' ✔');
-  console.log('PASS: jeden identyczny topbar na 22 podstronach, jedno wspólne zachowanie');
+  console.log('PASS: jeden identyczny topbar na ' + PAGES.length + ' podstronach, jedno wspólne zachowanie');
   process.exit(0);
 })();
