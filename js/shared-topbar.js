@@ -1,7 +1,7 @@
 /* © 2026 rejson59 — wszystkie prawa zastrzeżone / all rights reserved.
    Licencja: /LICENSE, /licencja */
 /*!
- * RejHub 2.0 — wspólna obsługa topbaru (v15).
+ * RejHub 2.0 — wspólna obsługa topbaru (v19).
  *
  * Jeden binder dla wszystkich podstron: menu mobilne, panel „Więcej”, Escape
  * i podświetlenie bieżącej strony. Znaczniki są identyczne w każdej podstronie
@@ -112,11 +112,11 @@
     heading.className = "rj-app-launcher-heading";
     var title = document.createElement("span");
     title.className = "rj-app-launcher-title";
-    title.textContent = "TWOJE APLIKACJE";
+    title.textContent = "REJSTORE";
     var all = document.createElement("a");
     all.className = "rj-app-launcher-all";
-    all.href = "/aplikacje";
-    all.textContent = "Wszystkie ↗";
+    all.href = "/rejstore";
+    all.textContent = "Otwórz sklep ↗";
     heading.appendChild(title);
     heading.appendChild(all);
     launcher.appendChild(heading);

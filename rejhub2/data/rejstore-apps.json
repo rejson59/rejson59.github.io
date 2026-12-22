@@ -1,0 +1,103 @@
+{
+  "apps": [
+    {
+      "id": "rejchat",
+      "name": "RejChat",
+      "summary": "Czat publiczny i prywatne rozmowy w ekosystemie RejHuba.",
+      "category": "social",
+      "icon": "◌",
+      "url": "/rejchat",
+      "repo": "rejson59.github.io"
+    },
+    {
+      "id": "rejfile",
+      "name": "RejFile",
+      "summary": "Wysyłaj pliki i udostępniaj je linkiem.",
+      "category": "tools",
+      "icon": "↗",
+      "url": "/rejfile",
+      "repo": "rejson59.github.io"
+    },
+    {
+      "id": "rejshare",
+      "name": "RejShare",
+      "summary": "Przesyłaj tekst i pliki między swoimi urządzeniami.",
+      "category": "tools",
+      "icon": "⇄",
+      "url": "/rejshare",
+      "repo": "rejson59.github.io"
+    },
+    {
+      "id": "rejsejf",
+      "name": "RejSejf",
+      "summary": "Prywatne notatki i hasła w jednym miejscu.",
+      "category": "productivity",
+      "icon": "▣",
+      "url": "/rejsejf",
+      "repo": "rejson59.github.io"
+    },
+    {
+      "id": "rejcode",
+      "name": "RejCode",
+      "summary": "Edytor HTML, CSS i JavaScript z podglądem na żywo.",
+      "category": "tools",
+      "icon": "</>",
+      "url": "/rejcode",
+      "repo": "rejson59.github.io"
+    },
+    {
+      "id": "rejtools",
+      "name": "RejTools",
+      "summary": "Zestaw konwerterów, narzędzi PDF, kodów QR i kalkulatorów.",
+      "category": "tools",
+      "icon": "⌘",
+      "url": "/rejtools",
+      "repo": "rejson59.github.io"
+    },
+    {
+      "id": "rejplanner",
+      "name": "RejPlanner",
+      "summary": "Kalendarz, zadania, przypomnienia i eksport wydarzeń.",
+      "category": "productivity",
+      "icon": "▦",
+      "url": "/rejplanner",
+      "repo": "rejson59.github.io"
+    },
+    {
+      "id": "rejgames",
+      "name": "RejGames",
+      "summary": "Gry i minigry zebrane w jednym miejscu.",
+      "category": "games",
+      "icon": "✣",
+      "url": "/rejgames",
+      "repo": "rejson59.github.io"
+    },
+    {
+      "id": "rejmusic",
+      "name": "RejMusic",
+      "summary": "Odtwarzacz i wyszukiwarka muzyki z popularnych katalogów.",
+      "category": "media",
+      "icon": "♫",
+      "url": "/rejmusic",
+      "repo": "rejson59.github.io"
+    },
+    {
+      "id": "rejmeme",
+      "name": "RejMeme",
+      "summary": "Twórz memy i przeglądaj społecznościową kolejkę.",
+      "category": "media",
+      "icon": "▧",
+      "url": "/rejmeme",
+      "repo": "rejson59.github.io"
+    },
+    {
+      "id": "rejasystent",
+      "name": "RejAsystent",
+      "summary": "Asystent RejHuba dostępny z poziomu strony i wyspy.",
+      "category": "ai",
+      "icon": "✦",
+      "url": "/aplikacje",
+      "repo": "rejson59.github.io"
+    }
+  ]
+}

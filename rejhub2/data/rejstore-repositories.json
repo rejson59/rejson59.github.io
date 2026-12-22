@@ -1,0 +1,606 @@
+{
+  "repos": [
+    {
+      "description": null,
+      "homepageUrl": "https://rejson59.github.io/haraka-studio/",
+      "isArchived": false,
+      "language": "TypeScript",
+      "latestRelease": null,
+      "name": "haraka-studio",
+      "url": "https://github.com/rejson59/haraka-studio"
+    },
+    {
+      "description": "The most popular apps/programs writted in rust to be faster and better!",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": null,
+      "latestRelease": null,
+      "name": "everything-in-rust",
+      "url": "https://github.com/rejson59/everything-in-rust"
+    },
+    {
+      "description": null,
+      "homepageUrl": "https://odlotek.vercel.app",
+      "isArchived": false,
+      "language": "TypeScript",
+      "latestRelease": {
+        "assets": [
+          {
+            "name": "ODLOTek-Studio-Setup-1.3.0.exe",
+            "size": 84601302,
+            "url": "https://github.com/rejson59/ODLOTek-studio/releases/download/desktop-latest/ODLOTek-Studio-Setup-1.3.0.exe"
+          },
+          {
+            "name": "ODLOTek-Studio-1.3.0-x64.zip",
+            "size": 114846262,
+            "url": "https://github.com/rejson59/ODLOTek-studio/releases/download/desktop-latest/ODLOTek-Studio-1.3.0-x64.zip"
+          }
+        ],
+        "name": "ODLOTek Studio — aplikacja na Windows",
+        "publishedAt": "2026-12-10T19:29:14Z",
+        "tagName": "desktop-latest",
+        "url": "https://github.com/rejson59/ODLOTek-studio/releases/tag/desktop-latest"
+      },
+      "name": "ODLOTek-studio",
+      "url": "https://github.com/rejson59/ODLOTek-studio"
+    },
+    {
+      "description": "Type with your voice!",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": "Rust",
+      "latestRelease": null,
+      "name": "voice-typer",
+      "url": "https://github.com/rejson59/voice-typer"
+    },
+    {
+      "description": null,
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": "Rust",
+      "latestRelease": null,
+      "name": "roblox-in-rust",
+      "url": "https://github.com/rejson59/roblox-in-rust"
+    },
+    {
+      "description": "Medal for clipping but in rust and faster!",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": null,
+      "latestRelease": null,
+      "name": "medal-in-rust",
+      "url": "https://github.com/rejson59/medal-in-rust"
+    },
+    {
+      "description": "Coś jak fortniteale w przeglądarce",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": null,
+      "latestRelease": null,
+      "name": "rejnight",
+      "url": "https://github.com/rejson59/rejnight"
+    },
+    {
+      "description": null,
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": null,
+      "latestRelease": null,
+      "name": "custom-rom",
+      "url": "https://github.com/rejson59/custom-rom"
+    },
+    {
+      "description": "A special useful application for arena.ai site users so they can always control and see what their agents are doing",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": null,
+      "latestRelease": {
+        "assets": [
+          {
+            "name": "ArenaPilot-v0.2.1.apk",
+            "size": 10077238,
+            "url": "https://github.com/rejson59/arena.ai-app/releases/download/v0.2.1/ArenaPilot-v0.2.1.apk"
+          }
+        ],
+        "name": "v0.2.1",
+        "publishedAt": "2026-12-10T21:56:15Z",
+        "tagName": "v0.2.1",
+        "url": "https://github.com/rejson59/arena.ai-app/releases/tag/v0.2.1"
+      },
+      "name": "arena.ai-app",
+      "url": "https://github.com/rejson59/arena.ai-app"
+    },
+    {
+      "description": "Transform your microphone and audio quality into something comparable to studio-grade!",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": "HTML",
+      "latestRelease": null,
+      "name": "MicStudio",
+      "url": "https://github.com/rejson59/MicStudio"
+    },
+    {
+      "description": null,
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": null,
+      "latestRelease": null,
+      "name": "YouCut",
+      "url": "https://github.com/rejson59/YouCut"
+    },
+    {
+      "description": null,
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": "Python",
+      "latestRelease": {
+        "assets": [
+          {
+            "name": "ultron-linux-x64.tar.gz",
+            "size": 182464005,
+            "url": "https://github.com/rejson59/ultron/releases/download/v0.6.0/ultron-linux-x64.tar.gz"
+          },
+          {
+            "name": "ultron-windows-x64.zip",
+            "size": 132362865,
+            "url": "https://github.com/rejson59/ultron/releases/download/v0.6.0/ultron-windows-x64.zip"
+          },
+          {
+            "name": "SHA256SUMS.txt",
+            "size": 262,
+            "url": "https://github.com/rejson59/ultron/releases/download/v0.6.0/SHA256SUMS.txt"
+          },
+          {
+            "name": "Ultron-Setup.exe",
+            "size": 133131761,
+            "url": "https://github.com/rejson59/ultron/releases/download/v0.6.0/Ultron-Setup.exe"
+          }
+        ],
+        "name": "v0.6.0",
+        "publishedAt": "2026-12-14T18:53:41Z",
+        "tagName": "v0.6.0",
+        "url": "https://github.com/rejson59/ultron/releases/tag/v0.6.0"
+      },
+      "name": "ultron",
+      "url": "https://github.com/rejson59/ultron"
+    },
+    {
+      "description": "Library of the biggest and the best ai skills that are on github in one place!",
+      "homepageUrl": "https://skills-library-omega.vercel.app",
+      "isArchived": false,
+      "language": null,
+      "latestRelease": null,
+      "name": "skills-library",
+      "url": "https://github.com/rejson59/skills-library"
+    },
+    {
+      "description": "Ucz się. Łatwiej. Szybciej. Skuteczniej.",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": "TypeScript",
+      "latestRelease": null,
+      "name": "classhub",
+      "url": "https://github.com/rejson59/classhub"
+    },
+    {
+      "description": null,
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": "TypeScript",
+      "latestRelease": null,
+      "name": "mini-gry",
+      "url": "https://github.com/rejson59/mini-gry"
+    },
+    {
+      "description": null,
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": "Go",
+      "latestRelease": null,
+      "name": "Your-LM",
+      "url": "https://github.com/rejson59/Your-LM"
+    },
+    {
+      "description": "Experience mixed reality without expensive headsets. VisionPocket turns your smartphone into an immersive XR gateway on a budget. Just slip your phone into a low-cost cardboard or plastic headset, launch the app, and explore interactive virtual worlds with camera passthrough. Big tech immersion, pocket-sized budget!",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": null,
+      "latestRelease": null,
+      "name": "VisionPocket",
+      "url": "https://github.com/rejson59/VisionPocket"
+    },
+    {
+      "description": null,
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": null,
+      "latestRelease": null,
+      "name": "redstoneworld",
+      "url": "https://github.com/rejson59/redstoneworld"
+    },
+    {
+      "description": "Let's make Minecraft the most realistic game without turning your pc to potato!",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": null,
+      "latestRelease": null,
+      "name": "realith",
+      "url": "https://github.com/rejson59/realith"
+    },
+    {
+      "description": "A fresh game made of blocks!",
+      "homepageUrl": "https://freshblox.vercel.app",
+      "isArchived": false,
+      "language": "TypeScript",
+      "latestRelease": null,
+      "name": "FreshBlox",
+      "url": "https://github.com/rejson59/FreshBlox"
+    },
+    {
+      "description": "Twoja prywatność, nic więcej.",
+      "homepageUrl": "https://nullczat.vercel.app",
+      "isArchived": false,
+      "language": null,
+      "latestRelease": null,
+      "name": "nullczat",
+      "url": "https://github.com/rejson59/nullczat"
+    },
+    {
+      "description": "Znajdź telefon ziomka a wraz z nim jego, w pobliżu, nawet jak jest za ścianą lub daleko od ciebie!",
+      "homepageUrl": "",
+      "isArchived": false,
+      "language": null,
+      "latestRelease": null,
+      "name": "RejTag",
+      "url": "https://github.com/rejson59/RejTag"
+    },
+    {
+      "description": "Play games on tiktok live and let the watchers interact with your game!",
+      "homepageUrl": "",
+      "isArchived": false,
+      "language": "Python",
+      "latestRelease": {
+        "assets": [
+          {
+            "name": "GiftStream-Browser-Relay.zip",
+            "size": 6290,
+            "url": "https://github.com/rejson59/GiftStream/releases/download/v0.27.1/GiftStream-Browser-Relay.zip"
+          },
+          {
+            "name": "GiftStream.exe",
+            "size": 34474741,
+            "url": "https://github.com/rejson59/GiftStream/releases/download/v0.27.1/GiftStream.exe"
+          },
+          {
+            "name": "checksums.txt",
+            "size": 178,
+            "url": "https://github.com/rejson59/GiftStream/releases/download/v0.27.1/checksums.txt"
+          }
+        ],
+        "name": "GiftStream v0.27.1",
+        "publishedAt": "2026-11-16T13:12:32Z",
+        "tagName": "v0.27.1",
+        "url": "https://github.com/rejson59/GiftStream/releases/tag/v0.27.1"
+      },
+      "name": "GiftStream",
+      "url": "https://github.com/rejson59/GiftStream"
+    },
+    {
+      "description": null,
+      "homepageUrl": "https://rejhub.vercel.app",
+      "isArchived": false,
+      "language": "JavaScript",
+      "latestRelease": {
+        "assets": [
+          {
+            "name": "RejHub.apk",
+            "size": 5870741,
+            "url": "https://github.com/rejson59/rejson59.github.io/releases/download/android-v1.0.12/RejHub.apk"
+          }
+        ],
+        "name": "RejHub na Androida 1.0.12",
+        "publishedAt": "2026-12-11T12:33:40Z",
+        "tagName": "android-v1.0.12",
+        "url": "https://github.com/rejson59/rejson59.github.io/releases/tag/android-v1.0.12"
+      },
+      "name": "rejson59.github.io",
+      "url": "https://github.com/rejson59/rejson59.github.io"
+    },
+    {
+      "description": "Zagraj w moją własną przerobiona wersję minecrafta w przeglądarce",
+      "homepageUrl": "https://rejson59.github.io/mconline/",
+      "isArchived": false,
+      "language": "TypeScript",
+      "latestRelease": null,
+      "name": "mconline",
+      "url": "https://github.com/rejson59/mconline"
+    },
+    {
+      "description": "Oglądaj seriale i filmy online!",
+      "homepageUrl": "https://rejson59.github.io/RejStream/",
+      "isArchived": false,
+      "language": "JavaScript",
+      "latestRelease": null,
+      "name": "RejStream",
+      "url": "https://github.com/rejson59/RejStream"
+    },
+    {
+      "description": "Słuchaj muzyki za darmo i bez ograniczeń",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": "JavaScript",
+      "latestRelease": null,
+      "name": "Jakuplayer",
+      "url": "https://github.com/rejson59/Jakuplayer"
+    },
+    {
+      "description": "Program który działa tak samo jak elevenlabs czy fishaudio, ale jest kompletnie darmowy i nielimitowany",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": null,
+      "latestRelease": null,
+      "name": "RejVoice",
+      "url": "https://github.com/rejson59/RejVoice"
+    },
+    {
+      "description": "Moje mini gierki :)",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": "TypeScript",
+      "latestRelease": null,
+      "name": "RejPlay",
+      "url": "https://github.com/rejson59/RejPlay"
+    },
+    {
+      "description": "My own operation system! / mój własny system operacyjny!",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": null,
+      "latestRelease": null,
+      "name": "LuminoOS",
+      "url": "https://github.com/rejson59/LuminoOS"
+    },
+    {
+      "description": "Aplikacja która pozwala poczuć kontrolę, miej połączone wszystkie urządzenia i aplikacje, pod ręką w jednej aplikacji!",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": null,
+      "latestRelease": null,
+      "name": "MyPilot",
+      "url": "https://github.com/rejson59/MyPilot"
+    },
+    {
+      "description": "Strona stworzona dla uczniów żeby bardziej ogarniali szkołę i te sprawy",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": "TypeScript",
+      "latestRelease": null,
+      "name": "ProStudent",
+      "url": "https://github.com/rejson59/ProStudent"
+    },
+    {
+      "description": "Moja osobista asystentka Zayra",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": null,
+      "latestRelease": null,
+      "name": "Zayra-ai-asistant",
+      "url": "https://github.com/rejson59/Zayra-ai-asistant"
+    },
+    {
+      "description": "Kompilator online do c++ (i może w przyszłości innych języków)",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": "TypeScript",
+      "latestRelease": null,
+      "name": "kompi",
+      "url": "https://github.com/rejson59/kompi"
+    },
+    {
+      "description": "Testowy sklep internetowy",
+      "homepageUrl": "https://zaplecze-resellera.vercel.app",
+      "isArchived": false,
+      "language": null,
+      "latestRelease": null,
+      "name": "zaplecze-resellera",
+      "url": "https://github.com/rejson59/zaplecze-resellera"
+    },
+    {
+      "description": "Jakiś randomowy program do tworzenia filmów którego nawet jeszcze nie przetestowałem xd",
+      "homepageUrl": "https://rejson59.github.io/AnimationBuilder/",
+      "isArchived": false,
+      "language": "JavaScript",
+      "latestRelease": null,
+      "name": "AnimationBuilder",
+      "url": "https://github.com/rejson59/AnimationBuilder"
+    },
+    {
+      "description": "Zamień swój komputer i telefon na bezprzewodową konsolę!",
+      "homepageUrl": "https://rejson59.github.io/JoyPad/",
+      "isArchived": false,
+      "language": "TypeScript",
+      "latestRelease": null,
+      "name": "JoyPad",
+      "url": "https://github.com/rejson59/JoyPad"
+    },
+    {
+      "description": "Program, który daje spokój umysłu, uwalniając twoje urządzenie od bałaganu, zapewniając prywatność, maksymalną wydajność i pełną swobodę personalizacji komputera.",
+      "homepageUrl": "https://rejson59.github.io/Blessed-Optimizer/",
+      "isArchived": false,
+      "language": "C#",
+      "latestRelease": {
+        "assets": [
+          {
+            "name": "SHA256SUMS.txt",
+            "size": 94,
+            "url": "https://github.com/rejson59/Blessed-Optimizer/releases/download/v1.3.0/SHA256SUMS.txt"
+          },
+          {
+            "name": "BlessedOptimizer-Setup.exe",
+            "size": 65427280,
+            "url": "https://github.com/rejson59/Blessed-Optimizer/releases/download/v1.3.0/BlessedOptimizer-Setup.exe"
+          },
+          {
+            "name": "BlessedOptimizer-release.json",
+            "size": 408,
+            "url": "https://github.com/rejson59/Blessed-Optimizer/releases/download/v1.3.0/BlessedOptimizer-release.json"
+          }
+        ],
+        "name": "Blessed Optimizer v1.3.0",
+        "publishedAt": "2026-10-08T17:24:07Z",
+        "tagName": "v1.3.0",
+        "url": "https://github.com/rejson59/Blessed-Optimizer/releases/tag/v1.3.0"
+      },
+      "name": "Blessed-Optimizer",
+      "url": "https://github.com/rejson59/Blessed-Optimizer"
+    },
+    {
+      "description": "Program służący do zoptymalizowania komputera żeby wykorzystał 100% swoich możliwości, możliwość gotowych presetów takich jak gry, nauka i tworzenie własnych!",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": null,
+      "latestRelease": {
+        "assets": [
+          {
+            "name": "FocusIt.exe",
+            "size": 19247608,
+            "url": "https://github.com/rejson59/FocusIt/releases/download/v1.6.0/FocusIt.exe"
+          }
+        ],
+        "name": "FocusIt v1.6.0",
+        "publishedAt": "2026-10-13T22:12:19Z",
+        "tagName": "v1.6.0",
+        "url": "https://github.com/rejson59/FocusIt/releases/tag/v1.6.0"
+      },
+      "name": "FocusIt",
+      "url": "https://github.com/rejson59/FocusIt"
+    },
+    {
+      "description": "LumenOS",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": null,
+      "latestRelease": null,
+      "name": "lumen-os",
+      "url": "https://github.com/rejson59/lumen-os"
+    },
+    {
+      "description": null,
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": null,
+      "latestRelease": null,
+      "name": "MiraOS",
+      "url": "https://github.com/rejson59/MiraOS"
+    },
+    {
+      "description": "Build games on roblox studio using your own API keys",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": null,
+      "latestRelease": null,
+      "name": "RobloxAIGameBuilder",
+      "url": "https://github.com/rejson59/RobloxAIGameBuilder"
+    },
+    {
+      "description": "OffChat to strona internetowa która pozwala uruchamiać całkowicie lokalnie modele AI w zależności od mocy urządzenia, pisz z AI z pełną prywatnością w przeglądarce! ",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": "JavaScript",
+      "latestRelease": null,
+      "name": "OffChat",
+      "url": "https://github.com/rejson59/OffChat"
+    },
+    {
+      "description": "The most powerful system prompt to every AI ever created in the world!",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": null,
+      "latestRelease": null,
+      "name": "TheMostPowerfulPrompt",
+      "url": "https://github.com/rejson59/TheMostPowerfulPrompt"
+    },
+    {
+      "description": "New LLM that is so small it can even run on a potato and it's smarter than best coding LLM's and agents!",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": null,
+      "latestRelease": null,
+      "name": "Qwazon-LLM",
+      "url": "https://github.com/rejson59/Qwazon-LLM"
+    },
+    {
+      "description": "Najbardziej realistyczna gra do chillowania sobie jeżdżąc po oświetlonym ogromnym mieście z nieziemską grafiką jakiej nie ma nawet GTA, a na dodatek to wszystko w przeglądarce!",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": "JavaScript",
+      "latestRelease": null,
+      "name": "RealisticCarNight",
+      "url": "https://github.com/rejson59/RealisticCarNight"
+    },
+    {
+      "description": "Realistyczna i nostalgiczna gra w rycerza",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": "JavaScript",
+      "latestRelease": null,
+      "name": "DreamKnight",
+      "url": "https://github.com/rejson59/DreamKnight"
+    },
+    {
+      "description": "Galeria nie ziemskich i genialnych pomysłów na wyglądy twoich przyszłych pomysłów, stron, aplikacji. Znajdź prompty które pozwolą ci wygenerować swój projekt tak jak go sobie wyobrażasz!",
+      "homepageUrl": "https://rejson59.github.io/VibeAnimations/",
+      "isArchived": false,
+      "language": "TypeScript",
+      "latestRelease": null,
+      "name": "VibeAnimations",
+      "url": "https://github.com/rejson59/VibeAnimations"
+    },
+    {
+      "description": "Siec agentow AI na darmowych modelach (Gemini, Groq, OpenRouter)",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": "JavaScript",
+      "latestRelease": null,
+      "name": "NexoAgents",
+      "url": "https://github.com/rejson59/NexoAgents"
+    },
+    {
+      "description": "Mini VS Code w przeglądarce na telefon",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": "HTML",
+      "latestRelease": null,
+      "name": "MiniVS-Code",
+      "url": "https://github.com/rejson59/MiniVS-Code"
+    },
+    {
+      "description": "QuickDraw to aplikacja ułatwiająca korzystanie z telefonu poprzez skróty wykonywane gestami.",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": "Kotlin",
+      "latestRelease": null,
+      "name": "QuickDraw",
+      "url": "https://github.com/rejson59/QuickDraw"
+    },
+    {
+      "description": "„Different Reality” – świat, który wydaje się tak prawdziwy, ale nim nie jest.",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": "TypeScript",
+      "latestRelease": null,
+      "name": "DiffrentReality",
+      "url": "https://github.com/rejson59/DiffrentReality"
+    },
+    {
+      "description": "Twoja prywatna przestrzeń",
+      "homepageUrl": null,
+      "isArchived": false,
+      "language": "HTML",
+      "latestRelease": null,
+      "name": "Private-valut",
+      "url": "https://github.com/rejson59/Private-valut"
+    }
+  ],
+  "snapshotDate": "2026-12-16"
+}
