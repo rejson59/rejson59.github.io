@@ -11,13 +11,13 @@
  * scripts/update-project-updates.py). Ręcznie edytuj TYLKO dopiski note.
  */
 window.PROJECT_UPDATES = {
-  "dubbing-studio": { version: "v2026.12.21" },
-  "voice-typer": { version: "v2026.12.21" },
-  "everything-in-rust": { version: "v2026.12.21" },
+  "everything-in-rust": { version: "v2026.12.22" },
+  "medal-in-rust": { version: "v2026.12.22" },
+  "voice-typer": { version: "v2026.12.22" },
+  "haraka-studio": { version: "v2026.12.22" },
+  "rejson59.github.io": { version: "v2026.12.22", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
   "mconline": { version: "v2026.12.21" },
-  "rejson59.github.io": { version: "v2026.12.21", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
   "roblox-in-rust": { version: "v2026.12.20" },
-  "medal-in-rust": { version: "v2026.12.20" },
   "ultron": { version: "v2026.12.18" },
   "rejnight": { version: "v2026.12.17" },
   "classhub": { version: "v2026.12.17" },
