@@ -47,7 +47,7 @@ Krótki przewodnik po `docs/`. Wszystko po polsku, bo tak mówi reszta repozytor
 | Plik | O czym jest |
 | --- | --- |
 | [koordynator-projektow.md](koordynator-projektow.md) | propozycje zmian wysyłane jako PR-y do innych repozytoriów — **tylko po decyzji właściciela** |
-| [plan-integracji-projektow.md](plan-integration-projektow.md) | rejestr publicznych projektów i stanu ich łączenia |
+| [plan-integracji-projektow.md](plan-integracji-projektow.md) | rejestr publicznych projektów i stanu ich łączenia |
 
 ## Zasady, których nie łamiemy
 
