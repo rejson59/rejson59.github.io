@@ -1844,11 +1844,62 @@ html[data-theme="light"] {
   font-weight: 600;
 }
 
-/* ============ Krótsza nawigacja na komputerze ============
-   Pozostałe aplikacje są w panelu „Aplikacje”. Chowamy skróty dopiero, gdy
-   JS zbudował ten panel; bieżąca strona zostaje widoczna. */
+/* ============ Pasek skrótów pod topbarem ============ */
+.rj-appbar { border-top: 1px solid var(--line); }
+.rj-appbar-track {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  width: min(1240px, 100% - 24px);
+  margin-inline: auto;
+  padding: 5px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.rj-appbar-track::-webkit-scrollbar { display: none; }
+.rj-appbar-item {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--muted, #a8b6ce);
+  font: 600 12.5px/1 "Inter", system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+/* Wyśrodkowanie, które nie ucina początku przy przewijaniu. */
+.rj-appbar-item:first-child { margin-left: auto; }
+.rj-appbar-item:last-child { margin-right: auto; }
+.rj-appbar-item svg { width: 16px; height: 16px; flex: none; }
+/* Komputer: ciaśniej, żeby wszystkie 12 skrótów weszło bez przewijania. */
 @media (min-width: 1181px) {
-  .rj-shared-header .site-nav:has(.rj-app-launcher) > a:is([href="/rejshare"], [href="/rejsejf"], [href="/rejcode"], [href="/rejtools"], [href="/classhub"], [href="/rejplanner"], [href="/rejgames"], [href="/rejmusic"], [href="/rejmeme"]):not([aria-current="page"]) { display: none; }
-  .rj-shared-header .site-nav > .nav-icon-link,
-  .rj-shared-header .site-nav .nav-more > summary { min-width: 68px; font-size: 12px; }
+  .rj-appbar-track { gap: 1px; }
+  .rj-appbar-item { gap: 5px; padding: 0 7px; font-size: 12px; }
+  .rj-appbar-item svg { width: 14px; height: 14px; }
+}
+.rj-appbar-item:hover { color: var(--ink); background: var(--panel-3); }
+.rj-appbar-item[aria-current="page"] { color: var(--ink); background: var(--panel-3); border-color: var(--line-strong); }
+
+/* Skróty są w pasku, więc w topbarze się nie powtarzają. */
+@media (min-width: 1181px) {
+  .rj-shared-header.has-appbar .site-nav > a.nav-icon-link { display: none; }
+  .rj-shared-header.has-appbar .site-nav .nav-more > summary { font-size: 12px; }
+  .rj-shared-header.has-appbar .nav-more-panel { top: 112px; }
+}
+
+/* Elementy przyklejone pod topbarem schodzą o wysokość paska. */
+html.rj-has-appbar { scroll-padding-top: 116px; }
+html.rj-has-appbar body .rj-side-ads { top: 134px; max-height: calc(100dvh - 214px); }
+html.rj-has-appbar body .rj-chat-alert-panel { top: 116px; }
+/* Dwa rzędy nagłówka — mocniejsze tło, żeby treść pod spodem nie przeszkadzała. */
+.rj-shared-header.has-appbar { background: var(--glass-grad), linear-gradient(var(--hdr), var(--hdr)), rgba(8, 11, 19, .9); }
+[data-theme="light"] .rj-shared-header.has-appbar { background: var(--glass-grad), linear-gradient(var(--hdr), var(--hdr)), rgba(244, 247, 252, .92); }
+@media (min-width: 901px) {
+  html.rj-has-appbar body .rjc-bio-sidebar { top: 124px; }
+  html.rj-has-appbar body .rr-toc { top: 140px; }
+  html.rj-has-appbar body.rj-profile-page .profile-preview { top: 134px; }
 }

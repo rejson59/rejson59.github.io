@@ -188,6 +188,57 @@
     if (catalogLink && !catalogLink.classList.contains("rj-app-launcher-all")) catalogLink.remove();
   }
 
+  /* Przyklejony pasek skrótów pod topbarem. Siedzi wewnątrz nagłówka, więc
+     przykleja się razem z nim. Bez JS zostają zwykłe linki w topbarze. */
+  function setupAppBar() {
+    var header = document.querySelector(".rj-shared-header");
+    if (!header || header.querySelector(".rj-appbar")) return;
+    if (/^\/(admin|panel)(\.html)?\/?$/.test(location.pathname)) return;
+
+    var bar = document.createElement("nav");
+    bar.className = "rj-appbar";
+    bar.setAttribute("aria-label", "Skróty do aplikacji");
+    var track = document.createElement("div");
+    track.className = "rj-appbar-track";
+    [
+      ["RejChat", "/rejchat"], ["RejFile", "/rejfile"], ["RejStore", "/rejstore"],
+      ["RejShare", "/rejshare"], ["RejSejf", "/rejsejf"], ["RejCode", "/rejcode"],
+      ["RejTools", "/rejtools"], ["ClassHub", "/classhub"], ["RejPlanner", "/rejplanner"],
+      ["RejGames", "/rejgames"], ["RejMusic", "/rejmusic"], ["RejMeme", "/rejmeme"]
+    ].forEach(function (entry) {
+      var item = document.createElement("a");
+      item.className = "rj-appbar-item";
+      item.href = entry[1];
+      var icon = header.querySelector('.site-nav > a[href="' + entry[1] + '"] svg');
+      if (icon) item.appendChild(icon.cloneNode(true));
+      else item.insertAdjacentHTML("afterbegin", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8ZM9 8V6a3 3 0 0 1 6 0v2"/></svg>');
+      var name = document.createElement("span");
+      name.textContent = entry[0];
+      item.appendChild(name);
+      track.appendChild(item);
+    });
+    /* Zwykłe kółko myszy też przewija pasek, gdy się nie mieści. */
+    track.addEventListener("wheel", function (event) {
+      var max = track.scrollWidth - track.clientWidth;
+      if (max <= 0 || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      var next = Math.max(0, Math.min(max, track.scrollLeft + event.deltaY));
+      if (next === track.scrollLeft) return;
+      event.preventDefault();
+      track.scrollLeft = next;
+    }, { passive: false });
+    bar.appendChild(track);
+    header.appendChild(bar);
+    header.classList.add("has-appbar");
+    document.documentElement.classList.add("rj-has-appbar");
+  }
+
+  /* Na telefonie pasek się przewija — bieżąca aplikacja ma być widoczna. */
+  function revealCurrentShortcut() {
+    var track = document.querySelector(".rj-appbar-track");
+    var current = track && track.querySelector('[aria-current="page"]');
+    if (current) track.scrollLeft = current.offsetLeft - (track.clientWidth - current.offsetWidth) / 2;
+  }
+
   function setupMore() {
     var more = document.querySelector(".rj-shared-header .nav-more");
     if (!more) return;
@@ -493,8 +544,10 @@
     setupAdminOnly();
     setupMenu();
     setupAppLauncher();
+    setupAppBar();
     setupMore();
     setupCurrent();
+    revealCurrentShortcut();
     setupCommandPalette();
   }
 
