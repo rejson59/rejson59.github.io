@@ -1843,3 +1843,12 @@ html[data-theme="light"] {
   color: var(--on-acc);
   font-weight: 600;
 }
+
+/* ============ Krótsza nawigacja na komputerze ============
+   Pozostałe aplikacje są w panelu „Aplikacje”. Chowamy skróty dopiero, gdy
+   JS zbudował ten panel; bieżąca strona zostaje widoczna. */
+@media (min-width: 1181px) {
+  .rj-shared-header .site-nav:has(.rj-app-launcher) > a:is([href="/rejshare"], [href="/rejsejf"], [href="/rejcode"], [href="/rejtools"], [href="/classhub"], [href="/rejplanner"], [href="/rejgames"], [href="/rejmusic"], [href="/rejmeme"]):not([aria-current="page"]) { display: none; }
+  .rj-shared-header .site-nav > .nav-icon-link,
+  .rj-shared-header .site-nav .nav-more > summary { min-width: 68px; font-size: 12px; }
+}

@@ -1325,7 +1325,15 @@
   /* Czy wyspa jest schowana do kulki. Pamiętane
      w przeglądarce, więc zostaje schowana także na kolejnych podstronach. */
   function isCollapsed() {
-    return store(COLLAPSE_KEY) === "1";
+    var saved = store(COLLAPSE_KEY);
+    if (saved === "1") return true;
+    if (saved === "0") return false;
+    /* Brak wyboru użytkownika: na telefonie strony RejHuba startują z małą
+       kulką, żeby pigułka nie zasłaniała przycisków. Inne projekty bez zmian. */
+    return Boolean(
+      document.querySelector(".rj-shared-header") &&
+      window.matchMedia && window.matchMedia("(max-width: 560px)").matches
+    );
   }
 
   function collapse() {
@@ -1355,6 +1363,7 @@
     /* Rysowanie paneli jest w osłonie: wyjątek w danych nie może zostawić
        czarnej wyspy bez treści i bez wyjścia. */
     island.classList.toggle("is-min", name === "min");
+    island.classList.toggle("is-rejhub", Boolean(document.querySelector(".rj-shared-header")));
     syncMinMode();
     island.setAttribute("aria-expanded", String(name !== "min"));
     applyCorner();

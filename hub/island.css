@@ -2297,3 +2297,14 @@
   margin-top: 6px;
   color: #bcd6ff;
 }
+
+/* Telefon, strony RejHuba: zwinięta kulka stoi w prawym rogu, nie na środku
+   treści. Nie dotyczy wyspy przeciągniętej przez użytkownika ani innych
+   projektów (brak wspólnego topbara). */
+@media (max-width: 560px) {
+  #rj-island-root .rj-island.is-rejhub.is-min:not(.is-free):not(.is-min-play) {
+    left: auto;
+    right: 12px;
+    margin-left: 0;
+  }
+}
