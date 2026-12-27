@@ -73,7 +73,6 @@
   <noscript><link rel="stylesheet" href="/css/shared-topbar-nojs.css?v=3"></noscript>
   <link rel="stylesheet" href="/css/rejchat-notifications.css?v=3">
   <link rel="stylesheet" href="/hub/loader.css?v=7">
-  <link rel="stylesheet" href="/css/text-filter.css?v=1">
   <link rel="stylesheet" href="/css/push.css?v=2">
   <link rel="stylesheet" href="/css/page-reveal.css?v=3">
   <link rel="preload" href="/hub/island.css?v=28" as="style" data-rj-css>
@@ -153,7 +152,7 @@
   <button id="safe-retry" type="button" class="secondary" hidden>Spróbuj ponownie ↻</button>
   <section id="safe-login" class="card safe-login" hidden><h2>Otwórz swoją przestrzeń</h2><p>Zaloguj się na konto Rejson, aby zapisywać i odczytywać swoje rzeczy.</p><button id="safe-login-button" type="button" class="primary">Zaloguj się ↗</button></section>
   <div id="safe-workspace" hidden><div class="safe-layout"><section class="card safe-compose"><div class="kicker">01 / DODAJ COŚ DLA SIEBIE</div><h2>Nowa notatka lub plik</h2><div class="safe-tabs" role="group" aria-label="Rodzaj elementu"><button type="button" id="mode-note" aria-pressed="true">✎ Notatka</button><button type="button" id="mode-file" aria-pressed="false">↥ Plik</button></div>
-  <form id="note-form"><label for="note-title">Tytuł</label><input id="note-title" maxlength="200" required placeholder="Na przykład: pomysły na później"><label for="note-content">Treść</label><textarea id="note-content" rows="9" placeholder="Zapisz, co chcesz zachować…"></textarea><div class="safe-actions"><button class="primary" type="submit" id="note-save">Zapisz notatkę ↗</button><button class="secondary" type="button" id="note-cancel" hidden>Anuluj edycję</button></div><small>Tekst bez formatowania, do 100 KiB.</small></form>
+  <form id="note-form" data-rj-filter-off><label for="note-title">Tytuł</label><input id="note-title" maxlength="200" required placeholder="Na przykład: pomysły na później" data-rj-filter-off><label for="note-content">Treść</label><textarea id="note-content" rows="9" placeholder="Zapisz, co chcesz zachować…" data-rj-filter-off></textarea><div class="safe-actions"><button class="primary" type="submit" id="note-save">Zapisz notatkę ↗</button><button class="secondary" type="button" id="note-cancel" hidden>Anuluj edycję</button></div><small>Tekst bez formatowania, do 100 KiB.</small></form>
   <form id="file-form" hidden><label for="safe-file">Wybierz plik</label><input id="safe-file" type="file" required><p>Do 5 MiB na plik. Przesyłaj tylko pliki, które chcesz zachować dla siebie.</p><button class="primary" type="submit">Zapisz plik ↗</button></form></section>
   <section class="card safe-list-card"><div class="safe-list-heading"><div><div class="kicker">02 / TWÓJ SEJF</div><h2>Twoje rzeczy <span>↘</span></h2></div><button id="refresh-safe" class="secondary" type="button">Odśwież ↻</button></div><p id="safe-usage">Wczytuję…</p><div id="safe-list" class="safe-list"></div></section></div>
   <aside class="safety safe-safety"><strong>Warto wiedzieć</strong><p>Elementy nie mają terminu wygaśnięcia. Limit to 25 MiB i 200 elementów na konto; wspólne miejsce to 150 MiB. Zapis może się nie udać, gdy wspólna przestrzeń jest pełna. Warto mieć kopię ważnych danych.</p></aside></div>
@@ -175,7 +174,6 @@
   </nav>
 
   <p class="license-line" role="contentinfo">© 2026 rejson59 — <strong>wszystkie prawa zastrzeżone</strong>. Kopiowanie, modyfikowanie i ponowne użycie bez pisemnej zgody są zabronione. <a href="/licencja">Licencja</a> · <a href="/ai.txt">ai.txt</a></p>
-  <script defer src="/js/text-filter.js?v=1"></script>
   <script defer src="/js/panic.js?v=4"></script>
   <script defer src="/js/push.js?v=4"></script>
   <script defer src="/js/page-index.js?v=1"></script>
