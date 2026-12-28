@@ -11,13 +11,15 @@
  * scripts/update-project-updates.py). Ręcznie edytuj TYLKO dopiski note.
  */
 window.PROJECT_UPDATES = {
-  "Rustify": { version: "v2026.12.27" },
+  "the-most-realistic-game": { version: "v2026.12.27" },
+  "kagayaki": { version: "v2026.12.27" },
+  "rejson59.github.io": { version: "v2026.12.27", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
   "medal-in-rust": { version: "v2026.12.27" },
+  "Rustify": { version: "v2026.12.27" },
   "RustBlox": { version: "v2026.12.27" },
   "voice-typer": { version: "v2026.12.26" },
   "everything-in-rust": { version: "v2026.12.26" },
   "haraka-studio": { version: "v2026.12.26" },
-  "rejson59.github.io": { version: "v2026.12.26", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
   "mconline": { version: "v2026.12.25" },
   "ultron": { version: "v2026.12.18" },
   "rejnight": { version: "v2026.12.17" },
