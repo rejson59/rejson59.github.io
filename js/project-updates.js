@@ -11,10 +11,10 @@
  * scripts/update-project-updates.py). Ręcznie edytuj TYLKO dopiski note.
  */
 window.PROJECT_UPDATES = {
+  "medal-in-rust": { version: "v2026.12.28" },
+  "rejson59.github.io": { version: "v2026.12.28", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
   "the-most-realistic-game": { version: "v2026.12.27" },
   "kagayaki": { version: "v2026.12.27" },
-  "rejson59.github.io": { version: "v2026.12.27", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
-  "medal-in-rust": { version: "v2026.12.27" },
   "Rustify": { version: "v2026.12.27" },
   "RustBlox": { version: "v2026.12.27" },
   "voice-typer": { version: "v2026.12.26" },
