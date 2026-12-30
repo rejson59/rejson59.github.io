@@ -11,8 +11,9 @@
  * scripts/update-project-updates.py). Ręcznie edytuj TYLKO dopiski note.
  */
 window.PROJECT_UPDATES = {
-  "medal-in-rust": { version: "v2026.12.28" },
-  "rejson59.github.io": { version: "v2026.12.28", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
+  "RejStream": { version: "v2026.12.29" },
+  "kliper": { version: "v2026.12.29" },
+  "rejson59.github.io": { version: "v2026.12.29", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
   "the-most-realistic-game": { version: "v2026.12.27" },
   "kagayaki": { version: "v2026.12.27" },
   "Rustify": { version: "v2026.12.27" },
@@ -35,7 +36,6 @@ window.PROJECT_UPDATES = {
   "mini-gry": { version: "v2026.11.27" },
   "Your-LM": { version: "v2026.11.24" },
   "VisionPocket": { version: "v2026.11.24" },
-  "RejStream": { version: "v2026.11.20" },
   "redstoneworld": { version: "v2026.11.19" },
   "realith": { version: "v2026.11.18" },
   "GiftStream": { version: "v2026.11.16" },
