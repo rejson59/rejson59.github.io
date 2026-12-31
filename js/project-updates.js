@@ -11,10 +11,10 @@
  * scripts/update-project-updates.py). Ręcznie edytuj TYLKO dopiski note.
  */
 window.PROJECT_UPDATES = {
+  "LimeClip": { version: "v2026.12.31" },
+  "the-most-realistic-game": { version: "v2026.12.30" },
+  "rejson59.github.io": { version: "v2026.12.30", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
   "RejStream": { version: "v2026.12.29" },
-  "kliper": { version: "v2026.12.29" },
-  "rejson59.github.io": { version: "v2026.12.29", note: "Społeczność 2.0: zdjęcia i filmy w postach, wątki odpowiedzi, agent AI" },
-  "the-most-realistic-game": { version: "v2026.12.27" },
   "kagayaki": { version: "v2026.12.27" },
   "Rustify": { version: "v2026.12.27" },
   "RustBlox": { version: "v2026.12.27" },
