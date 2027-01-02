@@ -40,6 +40,14 @@
       "destination": "https://rejson59.github.io/rejson-widgets/:path*"
     },
     {
+      "source": "/nowe-portfolio",
+      "destination": "https://rejson59.github.io/portfolio/"
+    },
+    {
+      "source": "/portfolio",
+      "destination": "https://rejson59.github.io/portfolio/"
+    },
+    {
       "source": "/.well-known/security.txt",
       "destination": "/security.txt"
     }
