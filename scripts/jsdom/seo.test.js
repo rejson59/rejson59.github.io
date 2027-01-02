@@ -5,7 +5,7 @@ const path = require('path');
 const { JSDOM } = require('jsdom');
 const root = path.resolve(__dirname, '../..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
-const names = ['RejSearch', 'ProStudent', 'kompi', 'ClassQuest'];
+const names = ['ProStudent', 'kompi']; // RejSearch i ClassQuest już nie istnieją na GitHubie
 const html = read('rejhub2/index.html');
 
 const staticDom = new JSDOM(html, { url: 'https://rejhub.vercel.app/' });
@@ -52,12 +52,12 @@ for (const name of names) assert.equal(cards.filter(c => c.getAttribute('data-re
 assert.equal(w.document.querySelectorAll('.showcase-grid [data-repo="OffChat"]').length, 1);
 assert.equal(w.document.querySelectorAll('#grid [data-repo="OffChat"]').length, 0, 'brak duplikatu OffChat w dynamicznej siatce');
 const search = w.document.querySelector('#search');
-search.value = 'RejSearch';
+search.value = 'ProStudent';
 search.dispatchEvent(new w.Event('input', { bubbles: true }));
 setTimeout(() => {
   try {
     assert.equal(w.document.querySelectorAll('#grid > article').length, 1, 'filtr działa po zastąpieniu kart');
-    assert.equal(w.document.querySelector('#grid > article').getAttribute('data-repo'), 'RejSearch');
+    assert.equal(w.document.querySelector('#grid > article').getAttribute('data-repo'), 'ProStudent');
     console.log('SEO: statyczne linki, dane, dynamiczne karty i filtr — OK');
   } finally { w.close(); }
 }, 250);

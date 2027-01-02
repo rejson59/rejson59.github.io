@@ -27,8 +27,8 @@ console.log('=== FILTR TEKSTU W KAŻDYM POLU ===');
 check('każda strona RejHuba ładuje filtr i jego styl', () => {
   pages.forEach((file) => {
     const html = read('rejhub2/' + file);
-    assert.ok(html.includes('/js/text-filter.js?v=1'), 'brak filtra w ' + file);
-    assert.ok(html.includes('/css/text-filter.css?v=1'), 'brak stylu filtra w ' + file);
+    assert.ok(html.includes('/js/text-filter.js?v=2'), 'brak filtra w ' + file);
+    assert.ok(html.includes('/css/text-filter.css?v=2'), 'brak stylu filtra w ' + file);
   });
 });
 

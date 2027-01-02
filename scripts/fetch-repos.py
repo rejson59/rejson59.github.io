@@ -20,9 +20,11 @@ EXCLUDED = {"rejson59", "rejson59.github.io"}  # repo profilowe + samo to repo s
 API = f"https://api.github.com/users/{USER}/repos?per_page=100&sort=updated"
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "js" / "projects-data.js"
-INDEX = ROOT / "index.html"
+# Rootowy index.html to dziś tylko przekierowanie na RejHub — prawdziwa
+# strona mieszka w rejhub2/ (Vercel serwuje ją jako główną).
+INDEX = ROOT / "rejhub2" / "index.html"
 # Pozostałe projekty z tekstowymi linkami w HTML; sześć wyróżnionych ma już osobne karty.
-STATIC_PROJECTS = ("RejSearch", "ProStudent", "kompi", "ClassQuest")
+STATIC_PROJECTS = ("RejSearch", "ProStudent", "kompi")
 START = "<!-- static-projects:start -->"
 END = "<!-- static-projects:end -->"
 
