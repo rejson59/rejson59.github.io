@@ -371,7 +371,11 @@
     if (!el) return;
     var target = Math.max(0, Number(targetValue) || 0);
     if (el._statTarget === target && el._statAnimated) return;
-    var from = el._statAnimated ? (Number(el._statCurrent) || 0) : 0;
+    /* Start od wartości już widocznej na stronie (statycznej w HTML), nie od
+       zera — inaczej przy wolnym/odrzuconym zapytaniu do GitHuba licznik
+       „skacze” przez 0 i wygląda na popsuty (0/0/0 na żywej stronie). */
+    var shown = String(el.textContent || "").replace(/[^\d]/g, "");
+    var from = el._statAnimated ? (Number(el._statCurrent) || 0) : (shown ? Number(shown) : 0);
     el._statTarget = target;
     el._statAnimated = true;
 

@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="/hub/island.css?v=28">
   <link rel="stylesheet" href="/rejcode-vendor/codemirror.css?v=1">
   <link rel="stylesheet" href="/rejcode-app/rejcode.css?v=1">
-  <link rel="stylesheet" href="/css/text-filter.css?v=1">
+  <link rel="stylesheet" href="/css/text-filter.css?v=2">
   <link rel="preload" href="/css/potato.css?v=1" as="style" data-rj-css>
   <noscript><link rel="stylesheet" href="/css/potato.css?v=1"></noscript>
   <script>try{if(localStorage.getItem('rj_potato')==='on')document.documentElement.classList.add('rj-potato')}catch(e){}</script>
@@ -107,7 +107,7 @@
     <section class="rc-workbench" aria-label="Edytor RejCode">
       <aside class="rc-activity" aria-label="Pasek aktywności"><button class="is-active" title="Eksplorator" aria-label="Eksplorator">▤</button><button id="activity-search" title="Szukaj w pliku" aria-label="Szukaj w pliku">⌕</button><button id="activity-upload" title="Dodaj pliki" aria-label="Dodaj pliki">＋</button></aside>
       <aside class="rc-sidebar"><div class="rc-side-head"><span>EKSPLORE</span><div><button id="add-file" title="Nowy plik">＋</button><button id="import-files" title="Dodaj pliki">⇧</button><button id="export-zip" title="Pobierz projekt ZIP">⇩</button></div></div><div id="project-label" class="rc-project-label" data-rj-private>MOJ-PROJEKT</div><div id="file-tree" class="rc-tree" role="tree" data-rj-private></div><div class="rc-side-note">Zapis lokalny <span id="save-state">●</span></div></aside>
-      <section class="rc-mainpane"><div class="rc-tabs" id="tabs" role="tablist" data-rj-private aria-label="Otwarte pliki"></div><div class="rc-editor-head"><div id="breadcrumb" data-rj-private>Wybierz plik</div><div class="rc-editor-tools"><button id="rename-file" title="Zmień nazwę aktywnego pliku">Nazwa</button><button id="delete-file" title="Usuń aktywny plik">Usuń</button><button id="save-file" title="Zapisz (Ctrl+S)">Zapisz</button><button id="run-code" class="rc-run" title="Uruchom podgląd (Ctrl+Enter)">▶ Uruchom</button></div></div><div class="rc-editor-wrap" id="editor-wrap"><div id="empty-editor"><b>Twój następny pomysł zaczyna się tutaj.</b><span>Wybierz plik z eksploratora albo dodaj własny.</span><button id="empty-new">Utwórz plik</button></div><textarea id="code-editor" aria-label="Edytor kodu"></textarea></div><div class="rc-status"><span id="status-file">Gotowy</span><span id="status-lang">Plain text</span><span>UTF-8</span><span>RejCode · lokalnie</span></div></section>
+      <section class="rc-mainpane"><div class="rc-tabs" id="tabs" role="tablist" data-rj-private aria-label="Otwarte pliki"></div><div class="rc-editor-head"><div id="breadcrumb" data-rj-private>Wybierz plik</div><div class="rc-editor-tools"><button id="rename-file" title="Zmień nazwę aktywnego pliku">Nazwa</button><button id="delete-file" title="Usuń aktywny plik">Usuń</button><button id="save-file" title="Zapisz (Ctrl+S)">Zapisz</button><button id="run-code" class="rc-run" title="Uruchom podgląd (Ctrl+Enter)">▶ Uruchom</button></div></div><div class="rc-editor-wrap" id="editor-wrap"><div id="empty-editor"><b>Twój następny pomysł zaczyna się tutaj.</b><span>Wybierz plik z eksploratora albo dodaj własny.</span><button id="empty-new">Utwórz plik</button></div><textarea id="code-editor" aria-label="Edytor kodu" data-rj-filter-off></textarea></div><div class="rc-status"><span id="status-file">Gotowy</span><span id="status-lang">Plain text</span><span>UTF-8</span><span>RejCode · lokalnie</span></div></section>
       <section class="rc-bottom" id="bottom-panel"><div class="rc-bottom-head"><div><button class="is-selected" data-panel="preview">Podgląd</button><button data-panel="terminal">Konsola</button></div><button id="close-panel" title="Zamknij panel">⌄</button></div><div class="rc-preview" id="preview-pane"><div class="rc-preview-bar"><span class="rc-live-dot"></span> PODGLĄD NA ŻYWO <button id="refresh-preview">Odśwież</button></div><iframe id="preview" title="Podgląd uruchomionego projektu" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div><div class="rc-terminal" id="terminal-pane" hidden><div class="rc-terminal-title">OUTPUT</div><pre id="output" data-rj-private>Gotowy. Wybierz „Uruchom”, aby zobaczyć podgląd HTML.</pre></div></section>
     </section>
     <footer class="rc-footer"><span>RejCode · Twój kod zostaje w tej przeglądarce.</span><button id="clear-project">Wyczyść projekt</button><a href="/licencja">Licencja i prawa</a></footer>
@@ -128,7 +128,7 @@
   <div class="rc-toast" id="toast" role="status" aria-live="polite"></div>
   <script defer src="/hub/island.js?v=28" data-project="rejhub" data-project-name="RejHub"></script>
   <script defer src="/hub/hub-shell.js?v=5"></script>
-  <script defer src="/js/text-filter.js?v=1"></script>
+  <script defer src="/js/text-filter.js?v=2"></script>
   <script defer src="/js/panic.js?v=4"></script>
   <script defer src="/js/push.js?v=4"></script>
   <script defer src="/js/page-index.js?v=1"></script>
